@@ -45,9 +45,9 @@ func _physics_process(delta: float) -> void:
 func _create_collision() -> void:
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(2.0, 1.0, 4.2)
+	shape.size = Vector3(2.0, 0.82, 4.2)
 	collision.shape = shape
-	collision.position.y = 0.65
+	collision.position.y = 0.45
 	add_child(collision)
 
 func _build_placeholder_vehicle() -> void:
