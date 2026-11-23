@@ -120,7 +120,7 @@ func _spawn_player() -> void:
 	camera_rig.position = Vector3(0, 3.5, 8.5)
 	var camera := Camera3D.new()
 	camera.position = Vector3(0, 0.4, 0)
-	camera.rotation_degrees = Vector3(-12, 180, 0)
+	camera.rotation_degrees = Vector3(-12, 0, 0)
 	camera.current = true
 	camera.fov = 72
 	camera_rig.add_child(camera)
