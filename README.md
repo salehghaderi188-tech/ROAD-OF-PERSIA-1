@@ -9,20 +9,22 @@
 - GL Compatibility renderer for broad device support
 
 ## Open the project
-1. Download the ZIP for the `release/0.3-mobile-controls-intro` branch.
+1. Download the ZIP for the `release/0.4-yuz-studio-big-controls` branch.
 2. Extract it on your device.
 3. In Godot, import the folder containing `project.godot`.
 4. Run the project. The R brand intro leads to the main menu; choose **Start Race** to enter the driving scene.
 
-## Version 0.3 work in progress
+## Version 0.4 work in progress
 - Fixed mobile HUD anchoring: steering buttons on the lower-left; brake, gas and nitro on the lower-right.
 - Added three selectable camera positions: chase, close chase and hood.
 - Added a landscape-friendly expandable viewport and clearer speed/nitro HUD.
-- Added an animated R-brand intro before the main menu.
+- Added a brand intro card: R mark → YUZ.GAME STUDIO → ROAD OF PERSIA → Persian tagline.
+- Increased in-game touch-button dimensions and label sizes for easier phone operation.
+- Increased menu button dimensions and heading typography.
 - Kept the showroom, story chapter, settings and original synthesized radio demo.
 
 ## Current production status — important
-This is an early playable foundation, **not a finished realistic racing game**. The current car is still procedural blockout geometry; the Tehran–Alborz road is a small test route built from primitive geometry. The R-01 does not yet have a production-grade sculpted 3D body, authentic cheetah animation, licensed/recorded cheetah roar, finished engine recordings, traffic AI, full open-world map, or Android device validation. The intro currently animates the R mark and title; it is not yet the final cinematic cheetah sequence.
+This is an early playable foundation, **not a finished realistic racing game**. The current car is still procedural blockout geometry; the Tehran–Alborz road is a small test route built from primitive geometry. The R-01 does not yet have a production-grade sculpted 3D body, authentic cheetah animation, licensed/recorded cheetah roar, finished engine recordings, traffic AI, full open-world map, or Android device validation. The intro animates the R mark and presents the studio/game title; it is not yet the final cinematic cheetah sequence.
 
 The immediate next production milestones are: (1) validate the touch controls on the target Android phone, (2) replace the blockout vehicle with a proper optimized 3D car asset, (3) build the cheetah/R-Series cinematic intro and recorded sound design, and (4) expand the Tehran–Alborz environment.
 
@@ -32,5 +34,5 @@ The immediate next production milestones are: (1) validate the touch controls on
 - Keyboard: W/Up = accelerate, S/Down = brake, A/Left and D/Right = steering, Space = nitro.
 
 ## Downloads
-[Open the mobile-controls branch](https://github.com/salehghaderi188-tech/ROAD-OF-PERSIA-1/tree/release/0.3-mobile-controls-intro)
+[Open the mobile-controls branch](https://github.com/salehghaderi188-tech/ROAD-OF-PERSIA-1/tree/release/0.4-mobile-controls-intro)
 [Download the branch ZIP](https://github.com/salehghaderi188-tech/ROAD-OF-PERSIA-1/archive/refs/heads/release/0.3-mobile-controls-intro.zip)
