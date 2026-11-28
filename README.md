@@ -1,36 +1,31 @@
-# ROAD OF PERSIA-1 — The Birth of a Driver
+# ROAD OF PERSIA — YUZ.GAME STUDIO
+## Build 0.6 · Godot 4.7 · Season 01: Tehran & Alborz
 
-**A 3D open-world mobile racing game set in Iran.** Season 1 begins in Tehran and Alborz and introduces the connected six-season world of Road of Persia.
+This branch starts the cinematic/mobile vertical slice for the original Iranian street-racing game.
 
-## Technology
-- Godot 4
-- GDScript
-- Mobile-first landscape layout
-- GL Compatibility renderer for broad device support
+### Build 0.6 features
+- 10-second cinematic opening: side-profile reveal of the YUZ R-01 cheetah-inspired coupe, followed by three-quarter camera movement. Tap to skip.
+- Main menu: Start Race, Story Mode, Garage, Radio / Music, Settings and Exit.
+- Procedural YUZ R-01 vehicle blockout with rounded body volumes, canopy, wheel arches, alloy-style rims, cheetah-inspired flank marks and R badge.
+- Procedural cinematic synth bed and speed-responsive engine tone (generated at runtime; no copyrighted soundtrack).
+- Tehran–Alborz test road, lane markings, skyline blocks, mountain silhouettes, dynamic sun and atmospheric fog.
+- Mobile touch controls, speed/nitro HUD, camera cycling and pause-to-menu.
+- Godot 4.7 project configuration with Compatibility renderer as the broad-compatibility baseline.
 
-## Open the project
-1. Install Godot 4.
-2. Download or clone this repository.
-3. Import the folder containing `project.godot`.
-4. Run `scenes/main.tscn`.
+### Open the project
+1. Download this branch as ZIP using GitHub's **Code → Download ZIP**.
+2. Extract the folder.
+3. Open Godot 4.7 → Import → choose `project.godot`.
+4. Wait for import, open the project and press Play.
 
-Desktop test controls: W / Up = accelerate, S / Down = brake/reverse, A / Left = steer left, D / Right = steer right, Space = nitro. On-screen touch controls are included in the current blockout.
+### Mobile controls
+- Left side: steering left / right.
+- Right side: Brake, Gas and Nitro.
+- CAM: cycle camera views.
+- Tap during intro to skip.
 
-## Project structure
-- `scenes/` — game scenes
-- `scripts/` — gameplay scripts
-- `docs/GAME_DESIGN.md` — six-season vision and Season 1 story
-- `assets/` — production art, audio and environment assets (to be added)
+### Honest build status
+Build 0.6 is an early playable vertical-slice foundation, **not a finished photorealistic AAA game and not an APK release**. The vehicle is a procedural blockout, the test route is not the full Tehran map, and vehicle handling is still arcade-style. Realistic tire/suspension simulation, production vehicle art, detailed environment assets, damage, AI rivals, full story missions, recorded engine/ambience audio, optimization and device testing remain production tasks.
 
-## Current milestone: 0.1 foundation
-This first repository milestone contains a procedural 3D driving blockout, basic vehicle movement, chase camera, HUD, touch buttons and a simple day/night lighting cycle. The car and scenery are temporary geometry placeholders. This is **not yet** a finished realistic car model, finished Tehran environment, or Android release. The project has not yet been validated on a physical phone.
-
-## Production roadmap
-1. Replace the vehicle blockout with a production-quality R-01 CHEETAH model.
-2. Build the Tehran–Alborz road network and detailed regional environment.
-3. Add robust vehicle physics, traffic, rival AI and race events.
-4. Add garage, tuning, story missions and progression.
-5. Add weather, audio, radio, VFX and mobile optimization.
-6. Test and package an installable Android build.
-
-See [the full game design](docs/GAME_DESIGN.md).
+### Engineering references
+See [docs/BUILD_06_TECHNICAL_REVIEW_FA.md](docs/BUILD_06_TECHNICAL_REVIEW_FA.md) for the research basis, renderer decision, vehicle-physics caveats and staged production gates.
