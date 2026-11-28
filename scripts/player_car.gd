@@ -121,10 +121,8 @@ func _build_cheetah_vehicle() -> void:
 	_visual_root = Node3D.new()
 	_visual_root.name = "R01_CHEETAH_SCULPTED_BODY"
 	add_child(_visual_root)
-	# Layered, rounded body volumes create a low, wide grand-touring silhouette.
-	_add_ellipsoid("Sculpted_Main_Shell", Vector3(0, 0.68, 0), Vector3(0.98, 0.34, 2.08), PAINT)
-	_add_ellipsoid("Long_Cheetah_Hood", Vector3(0, 0.83, -1.02), Vector3(0.91, 0.19, 1.12), Color("#c3231c"))
-	_add_ellipsoid("Rear_Deck", Vector3(0, 0.82, 1.43), Vector3(0.89, 0.2, 0.69), PAINT)
+	# A lofted multi-section shell gives the coupe a tapered, sculpted silhouette.
+	_add_sculpted_body_shell()
 	_add_ellipsoid("Panoramic_Canopy", Vector3(0, 1.06, 0.28), Vector3(0.72, 0.38, 0.91), GLASS)
 	_add_box("Floating_Roof", Vector3(0, 1.40, 0.34), Vector3(1.22, 0.09, 0.82), DARK)
 	for side in [-1.0, 1.0]:
@@ -145,6 +143,45 @@ func _build_cheetah_vehicle() -> void:
 		_add_box("Wing_Support", Vector3(side * 0.60, 1.04, 1.62), Vector3(0.07, 0.30, 0.07), DARK)
 	_add_box("Rear_Aero_Wing", Vector3(0, 1.20, 1.66), Vector3(1.62, 0.09, 0.32), DARK)
 	_add_box("R_Badge", Vector3(0, 0.77, -2.12), Vector3(0.18, 0.12, 0.035), GOLD)
+
+func _add_sculpted_body_shell() -> void:
+	var sections := [
+		Vector3(0.78, 0.76, -2.10),
+		Vector3(0.92, 0.91, -1.55),
+		Vector3(0.98, 0.94, -0.60),
+		Vector3(0.94, 0.91, 1.20),
+		Vector3(0.76, 0.78, 2.05)
+	]
+	var rings: Array[PackedVector3Array] = []
+	for section in sections:
+		var w: float = section.x
+		var top: float = section.y
+		var z: float = section.z
+		var ring := PackedVector3Array([
+			Vector3(-w * 0.70, top, z), Vector3(w * 0.70, top, z),
+			Vector3(w, top - 0.13, z), Vector3(w, 0.46, z),
+			Vector3(w * 0.72, 0.31, z), Vector3(-w * 0.72, 0.31, z),
+			Vector3(-w, 0.46, z), Vector3(-w, top - 0.13, z)
+		])
+		rings.append(ring)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for section_index in range(rings.size() - 1):
+		for point_index in range(8):
+			var next_index := (point_index + 1) % 8
+			surface.add_vertex(rings[section_index][point_index])
+			surface.add_vertex(rings[section_index + 1][point_index])
+			surface.add_vertex(rings[section_index + 1][next_index])
+			surface.add_vertex(rings[section_index][point_index])
+			surface.add_vertex(rings[section_index + 1][next_index])
+			surface.add_vertex(rings[section_index][next_index])
+	surface.generate_normals()
+	var shell := MeshInstance3D.new()
+	shell.name = "R01_Hand_Lofted_Aero_Body"
+	shell.mesh = surface.commit()
+	shell.material_override = _material(PAINT)
+	_visual_root.add_child(shell)
+
 
 func _add_box(label: String, pos: Vector3, dimensions: Vector3, tint: Color, emissive := false) -> void:
 	var mesh_instance := MeshInstance3D.new()
