@@ -269,7 +269,10 @@ func _show_garage() -> void:
 	layout.add_child(left)
 	for i in range(CARS.size()):
 		var car: Dictionary = CARS[i]
-		left.add_child(_make_button("%02d   %s" % [i + 1, car.name], func(): _select_car(i), i == selected_car))
+		var car_button := _make_button("%02d   %s" % [i + 1, car.name], func(): _select_car(i), i == selected_car)
+		car_button.custom_minimum_size = Vector2(270, 58)
+		car_button.add_theme_font_size_override("font_size", 17)
+		left.add_child(car_button)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -354,6 +357,8 @@ func _save_selected_car() -> void:
 
 func _select_car(index: int) -> void:
 	selected_car = index
+	settings.set_value("garage", "selected_car", selected_car)
+	settings.save("user://road_of_persia.cfg")
 	_show_garage()
 
 func _update_car_info() -> void:
