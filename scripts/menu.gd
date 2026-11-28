@@ -140,7 +140,7 @@ func _build_shell() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(spacer)
 	var edition := Label.new()
-	edition.text = "SEASON 01  •  TEHRAN & ALBORZ     /     BUILD 0.4"
+	edition.text = "SEASON 01  •  TEHRAN & ALBORZ     /     BUILD 0.7"
 	edition.add_theme_font_size_override("font_size", 12)
 	edition.add_theme_color_override("font_color", Color("#9aabba"))
 	header.add_child(edition)
