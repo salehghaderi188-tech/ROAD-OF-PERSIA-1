@@ -174,7 +174,7 @@ func _fill_audio() -> void:
 	var frames := audio_playback.get_frames_available()
 	var speed := absf(player.speed_value) if player else 0.0
 	while frames > 0:
-		var pad := sin(audio_phase * 0.25) * 0.018 + sin(audio_phase * 0.375) * 0.012
+		var pad := sin(audio_phase * 0.67) * 0.012 + sin(audio_phase) * 0.010 + sin(audio_phase * 1.34) * 0.008
 		var engine := sin(audio_phase * (1.0 + speed * 0.012)) * (0.012 + speed * 0.0007)
 		var pulse := sin(audio_phase * 0.5) * 0.008
 		var sample := clampf(pad + engine + pulse, -0.12, 0.12)
