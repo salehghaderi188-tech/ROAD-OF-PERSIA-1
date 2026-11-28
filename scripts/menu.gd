@@ -1,5 +1,7 @@
 extends Control
 
+const PLAYER_CAR = preload("res://scripts/player_car.gd")
+
 const TRACKS := [
 	{"name": "PERSIAN NIGHT DRIVE", "notes": [110.0, 164.81, 196.0, 146.83], "lead": [440.0, 392.0, 329.63, 392.0]},
 	{"name": "ALBORZ AFTERGLOW", "notes": [98.0, 146.83, 174.61, 130.81], "lead": [392.0, 349.23, 293.66, 349.23]},
@@ -19,6 +21,7 @@ var station_index := 0
 var selected_car := 0
 var car_info: Label
 var settings := ConfigFile.new()
+var preview_car: Node3D
 
 func _ready() -> void:
 	_load_settings()
@@ -26,6 +29,10 @@ func _ready() -> void:
 	_build_shell()
 	_show_intro()
 	_start_station(0)
+
+func _process(delta: float) -> void:
+	if is_instance_valid(preview_car):
+		preview_car.rotate_y(delta * 0.22)
 
 func _show_intro() -> void:
 	_clear_page()
@@ -192,24 +199,27 @@ func _make_button(caption: String, callback: Callable, primary := false) -> Butt
 
 func _show_home() -> void:
 	_clear_page()
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(scroll)
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	page.add_child(center)
+	scroll.add_child(center)
 	var stack := VBoxContainer.new()
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
-	stack.add_theme_constant_override("separation", 14)
+	stack.add_theme_constant_override("separation", 9)
 	center.add_child(stack)
 	var title := Label.new()
 	title.text = "ROAD OF PERSIA"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 54)
+	title.add_theme_font_size_override("font_size", 48)
 	title.add_theme_color_override("font_color", Color("#f5f2ed"))
 	stack.add_child(title)
 	var subtitle := Label.new()
 	subtitle.text = "YUZ.GAME STUDIO   •   جاده‌های پارس — نبض آسفالت"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 20)
+	subtitle.add_theme_font_size_override("font_size", 18)
 	subtitle.add_theme_color_override("font_color", Color("#d7a36e"))
 	stack.add_child(subtitle)
 	var divider := ColorRect.new()
@@ -219,13 +229,15 @@ func _show_home() -> void:
 	stack.add_child(divider)
 	stack.add_child(_make_button("START RACE   →", _start_race, true))
 	stack.add_child(_make_button("STORY MODE", _show_story))
-	stack.add_child(_make_button("GARAGE  /  VEHICLE SELECT", _show_garage))
+	stack.add_child(_make_button("GARAGE  /  3D VEHICLE SELECT", _show_garage))
+	stack.add_child(_make_button("WORLD MAP  /  SEASON 01", _show_map))
 	stack.add_child(_make_button("RADIO  /  MUSIC", _show_radio))
 	stack.add_child(_make_button("SETTINGS", _show_settings))
+	stack.add_child(_make_button("EXIT GAME", _confirm_exit))
 	var footer := Label.new()
 	footer.text = "SEASON 01  •  TEHRAN & ALBORZ  •  R-SERIES MOTORSPORT"
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	footer.add_theme_font_size_override("font_size", 13)
+	footer.add_theme_font_size_override("font_size", 12)
 	footer.add_theme_color_override("font_color", Color("#8294a7"))
 	stack.add_child(footer)
 
@@ -244,40 +256,100 @@ func _show_story() -> void:
 
 func _show_garage() -> void:
 	_clear_page()
-	_title("R-SERIES GARAGE", "Choose a vehicle concept. Production 3D vehicle models are the next art milestone.")
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 28)
-	page.add_child(row)
+	preview_car = null
+	_title("R-SERIES  /  3D GARAGE", "Live 3D vehicle preview • select a class below")
+	var layout := HBoxContainer.new()
+	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_theme_constant_override("separation", 18)
+	page.add_child(layout)
 	var left := VBoxContainer.new()
-	left.custom_minimum_size.x = 300
-	row.add_child(left)
+	left.custom_minimum_size.x = 280
+	left.add_theme_constant_override("separation", 8)
+	layout.add_child(left)
 	for i in range(CARS.size()):
 		var car: Dictionary = CARS[i]
 		left.add_child(_make_button("%02d   %s" % [i + 1, car.name], func(): _select_car(i), i == selected_car))
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(right)
-	var visual := PanelContainer.new()
-	visual.custom_minimum_size = Vector2(0, 220)
-	var visual_style := StyleBoxFlat.new()
-	visual_style.bg_color = Color("#142536")
-	visual_style.border_color = Color("#52657a")
-	visual_style.set_border_width_all(1)
-	visual.add_theme_stylebox_override("panel", visual_style)
-	right.add_child(visual)
-	var silhouette := Label.new()
-	silhouette.text = "R"
-	silhouette.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	silhouette.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	silhouette.add_theme_font_size_override("font_size", 100)
-	silhouette.add_theme_color_override("font_color", Color("#d28a58"))
-	visual.add_child(silhouette)
+	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_child(right)
+	var preview_frame := PanelContainer.new()
+	preview_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	preview_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	preview_frame.custom_minimum_size = Vector2(0, 300)
+	var frame_style := StyleBoxFlat.new()
+	frame_style.bg_color = Color("#101a26")
+	frame_style.border_color = Color("#52657a")
+	frame_style.set_border_width_all(1)
+	preview_frame.add_theme_stylebox_override("panel", frame_style)
+	right.add_child(preview_frame)
+	var viewport_container := SubViewportContainer.new()
+	viewport_container.stretch = true
+	viewport_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	viewport_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	preview_frame.add_child(viewport_container)
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(720, 420)
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport.own_world_3d = true
+	viewport_container.add_child(viewport)
+	var showroom := Node3D.new()
+	viewport.add_child(showroom)
+	var world_env := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("#172536")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("#b6c8df")
+	env.ambient_light_energy = 0.8
+	world_env.environment = env
+	showroom.add_child(world_env)
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-38, -32, 0)
+	key_light.light_energy = 1.7
+	key_light.shadow_enabled = true
+	showroom.add_child(key_light)
+	var fill_light := OmniLight3D.new()
+	fill_light.position = Vector3(-4, 2, 1)
+	fill_light.light_color = Color("#e19a61")
+	fill_light.light_energy = 2.0
+	fill_light.omni_range = 10.0
+	showroom.add_child(fill_light)
+	var camera := Camera3D.new()
+	camera.position = Vector3(5.8, 3.0, 6.8)
+	camera.fov = 42.0
+	camera.current = true
+	showroom.add_child(camera)
+	camera.look_at(Vector3(0, 0.75, 0), Vector3.UP)
+	var floor := MeshInstance3D.new()
+	var floor_mesh := PlaneMesh.new()
+	floor_mesh.size = Vector2(18, 18)
+	floor.mesh = floor_mesh
+	var floor_mat := StandardMaterial3D.new()
+	floor_mat.albedo_color = Color("#202a35")
+	floor_mat.metallic = 0.35
+	floor_mat.roughness = 0.32
+	floor.material_override = floor_mat
+	floor.position.y = -0.06
+	showroom.add_child(floor)
+	var car_node := PLAYER_CAR.new() as CharacterBody3D
+	car_node.position = Vector3(0, 0.04, 0)
+	showroom.add_child(car_node)
+	car_node.set_physics_process(false)
+	car_node.set_process(false)
+	preview_car = car_node
 	car_info = Label.new()
-	car_info.add_theme_font_size_override("font_size", 17)
+	car_info.add_theme_font_size_override("font_size", 16)
 	car_info.add_theme_color_override("font_color", Color("#e8edf2"))
 	right.add_child(car_info)
 	_update_car_info()
+	page.add_child(_make_button("SELECT THIS VEHICLE", _save_selected_car, true))
 	page.add_child(_make_button("← BACK TO MAIN MENU", _show_home))
+
+func _save_selected_car() -> void:
+	settings.set_value("garage", "selected_car", selected_car)
+	settings.save("user://road_of_persia.cfg")
+	_show_garage()
 
 func _select_car(index: int) -> void:
 	selected_car = index
@@ -286,6 +358,65 @@ func _select_car(index: int) -> void:
 func _update_car_info() -> void:
 	var car: Dictionary = CARS[selected_car]
 	car_info.text = "%s\n%s\n\nPOWER       %s\nTOP SPEED   %s\nDRIVETRAIN  %s\n\n%s" % [car.name, car.class, car.power, car.top, car.drive, car.desc]
+
+func _show_map() -> void:
+	_clear_page()
+	_title("ROAD OF PERSIA  /  WORLD MAP", "SEASON 01 — TEHRAN & ALBORZ • Future regions unlock in later seasons")
+	var map_panel := PanelContainer.new()
+	map_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var map_style := StyleBoxFlat.new()
+	map_style.bg_color = Color("#101d29")
+	map_style.border_color = Color("#52657a")
+	map_style.set_border_width_all(1)
+	map_panel.add_theme_stylebox_override("panel", map_style)
+	page.add_child(map_panel)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 12)
+	map_panel.add_child(grid)
+	grid.add_child(_map_node("01  TEHRAN", "GARAGE • CITY SPRINTS", true, _start_race))
+	grid.add_child(_map_node("02  KARAJ", "HIGHWAY • CHECKPOINT RUN", true, _start_race))
+	grid.add_child(_map_node("03  DAMAVAND", "MOUNTAIN PASS • DRIFT", true, _start_race))
+	grid.add_child(_map_node("04  CHALUS ROAD", "FOREST ROUTE • LOCKED", false, Callable()))
+	grid.add_child(_map_node("05  CASPIAN COAST", "SEASON 02 • LOCKED", false, Callable()))
+	grid.add_child(_map_node("06  CENTRAL DESERT", "SEASON 03 • LOCKED", false, Callable()))
+	page.add_child(_make_button("← BACK TO MAIN MENU", _show_home))
+
+func _map_node(name_text: String, detail: String, unlocked: bool, action: Callable) -> Control:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(280, 86)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#1b3041") if unlocked else Color("#151c25")
+	style.border_color = Color("#d49a45") if unlocked else Color("#39434e")
+	style.set_border_width_all(1)
+	panel.add_theme_stylebox_override("panel", style)
+	var column := VBoxContainer.new()
+	panel.add_child(column)
+	var title_label := Label.new()
+	title_label.text = name_text
+	title_label.add_theme_font_size_override("font_size", 19)
+	column.add_child(title_label)
+	var detail_label := Label.new()
+	detail_label.text = detail
+	detail_label.add_theme_font_size_override("font_size", 12)
+	detail_label.add_theme_color_override("font_color", Color("#c0cbd5"))
+	column.add_child(detail_label)
+	if unlocked:
+		var button := Button.new()
+		button.text = "ENTER ROUTE  →"
+		button.pressed.connect(action)
+		column.add_child(button)
+	return panel
+
+func _confirm_exit() -> void:
+	var dialog := ConfirmationDialog.new()
+	dialog.title = "EXIT ROAD OF PERSIA?"
+	dialog.dialog_text = "Your local settings are saved. Are you sure you want to exit?"
+	dialog.confirmed.connect(func(): get_tree().quit())
+	add_child(dialog)
+	dialog.popup_centered()
 
 func _show_radio() -> void:
 	_clear_page()
