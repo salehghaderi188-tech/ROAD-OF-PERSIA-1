@@ -1,28 +1,36 @@
 # ROAD OF PERSIA-1 — The Birth of a Driver
 
-**A 3D open-world mobile racing game set in Iran.** Season 1 begins in Tehran and Alborz and introduces the connected six-season world of Road of Persia.
+**A mobile-first 3D racing game concept set in Iran.** Season 1 begins in Tehran and Alborz and introduces the connected six-season world of Road of Persia.
 
 ## Technology
 - Godot 4.3+
 - GDScript
-- Mobile-first landscape layout
+- Landscape mobile layout with expandable viewport
 - GL Compatibility renderer for broad device support
 
 ## Open the project
-1. Install Godot 4.
-2. Download or clone this repository.
-3. Import the folder containing `project.godot`.
-4. Run the project. Version 0.2 opens at the new menu; choose **Start Race** to enter the 3D driving blockout.
+1. Download the ZIP for the `release/0.3-mobile-controls-intro` branch.
+2. Extract it on your device.
+3. In Godot, import the folder containing `project.godot`.
+4. Run the project. The R brand intro leads to the main menu; choose **Start Race** to enter the driving scene.
 
-## Version 0.2
-- New main menu and navigation.
-- R-Series garage selector with concept specifications.
-- Three original procedurally synthesized radio demo loops.
-- Radio play/pause and volume.
-- Locally saved gyroscope preference, steering sensitivity and graphics preset.
+## Version 0.3 work in progress
+- Fixed mobile HUD anchoring: steering buttons on the lower-left; brake, gas and nitro on the lower-right.
+- Added three selectable camera positions: chase, close chase and hood.
+- Added a landscape-friendly expandable viewport and clearer speed/nitro HUD.
+- Added an animated R-brand intro before the main menu.
+- Kept the showroom, story chapter, settings and original synthesized radio demo.
 
-## Honest production status
-The R-Series garage entries are vehicle concepts, not completed production-grade 3D models. The current R-01 and Tehran–Alborz environment are procedural blockout geometry. Realistic vehicle meshes, detailed regional environment art, full vehicle audio, traffic AI, weather and Android device validation remain production tasks. See [Release 0.2 notes](docs/RELEASE_0.2.md) and [the full game design](docs/GAME_DESIGN.md).
+## Current production status — important
+This is an early playable foundation, **not a finished realistic racing game**. The current car is still procedural blockout geometry; the Tehran–Alborz road is a small test route built from primitive geometry. The R-01 does not yet have a production-grade sculpted 3D body, authentic cheetah animation, licensed/recorded cheetah roar, finished engine recordings, traffic AI, full open-world map, or Android device validation. The intro currently animates the R mark and title; it is not yet the final cinematic cheetah sequence.
 
-## Controls in the current driving blockout
-W / Up = accelerate, S / Down = brake/reverse, A / Left = steer left, D / Right = steer right, Space = nitro. On-screen touch controls are included.
+The immediate next production milestones are: (1) validate the touch controls on the target Android phone, (2) replace the blockout vehicle with a proper optimized 3D car asset, (3) build the cheetah/R-Series cinematic intro and recorded sound design, and (4) expand the Tehran–Alborz environment.
+
+## Controls
+- Touch: hold ◀ / ▶ to steer; hold GAS to accelerate; BRAKE to slow/reverse; NITRO to boost.
+- CAMERA cycles chase, close and hood views.
+- Keyboard: W/Up = accelerate, S/Down = brake, A/Left and D/Right = steering, Space = nitro.
+
+## Downloads
+[Open the mobile-controls branch](https://github.com/salehghaderi188-tech/ROAD-OF-PERSIA-1/tree/release/0.3-mobile-controls-intro)
+[Download the branch ZIP](https://github.com/salehghaderi188-tech/ROAD-OF-PERSIA-1/archive/refs/heads/release/0.3-mobile-controls-intro.zip)
