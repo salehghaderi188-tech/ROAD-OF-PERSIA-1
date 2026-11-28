@@ -158,6 +158,19 @@ func _show_home() -> void:
 	footer.add_theme_color_override("font_color", Color("#718396"))
 	page.add_child(footer)
 
+func _show_story() -> void:
+	_clear_page()
+	_title("CHAPTER 01  /  RETURN", "THE BIRTH OF A DRIVER")
+	var story := Label.new()
+	story.text = "Tehran never slows down.\n\nYou return to the city with one goal: earn a place among its underground drivers. Ariana, a gifted mechanic, offers you a chance to prove yourself. But a masked racer known as THE GHOST is leaving clues across the roads to Alborz.\n\nYour first task is simple: take the R-01 out, learn the streets and make your name."
+	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	story.custom_minimum_size = Vector2(0, 180)
+	story.add_theme_font_size_override("font_size", 18)
+	story.add_theme_color_override("font_color", Color("#d7e0e8"))
+	page.add_child(story)
+	page.add_child(_make_button("BEGIN CHAPTER 01  →", _start_race, true))
+	page.add_child(_make_button("← BACK TO MAIN MENU", _show_home))
+
 func _show_garage() -> void:
 	_clear_page()
 	_title("R-SERIES GARAGE", "Choose a vehicle concept. Production 3D vehicle models are the next art milestone.")
