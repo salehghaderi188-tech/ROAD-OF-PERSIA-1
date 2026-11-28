@@ -16,11 +16,13 @@ var camera_index := 0
 var camera: Camera3D
 var time_of_day := 0.28
 var touch_buttons: Array[Button] = []
+var traffic_cars: Array[Node3D] = []
 
 func _ready() -> void:
 	_setup_input()
 	_build_environment()
 	_build_test_road()
+	_build_traffic()
 	_spawn_player()
 	_build_hud()
 
@@ -29,6 +31,11 @@ func _exit_tree() -> void:
 		Input.action_release(action)
 
 func _process(delta: float) -> void:
+	for traffic_index in range(traffic_cars.size()):
+		var traffic: Node3D = traffic_cars[traffic_index]
+		traffic.position.z += delta * (13.0 + float(traffic_index) * 3.0)
+		if traffic.position.z > 14.0:
+			traffic.position.z = -190.0 - float(traffic_index) * 24.0
 	time_of_day = fposmod(time_of_day + delta * 0.002, 1.0)
 	if day_light:
 		var sun_angle := time_of_day * TAU
@@ -61,6 +68,51 @@ func _add_key_action(action_name: String, keycode: Key) -> void:
 	if not InputMap.action_has_event(action_name, event):
 		InputMap.action_add_event(action_name, event)
 
+func _build_traffic() -> void:
+	var paints := [Color("#c5c8cb"), Color("#293c52"), Color("#8d3b2c"), Color("#b8a37e")]
+	for i in range(4):
+		var car := Node3D.new()
+		car.name = "Ambient_Traffic_%02d" % i
+		car.position = Vector3(-4.2 + float(i % 2) * 8.4, 0.0, -45.0 - float(i) * 38.0)
+		var body := MeshInstance3D.new()
+		var body_mesh := BoxMesh.new()
+		body_mesh.size = Vector3(1.8, 0.62, 3.8)
+		body.mesh = body_mesh
+		var body_mat := StandardMaterial3D.new()
+		body_mat.albedo_color = paints[i]
+		body_mat.metallic = 0.48
+		body_mat.roughness = 0.3
+		body.material_override = body_mat
+		body.position.y = 0.68
+		car.add_child(body)
+		var cabin := MeshInstance3D.new()
+		var cabin_mesh := BoxMesh.new()
+		cabin_mesh.size = Vector3(1.35, 0.62, 1.75)
+		cabin.mesh = cabin_mesh
+		var glass := StandardMaterial3D.new()
+		glass.albedo_color = Color("#142b3a")
+		glass.metallic = 0.35
+		cabin.material_override = glass
+		cabin.position = Vector3(0, 1.24, 0.15)
+		car.add_child(cabin)
+		for side in [-1.0, 1.0]:
+			for axle in [-1.15, 1.15]:
+				var wheel := MeshInstance3D.new()
+				var wheel_mesh := CylinderMesh.new()
+				wheel_mesh.top_radius = 0.34
+				wheel_mesh.bottom_radius = 0.34
+				wheel_mesh.height = 0.22
+				wheel.mesh = wheel_mesh
+				wheel.rotation.z = PI / 2.0
+				wheel.position = Vector3(side * 0.9, 0.38, axle)
+				var tire := StandardMaterial3D.new()
+				tire.albedo_color = Color("#101216")
+				wheel.material_override = tire
+				car.add_child(wheel)
+		add_child(car)
+		traffic_cars.append(car)
+
+
 func _build_environment() -> void:
 	var world := WorldEnvironment.new()
 	var environment := Environment.new()
@@ -88,6 +140,19 @@ func _build_environment() -> void:
 
 func _build_test_road() -> void:
 	_add_static_box("Road_Surface", Vector3(0, -0.18, -65), Vector3(18, 0.35, 220), Color(0.045, 0.052, 0.064))
+	var asphalt := MeshInstance3D.new()
+	asphalt.name = "Procedural_Asphalt_Surface"
+	var asphalt_mesh := PlaneMesh.new()
+	asphalt_mesh.size = Vector2(18, 220)
+	asphalt.mesh = asphalt_mesh
+	asphalt.position = Vector3(0, 0.006, -65)
+	var asphalt_shader := Shader.new()
+	asphalt_shader.code = "shader_type spatial;\nvoid fragment(){ vec2 p = UV * vec2(82.0, 520.0); float n = fract(sin(dot(floor(p), vec2(127.1, 311.7))) * 43758.5453); float grain = (n - 0.5) * 0.035; ALBEDO = vec3(0.052, 0.058, 0.067) + vec3(grain); ROUGHNESS = 0.96; }"
+	var asphalt_mat := ShaderMaterial.new()
+	asphalt_mat.shader = asphalt_shader
+	asphalt.material_override = asphalt_mat
+	add_child(asphalt)
+
 	_add_static_box("Left_Shoulder", Vector3(-10, -0.1, -65), Vector3(2, 0.5, 220), Color(0.22, 0.19, 0.16))
 	_add_static_box("Right_Shoulder", Vector3(10, -0.1, -65), Vector3(2, 0.5, 220), Color(0.22, 0.19, 0.16))
 	for z in range(-165, 35, 12):
