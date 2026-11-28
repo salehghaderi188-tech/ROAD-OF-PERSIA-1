@@ -487,7 +487,7 @@ func _set_radio_volume(value: float) -> void:
 
 func _show_settings() -> void:
 	_clear_page()
-	_title("DRIVING SETTINGS", "Mobile-first controls. Changes are saved on this device.")
+	_title("GAME SETTINGS", "Driving, graphics and game help")
 	var gyro := CheckBox.new()
 	gyro.text = "GYROSCOPE STEERING (device sensor)"
 	gyro.button_pressed = bool(settings.get_value("controls", "gyro", false))
@@ -504,13 +504,26 @@ func _show_settings() -> void:
 	sensitivity.value_changed.connect(func(value: float): _save_setting("controls", "sensitivity", value))
 	page.add_child(sensitivity)
 	var quality := OptionButton.new()
-	quality.add_item("PERFORMANCE")
-	quality.add_item("BALANCED")
-	quality.add_item("QUALITY")
+	quality.add_item("PERFORMANCE  /  shadows off")
+	quality.add_item("BALANCED  /  normal lighting")
+	quality.add_item("QUALITY  /  full shadows")
 	quality.selected = int(settings.get_value("graphics", "quality", 1))
 	quality.item_selected.connect(func(value: int): _save_setting("graphics", "quality", value))
 	page.add_child(quality)
+	page.add_child(_make_button("GAME GUIDE  /  CONTROLS", _show_guide))
+	page.add_child(_make_button("MAIN WORLD MAP", _show_map))
 	page.add_child(_make_button("← BACK TO MAIN MENU", _show_home))
+
+func _show_guide() -> void:
+	_clear_page()
+	_title("DRIVER'S GUIDE", "ROAD OF PERSIA • MOBILE CONTROLS")
+	var guide := Label.new()
+	guide.text = "STEERING\nHold the left and right buttons on the lower-left side of the screen.\n\nACCELERATE & BRAKE\nHold GAS to accelerate. Hold BRAKE to slow down or reverse. Both pedals are on the lower-right.\n\nNITRO BOOST\nHold NITRO while accelerating to spend the boost charge. Release to recharge.\n\nCAMERA\nTap CAMERA to cycle CHASE, CLOSE and HOOD views.\n\nGYROSCOPE\nEnable gyro steering in Settings if your phone sensor supports it.\n\nGARAGE & MAP\nChoose an R-Series car in Garage. The Season 01 map currently offers Tehran, Karaj and Damavand test routes."
+	guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	guide.add_theme_font_size_override("font_size", 17)
+	guide.add_theme_color_override("font_color", Color("#d7e0e8"))
+	page.add_child(guide)
+	page.add_child(_make_button("← BACK TO SETTINGS", _show_settings))
 
 func _save_setting(section: String, key: String, value: Variant) -> void:
 	settings.set_value(section, key, value)
