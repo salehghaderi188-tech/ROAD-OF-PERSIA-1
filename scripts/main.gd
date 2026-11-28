@@ -9,6 +9,7 @@ var nitro_label: Label
 var menu_layer: CanvasLayer
 var hud_layer: CanvasLayer
 var intro_layer: CanvasLayer
+var intro_shade: ColorRect
 var intro_title: Label
 var intro_subtitle: Label
 var panel_layer: CanvasLayer
@@ -50,6 +51,7 @@ func _process(delta: float) -> void:
 			target = b.lerp(c, clampf((intro_time - 7.0) / 2.2, 0.0, 1.0))
 		camera.position = camera.position.lerp(target, minf(1.0, delta * 1.8))
 		camera.look_at(player.global_position + Vector3(0, 0.9, 0), Vector3.UP)
+		if intro_shade: intro_shade.color.a = 1.0 - clampf(intro_time / 2.0, 0.0, 1.0)
 		if intro_title: intro_title.modulate.a = clampf((intro_time - 0.7) / 1.2, 0.0, 1.0)
 		if intro_subtitle: intro_subtitle.modulate.a = clampf((intro_time - 2.0) / 1.0, 0.0, 1.0)
 		if intro_time >= 10.0: _finish_intro()
@@ -59,10 +61,14 @@ func _process(delta: float) -> void:
 	_fill_audio()
 
 func _setup_input() -> void:
-	_add_key_action("accelerate", KEY_W); _add_key_action("accelerate", KEY_UP)
-	_add_key_action("brake", KEY_S); _add_key_action("brake", KEY_DOWN)
-	_add_key_action("steer_left", KEY_A); _add_key_action("steer_left", KEY_LEFT)
-	_add_key_action("steer_right", KEY_D); _add_key_action("steer_right", KEY_RIGHT)
+	_add_key_action("accelerate", KEY_W)
+	_add_key_action("accelerate", KEY_UP)
+	_add_key_action("brake", KEY_S)
+	_add_key_action("brake", KEY_DOWN)
+	_add_key_action("steer_left", KEY_A)
+	_add_key_action("steer_left", KEY_LEFT)
+	_add_key_action("steer_right", KEY_D)
+	_add_key_action("steer_right", KEY_RIGHT)
 	_add_key_action("nitro", KEY_SPACE)
 
 func _add_key_action(action_name: String, keycode: Key) -> void:
@@ -262,10 +268,10 @@ func _start_intro() -> void:
 	intro_layer = CanvasLayer.new()
 	intro_layer.layer = 12
 	add_child(intro_layer)
-	var shade := ColorRect.new()
-	shade.color = Color.BLACK
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	intro_layer.add_child(shade)
+	intro_shade = ColorRect.new()
+	intro_shade.color = Color.BLACK
+	intro_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	intro_layer.add_child(intro_shade)
 	var stack := VBoxContainer.new()
 	stack.set_anchors_preset(Control.PRESET_CENTER)
 	stack.position = Vector2(-330, -55)
@@ -292,6 +298,7 @@ func _finish_intro() -> void:
 	intro_active = false
 	if intro_layer: intro_layer.queue_free()
 	intro_layer = null
+	intro_shade = null
 	camera.position = Vector3(8.2, 2.2, 0.3)
 	camera.look_at(player.global_position + Vector3(0, 0.9, 0), Vector3.UP)
 	menu_layer.visible = true
@@ -303,6 +310,8 @@ func _start_race() -> void:
 	race_active = true
 	player.position = Vector3(0, 1.2, 0)
 	player.speed_value = 0.0
+	camera.position = Vector3(0, 3.5, 8.5)
+	camera.look_at(player.global_position + Vector3(0, 0.9, -3.5), Vector3.UP)
 
 func _pause_to_menu() -> void:
 	race_active = false
@@ -337,8 +346,12 @@ func _show_panel(title_text: String, body_text: String) -> void:
 	col.add_child(body)
 	var back := Button.new()
 	back.text = "BACK"
-	back.pressed.connect(func(): panel_layer.queue_free(); panel_layer = null)
+	back.pressed.connect(_close_panel)
 	col.add_child(back)
+
+func _close_panel() -> void:
+	if panel_layer: panel_layer.queue_free()
+	panel_layer = null
 
 func _cycle_camera() -> void:
 	camera_mode = (camera_mode + 1) % 3
