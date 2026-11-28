@@ -148,7 +148,7 @@ func _show_home() -> void:
 	buttons.add_theme_constant_override("separation", 8)
 	page.add_child(buttons)
 	buttons.add_child(_make_button("START RACE   →", _start_race, true))
-	buttons.add_child(_make_button("STORY MODE", _start_race))
+	buttons.add_child(_make_button("STORY MODE", _show_story))
 	buttons.add_child(_make_button("GARAGE  /  VEHICLE SELECT", _show_garage))
 	buttons.add_child(_make_button("RADIO  /  MUSIC", _show_radio))
 	buttons.add_child(_make_button("SETTINGS", _show_settings))
