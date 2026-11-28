@@ -1,10 +1,10 @@
 ; ROAD OF PERSIA-1 — Godot 4 project
-; Version 0.2 — showroom and radio foundation
+; Version 0.3 — mobile controls and intro foundation
 config_version=5
 
 [application]
 config/name="ROAD OF PERSIA-1"
-config/version="0.2.0"
+config/version="0.3.0"
 run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
