@@ -17,6 +17,14 @@ var camera: Camera3D
 var time_of_day := 0.28
 var touch_buttons: Array[Button] = []
 var traffic_cars: Array[Node3D] = []
+var engine_player: AudioStreamPlayer
+var engine_playback: AudioStreamGeneratorPlayback
+var music_player: AudioStreamPlayer
+var music_playback: AudioStreamGeneratorPlayback
+var engine_phase := 0.0
+var music_phase := 0.0
+var music_clock := 0.0
+const AUDIO_RATE := 22050.0
 
 func _ready() -> void:
 	_setup_input()
@@ -25,12 +33,14 @@ func _ready() -> void:
 	_build_traffic()
 	_spawn_player()
 	_build_hud()
+	_build_race_audio()
 
 func _exit_tree() -> void:
 	for action in ["accelerate", "brake", "steer_left", "steer_right", "nitro"]:
 		Input.action_release(action)
 
 func _process(delta: float) -> void:
+	_update_race_audio()
 	for traffic_index in range(traffic_cars.size()):
 		var traffic: Node3D = traffic_cars[traffic_index]
 		traffic.position.z += delta * (13.0 + float(traffic_index) * 3.0)
@@ -67,6 +77,52 @@ func _add_key_action(action_name: String, keycode: Key) -> void:
 	event.physical_keycode = keycode
 	if not InputMap.action_has_event(action_name, event):
 		InputMap.action_add_event(action_name, event)
+
+func _build_race_audio() -> void:
+	var engine_stream := AudioStreamGenerator.new()
+	engine_stream.mix_rate = int(AUDIO_RATE)
+	engine_stream.buffer_length = 0.18
+	engine_player = AudioStreamPlayer.new()
+	engine_player.name = "Procedural_Engine_Audio"
+	engine_player.stream = engine_stream
+	engine_player.volume_db = -9.0
+	add_child(engine_player)
+	engine_player.play()
+	engine_playback = engine_player.get_stream_playback() as AudioStreamGeneratorPlayback
+	var music_stream := AudioStreamGenerator.new()
+	music_stream.mix_rate = int(AUDIO_RATE)
+	music_stream.buffer_length = 0.22
+	music_player = AudioStreamPlayer.new()
+	music_player.name = "Road_Of_Persia_Synth_Score"
+	music_player.stream = music_stream
+	music_player.volume_db = -19.0
+	add_child(music_player)
+	music_player.play()
+	music_playback = music_player.get_stream_playback() as AudioStreamGeneratorPlayback
+
+func _update_race_audio() -> void:
+	if engine_playback:
+		var speed: float = absf(float(player.get("speed_value"))) if player else 0.0
+		var throttle := Input.get_action_strength("accelerate")
+		var frequency := 42.0 + speed * 3.6 + throttle * 28.0
+		var available := engine_playback.get_frames_available()
+		for frame_index in range(available):
+			engine_phase = fposmod(engine_phase + TAU * frequency / AUDIO_RATE, TAU)
+			var tone := sin(engine_phase) * 0.065 + sin(engine_phase * 2.01) * 0.022 + sin(engine_phase * 3.97) * 0.009
+			var stereo := Vector2(tone, tone)
+			engine_playback.push_frame(stereo)
+	if music_playback:
+		var available_music := music_playback.get_frames_available()
+		for frame_index in range(available_music):
+			var t := music_clock
+			var chord := [110.0, 146.83, 164.81, 130.81][int(t / 3.0) % 4]
+			music_phase = fposmod(music_phase + TAU * chord / AUDIO_RATE, TAU)
+			var pad := sin(music_phase) * 0.035 + sin(music_phase * 2.0) * 0.014
+			var pulse := sin(TAU * (chord * 2.0) * t) * 0.012
+			var music_sample := pad + pulse
+			music_playback.push_frame(Vector2(music_sample, music_sample))
+			music_clock += 1.0 / AUDIO_RATE
+
 
 func _build_traffic() -> void:
 	var paints := [Color("#c5c8cb"), Color("#293c52"), Color("#8d3b2c"), Color("#b8a37e")]
