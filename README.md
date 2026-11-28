@@ -9,7 +9,7 @@
 - GL Compatibility renderer for broad device support
 
 ## Open the project
-1. Download the ZIP for the `release/0.6-race-scene-controls-menu` branch.
+1. Download the ZIP for the `release/0.7-3d-garage-map-world` branch.
 2. Extract it on your device.
 3. In Godot, import the folder containing `project.godot`.
 4. Run the project. The R brand intro leads to the main menu; choose **Start Race** to enter the driving scene.
@@ -45,8 +45,8 @@ The immediate next production milestones are: (1) validate the build and touch c
 - Keyboard: W/Up = accelerate, S/Down = brake, A/Left and D/Right = steering, Space = nitro.
 
 ## Downloads
-[Open the mobile-controls branch](https://github.com/salehghaderi188-tech/ROAD-OF-PERSIA-1/tree/release/0.6-race-scene-controls-menu)
-[Download the branch ZIP](https://github.com/salehghaderi188-tech/ROAD-OF-PERSIA-1/archive/refs/heads/release/0.6-race-scene-controls-menu.zip)
+[Open the mobile-controls branch](https://github.com/salehghaderi188-tech/ROAD-OF-PERSIA-1/tree/release/0.7-3d-garage-map-world)
+[Download the branch ZIP](https://github.com/salehghaderi188-tech/ROAD-OF-PERSIA-1/archive/refs/heads/release/0.7-3d-garage-map-world.zip)
 
 
 ## Release 0.5 — 3D vehicle and world pass
