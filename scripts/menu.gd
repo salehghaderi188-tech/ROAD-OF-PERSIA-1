@@ -55,6 +55,18 @@ func _show_intro() -> void:
 	subtitle.add_theme_font_size_override("font_size", 12)
 	subtitle.add_theme_color_override("font_color", Color("#c58a61"))
 	stack.add_child(subtitle)
+	var game_title := Label.new()
+	game_title.text = "ROAD OF PERSIA"
+	game_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	game_title.add_theme_font_size_override("font_size", 38)
+	game_title.add_theme_color_override("font_color", Color("#f4eee7"))
+	stack.add_child(game_title)
+	var tagline := Label.new()
+	tagline.text = "جاده‌های پارس  •  نبض آسفالت"
+	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tagline.add_theme_font_size_override("font_size", 19)
+	tagline.add_theme_color_override("font_color", Color("#d7a36e"))
+	stack.add_child(tagline)
 	mark.scale = Vector2(0.72, 0.72)
 	mark.modulate.a = 0.0
 	var tween := create_tween()
