@@ -44,13 +44,13 @@ func _show_intro() -> void:
 	mark.add_theme_color_override("font_color", Color("#e3a064"))
 	stack.add_child(mark)
 	var title_label := Label.new()
-	title_label.text = "ROAD OF PERSIA"
+	title_label.text = "YUZ.GAME STUDIO"
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_label.add_theme_font_size_override("font_size", 28)
+	title_label.add_theme_font_size_override("font_size", 30)
 	title_label.add_theme_color_override("font_color", Color("#f4eee7"))
 	stack.add_child(title_label)
 	var subtitle := Label.new()
-	subtitle.text = "THE CHEETAH AWAKENS  /  SEASON 01"
+	subtitle.text = "PRESENTS  •  ROAD OF PERSIA  •  THE CHEETAH AWAKENS"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_font_size_override("font_size", 12)
 	subtitle.add_theme_color_override("font_color", Color("#c58a61"))
@@ -112,7 +112,7 @@ func _build_shell() -> void:
 	var header := HBoxContainer.new()
 	shell.add_child(header)
 	var brand := Label.new()
-	brand.text = "R  /  ROAD OF PERSIA"
+	brand.text = "R   YUZ.GAME STUDIO   /   ROAD OF PERSIA"
 	brand.add_theme_font_size_override("font_size", 23)
 	brand.add_theme_color_override("font_color", Color("#f2c18b"))
 	header.add_child(brand)
@@ -120,7 +120,7 @@ func _build_shell() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(spacer)
 	var edition := Label.new()
-	edition.text = "SEASON 01  •  TEHRAN & ALBORZ     /     BUILD 0.2"
+	edition.text = "SEASON 01  •  TEHRAN & ALBORZ     /     BUILD 0.4"
 	edition.add_theme_font_size_override("font_size", 12)
 	edition.add_theme_color_override("font_color", Color("#9aabba"))
 	header.add_child(edition)
@@ -145,7 +145,7 @@ func _clear_page() -> void:
 func _title(text_value: String, subtitle: String = "") -> void:
 	var heading := Label.new()
 	heading.text = text_value
-	heading.add_theme_font_size_override("font_size", 34)
+	heading.add_theme_font_size_override("font_size", 42)
 	heading.add_theme_color_override("font_color", Color("#f5f2ed"))
 	page.add_child(heading)
 	if not subtitle.is_empty():
@@ -158,9 +158,9 @@ func _title(text_value: String, subtitle: String = "") -> void:
 func _make_button(caption: String, callback: Callable, primary := false) -> Button:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(240, 48)
+	button.custom_minimum_size = Vector2(320, 60)
 	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	button.add_theme_font_size_override("font_size", 16)
+	button.add_theme_font_size_override("font_size", 19)
 	button.add_theme_color_override("font_color", Color("#fff7ee"))
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = Color("#a94f2d") if primary else Color("#172637")
@@ -180,7 +180,7 @@ func _make_button(caption: String, callback: Callable, primary := false) -> Butt
 
 func _show_home() -> void:
 	_clear_page()
-	_title("THE ROAD IS YOURS.", "A new driver. A city that never sleeps. A hidden network beyond the mountains.")
+	_title("ROAD OF PERSIA", "YUZ.GAME STUDIO  •  THE ROAD IS YOURS  •  TEHRAN & ALBORZ")
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page.add_child(spacer)
@@ -227,7 +227,7 @@ func _show_garage() -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(right)
 	var visual := PanelContainer.new()
-	visual.custom_minimum_size = Vector2(0, 150)
+	visual.custom_minimum_size = Vector2(0, 220)
 	var visual_style := StyleBoxFlat.new()
 	visual_style.bg_color = Color("#142536")
 	visual_style.border_color = Color("#52657a")
