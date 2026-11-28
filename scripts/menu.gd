@@ -99,6 +99,7 @@ func _build_shell() -> void:
 
 func _clear_page() -> void:
 	for child in page.get_children():
+		page.remove_child(child)
 		child.queue_free()
 
 func _title(text_value: String, subtitle: String = "") -> void:
