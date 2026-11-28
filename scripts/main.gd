@@ -127,7 +127,10 @@ func _build_environment() -> void:
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.55, 0.62, 0.72)
-	environment.ambient_light_energy = 0.72
+	var user_config := ConfigFile.new()
+	user_config.load("user://road_of_persia.cfg")
+	var quality_level := clampi(int(user_config.get_value("graphics", "quality", 1)), 0, 2)
+	environment.ambient_light_energy = 0.58 if quality_level == 0 else (0.82 if quality_level == 2 else 0.72)
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world.environment = environment
 	add_child(world)
@@ -135,7 +138,7 @@ func _build_environment() -> void:
 	day_light = DirectionalLight3D.new()
 	day_light.rotation_degrees = Vector3(-35, -25, 0)
 	day_light.light_color = Color(1.0, 0.78, 0.61)
-	day_light.shadow_enabled = true
+	day_light.shadow_enabled = quality_level > 0
 	add_child(day_light)
 
 func _build_test_road() -> void:
