@@ -101,6 +101,49 @@ func _build_test_road() -> void:
 			_add_visual_box("Lamp_Post", Vector3(side * 11.0, 3.0, z), Vector3(0.16, 6.0, 0.16), Color(0.16, 0.18, 0.2))
 			_add_visual_box("Lamp_Head", Vector3(side * 11.0, 6.0, z), Vector3(0.8, 0.12, 0.35), Color(1.0, 0.68, 0.36))
 
+	# Tehran-Alborz approach: layered low-rise blocks, balconies and lit windows.
+	_build_roadside_city()
+	_build_mountain_backdrop()
+
+func _build_roadside_city() -> void:
+	var facade_colors := [Color("#55545a"), Color("#6b6258"), Color("#454f59"), Color("#786b5c")]
+	for side in [-1.0, 1.0]:
+		for block in range(7):
+			var z := -18.0 - float(block) * 25.0
+			var width := 9.0 + float(block % 3) * 2.0
+			var height := 11.0 + float((block * 7) % 4) * 3.0
+			var x := side * (18.0 + float(block % 2) * 4.0)
+			var tint: Color = facade_colors[block % facade_colors.size()]
+			_add_visual_box("Tehran_Block", Vector3(x, height * 0.5 - 0.1, z), Vector3(width, height, 13.0), tint)
+			_add_visual_box("Roof_Cornice", Vector3(x, height - 0.05, z), Vector3(width + 0.35, 0.28, 13.3), Color("#33383e"))
+			for floor_index in range(1, int(height / 3.0)):
+				for window_index in range(3):
+					var wx := x - width * 0.32 + float(window_index) * width * 0.32
+					var wy := 1.5 + float(floor_index) * 2.7
+					_add_visual_box("Warm_Window", Vector3(wx, wy, z - 6.57), Vector3(1.15, 1.35, 0.06), Color(1.0, 0.66, 0.34))
+			# Ground-floor storefront and a narrow illuminated sign.
+			_add_visual_box("Shopfront", Vector3(x, 1.2, z - 6.62), Vector3(width * 0.72, 2.0, 0.08), Color("#17242b"))
+			_add_visual_box("Persian_Street_Sign", Vector3(x, height - 1.0, z - 6.7), Vector3(width * 0.48, 0.42, 0.08), Color("#c28b48"))
+
+func _build_mountain_backdrop() -> void:
+	# Layered angular mountain ridges replace the flat dark skyline.
+	for side in [-1.0, 1.0]:
+		for ridge in range(8):
+			var z := -float(ridge) * 29.0 - 30.0
+			var peak_height := 19.0 + float((ridge * 11) % 17)
+			var peak_width := 23.0 + float(ridge % 3) * 8.0
+			var peak := MeshInstance3D.new()
+			peak.name = "Alborz_Faceted_Peak"
+			var prism := PrismMesh.new()
+			prism.size = Vector3(peak_width, peak_height, 28.0)
+			peak.mesh = prism
+			var stone := StandardMaterial3D.new()
+			stone.albedo_color = Color("#202b38") if ridge % 2 == 0 else Color("#30323b")
+			stone.roughness = 1.0
+			peak.material_override = stone
+			peak.position = Vector3(side * (31.0 + float(ridge % 3) * 8.0), peak_height * 0.5 - 2.0, z)
+			add_child(peak)
+
 func _add_static_box(label: String, pos: Vector3, dimensions: Vector3, tint: Color) -> void:
 	var body := StaticBody3D.new()
 	body.name = label
@@ -135,7 +178,7 @@ func _add_visual_box(label: String, pos: Vector3, dimensions: Vector3, tint: Col
 func _spawn_player() -> void:
 	player = PlayerCar.new()
 	player.name = "R01_CHEETAH"
-	player.position = Vector3(0, 1.2, 0)
+	player.position = Vector3(0, 0.05, 0)
 	add_child(player)
 
 	camera_rig = Node3D.new()
