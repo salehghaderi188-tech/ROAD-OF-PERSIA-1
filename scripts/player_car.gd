@@ -17,7 +17,7 @@ var gyro_enabled := false
 var steering_sensitivity := 1.0
 var _visual_root: Node3D
 
-const PAINT := Color("#b51e19")
+var PAINT := Color("#b51e19")
 const DARK := Color("#111820")
 const GLASS := Color("#142e3d")
 const GOLD := Color("#d49a45")
@@ -27,8 +27,22 @@ func _ready() -> void:
 	saved_settings.load("user://road_of_persia.cfg")
 	gyro_enabled = bool(saved_settings.get_value("controls", "gyro", false))
 	steering_sensitivity = float(saved_settings.get_value("controls", "sensitivity", 1.0))
+	var cfg := ConfigFile.new()
+	cfg.load("user://road_of_persia.cfg")
+	var car_index := clampi(int(cfg.get_value("garage", "selected_car", 0)), 0, 3)
+	var paints := [Color("#b51e19"), Color("#303a4a"), Color("#59634b"), Color("#d5d9dc")]
+	PAINT = paints[car_index]
 	_build_cheetah_vehicle()
 	_build_nitro_effects()
+	if car_index == 2:
+		max_speed = 37.0
+		acceleration = 18.0
+	elif car_index == 3:
+		max_speed = 58.0
+		acceleration = 27.0
+	elif car_index == 1:
+		max_speed = 52.0
+		acceleration = 25.0
 	_create_collision()
 
 func _physics_process(delta: float) -> void:
