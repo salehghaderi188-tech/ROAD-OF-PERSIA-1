@@ -37,6 +37,10 @@ func _process(delta: float) -> void:
 	if player and speed_label:
 		speed_label.text = "%03d KM/H" % int(absf(float(player.get("speed_value"))) * 3.6)
 		nitro_label.text = "NITRO  %d%%" % int(float(player.get("nitro_amount")))
+		if camera:
+			var base_fov: float = float(camera_modes[camera_index]["fov"])
+			var boost_fov: float = 6.0 if bool(player.get("nitro_active")) else 0.0
+			camera.fov = lerpf(camera.fov, base_fov + boost_fov, delta * 5.0)
 
 func _setup_input() -> void:
 	_add_key_action("accelerate", KEY_W)
