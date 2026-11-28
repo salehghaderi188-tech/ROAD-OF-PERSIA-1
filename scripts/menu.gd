@@ -24,8 +24,45 @@ func _ready() -> void:
 	_load_settings()
 	_build_background()
 	_build_shell()
-	_show_home()
+	_show_intro()
 	_start_station(0)
+
+func _show_intro() -> void:
+	_clear_page()
+	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(center)
+	var stack := VBoxContainer.new()
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_theme_constant_override("separation", 8)
+	center.add_child(stack)
+	var mark := Label.new()
+	mark.text = "R"
+	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mark.add_theme_font_size_override("font_size", 112)
+	mark.add_theme_color_override("font_color", Color("#e3a064"))
+	stack.add_child(mark)
+	var title_label := Label.new()
+	title_label.text = "ROAD OF PERSIA"
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_label.add_theme_font_size_override("font_size", 28)
+	title_label.add_theme_color_override("font_color", Color("#f4eee7"))
+	stack.add_child(title_label)
+	var subtitle := Label.new()
+	subtitle.text = "THE CHEETAH AWAKENS  /  SEASON 01"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 12)
+	subtitle.add_theme_color_override("font_color", Color("#c58a61"))
+	stack.add_child(subtitle)
+	mark.scale = Vector2(0.72, 0.72)
+	mark.modulate.a = 0.0
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(mark, "scale", Vector2.ONE, 1.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(mark, "modulate:a", 1.0, 0.9)
+	tween.chain().tween_interval(1.15)
+	tween.tween_callback(_show_home)
 
 func _load_settings() -> void:
 	settings.load("user://road_of_persia.cfg")
@@ -62,12 +99,14 @@ func _build_background() -> void:
 func _build_shell() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 34)
-	margin.add_theme_constant_override("margin_right", 34)
-	margin.add_theme_constant_override("margin_top", 24)
-	margin.add_theme_constant_override("margin_bottom", 24)
+	margin.add_theme_constant_override("margin_left", 28)
+	margin.add_theme_constant_override("margin_right", 28)
+	margin.add_theme_constant_override("margin_top", 18)
+	margin.add_theme_constant_override("margin_bottom", 18)
 	add_child(margin)
 	var shell := VBoxContainer.new()
+	shell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	shell.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	shell.add_theme_constant_override("separation", 14)
 	margin.add_child(shell)
 	var header := HBoxContainer.new()
@@ -90,6 +129,7 @@ func _build_shell() -> void:
 	line.color = Color("#354354")
 	shell.add_child(line)
 	page = VBoxContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page.add_theme_constant_override("separation", 12)
 	shell.add_child(page)
