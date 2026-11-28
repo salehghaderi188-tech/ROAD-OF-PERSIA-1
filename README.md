@@ -9,12 +9,12 @@
 - GL Compatibility renderer for broad device support
 
 ## Open the project
-1. Download the ZIP for the `release/0.4-yuz-studio-big-controls` branch.
+1. Download the ZIP for the `release/0.5-yuz-studio-big-controls` branch.
 2. Extract it on your device.
 3. In Godot, import the folder containing `project.godot`.
 4. Run the project. The R brand intro leads to the main menu; choose **Start Race** to enter the driving scene.
 
-## Version 0.4 work in progress
+## Version 0.5 work in progress
 - Fixed mobile HUD anchoring: steering buttons on the lower-left; brake, gas and nitro on the lower-right.
 - Added three selectable camera positions: chase, close chase and hood.
 - Added a landscape-friendly expandable viewport and clearer speed/nitro HUD.
@@ -36,3 +36,9 @@ The immediate next production milestones are: (1) validate the touch controls on
 ## Downloads
 [Open the mobile-controls branch](https://github.com/salehghaderi188-tech/ROAD-OF-PERSIA-1/tree/release/0.4-mobile-controls-intro)
 [Download the branch ZIP](https://github.com/salehghaderi188-tech/ROAD-OF-PERSIA-1/archive/refs/heads/release/0.3-mobile-controls-intro.zip)
+
+
+## Release 0.5 — 3D vehicle and world pass
+- Procedural multi-part R-01 Cheetah coupe body with canopy, aero, lights and alloy wheels.
+- Tehran-style roadside blocks, lit windows, street signs and layered Alborz ridges.
+- This remains a procedural 3D prototype; professional imported assets and device testing are still pending.
