@@ -3,7 +3,7 @@
 **A 3D open-world mobile racing game set in Iran.** Season 1 begins in Tehran and Alborz and introduces the connected six-season world of Road of Persia.
 
 ## Technology
-- Godot 4
+- Godot 4.3+
 - GDScript
 - Mobile-first landscape layout
 - GL Compatibility renderer for broad device support
@@ -12,25 +12,17 @@
 1. Install Godot 4.
 2. Download or clone this repository.
 3. Import the folder containing `project.godot`.
-4. Run `scenes/main.tscn`.
+4. Run the project. Version 0.2 opens at the new menu; choose **Start Race** to enter the 3D driving blockout.
 
-Desktop test controls: W / Up = accelerate, S / Down = brake/reverse, A / Left = steer left, D / Right = steer right, Space = nitro. On-screen touch controls are included in the current blockout.
+## Version 0.2
+- New main menu and navigation.
+- R-Series garage selector with concept specifications.
+- Three original procedurally synthesized radio demo loops.
+- Radio play/pause and volume.
+- Locally saved gyroscope preference, steering sensitivity and graphics preset.
 
-## Project structure
-- `scenes/` — game scenes
-- `scripts/` — gameplay scripts
-- `docs/GAME_DESIGN.md` — six-season vision and Season 1 story
-- `assets/` — production art, audio and environment assets (to be added)
+## Honest production status
+The R-Series garage entries are vehicle concepts, not completed production-grade 3D models. The current R-01 and Tehran–Alborz environment are procedural blockout geometry. Realistic vehicle meshes, detailed regional environment art, full vehicle audio, traffic AI, weather and Android device validation remain production tasks. See [Release 0.2 notes](docs/RELEASE_0.2.md) and [the full game design](docs/GAME_DESIGN.md).
 
-## Current milestone: 0.1 foundation
-This first repository milestone contains a procedural 3D driving blockout, basic vehicle movement, chase camera, HUD, touch buttons and a simple day/night lighting cycle. The car and scenery are temporary geometry placeholders. This is **not yet** a finished realistic car model, finished Tehran environment, or Android release. The project has not yet been validated on a physical phone.
-
-## Production roadmap
-1. Replace the vehicle blockout with a production-quality R-01 CHEETAH model.
-2. Build the Tehran–Alborz road network and detailed regional environment.
-3. Add robust vehicle physics, traffic, rival AI and race events.
-4. Add garage, tuning, story missions and progression.
-5. Add weather, audio, radio, VFX and mobile optimization.
-6. Test and package an installable Android build.
-
-See [the full game design](docs/GAME_DESIGN.md).
+## Controls in the current driving blockout
+W / Up = accelerate, S / Down = brake/reverse, A / Left = steer left, D / Right = steer right, Space = nitro. On-screen touch controls are included.
