@@ -1,10 +1,11 @@
 ; ROAD OF PERSIA-1 — Godot 4 project
-; Initial playable foundation. Target: Android landscape.
+; Version 0.2 — showroom and radio foundation
 config_version=5
 
 [application]
 config/name="ROAD OF PERSIA-1"
-run/main_scene="res://scenes/main.tscn"
+config/version="0.2.0"
+run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [display]
