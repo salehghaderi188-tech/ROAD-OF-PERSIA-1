@@ -9,18 +9,23 @@
 - GL Compatibility renderer for broad device support
 
 ## Open the project
-1. Download the ZIP for the `release/0.5-yuz-studio-big-controls` branch.
+1. Download the ZIP for the `release/0.6-race-scene-controls-menu` branch.
 2. Extract it on your device.
 3. In Godot, import the folder containing `project.godot`.
 4. Run the project. The R brand intro leads to the main menu; choose **Start Race** to enter the driving scene.
 
-## Version 0.5 work in progress
+## Version 0.6 work in progress
 - Fixed mobile HUD anchoring: steering buttons on the lower-left; brake, gas and nitro on the lower-right.
 - Added three selectable camera positions: chase, close chase and hood.
 - Added a landscape-friendly expandable viewport and clearer speed/nitro HUD.
 - Added a brand intro card: R mark → YUZ.GAME STUDIO → ROAD OF PERSIA → Persian tagline.
 - Increased in-game touch-button dimensions and label sizes for easier phone operation.
 - Increased menu button dimensions and heading typography.
+- Rebuilt the main menu as a centered, larger console-style layout.
+- Added explicit race-scene loading checks and on-screen diagnostics instead of silently failing.
+- Removed reliance on Godot's global PlayerCar class cache by instantiating the preloaded script directly.
+- Reorganized controls: steering on the left; brake, gas and nitro on the right.
+- Added visible nitro exhaust flames and camera FOV response while boosting.
 - Kept the showroom, story chapter, settings and original synthesized radio demo.
 
 ## Current production status — important
@@ -34,11 +39,15 @@ The immediate next production milestones are: (1) validate the touch controls on
 - Keyboard: W/Up = accelerate, S/Down = brake, A/Left and D/Right = steering, Space = nitro.
 
 ## Downloads
-[Open the mobile-controls branch](https://github.com/salehghaderi188-tech/ROAD-OF-PERSIA-1/tree/release/0.4-mobile-controls-intro)
-[Download the branch ZIP](https://github.com/salehghaderi188-tech/ROAD-OF-PERSIA-1/archive/refs/heads/release/0.3-mobile-controls-intro.zip)
+[Open the mobile-controls branch](https://github.com/salehghaderi188-tech/ROAD-OF-PERSIA-1/tree/release/0.6-race-scene-controls-menu)
+[Download the branch ZIP](https://github.com/salehghaderi188-tech/ROAD-OF-PERSIA-1/archive/refs/heads/release/0.6-race-scene-controls-menu.zip)
 
 
 ## Release 0.5 — 3D vehicle and world pass
 - Procedural multi-part R-01 Cheetah coupe body with canopy, aero, lights and alloy wheels.
 - Tehran-style roadside blocks, lit windows, street signs and layered Alborz ridges.
 - This remains a procedural 3D prototype; professional imported assets and device testing are still pending.
+
+
+## Release 0.6 validation note
+The main driving scene is present at `scenes/main.tscn` and is loaded explicitly by the menu. Runtime verification on an Android device is still required. The car and environment remain procedural 3D prototype assets rather than final studio-grade imported models.
