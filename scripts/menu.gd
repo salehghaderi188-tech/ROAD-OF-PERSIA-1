@@ -25,6 +25,7 @@ var preview_car: Node3D
 
 func _ready() -> void:
 	_load_settings()
+	selected_car = clampi(int(settings.get_value("garage", "selected_car", 0)), 0, CARS.size() - 1)
 	_build_background()
 	_build_shell()
 	_show_intro()
