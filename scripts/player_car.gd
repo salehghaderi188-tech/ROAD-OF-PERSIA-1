@@ -10,6 +10,9 @@ class_name PlayerCar
 
 var speed_value: float = 0.0
 var nitro_amount: float = 100.0
+var nitro_active := false
+var nitro_fx: Node3D
+var nitro_light: OmniLight3D
 var gyro_enabled := false
 var steering_sensitivity := 1.0
 var _visual_root: Node3D
@@ -25,6 +28,7 @@ func _ready() -> void:
 	gyro_enabled = bool(saved_settings.get_value("controls", "gyro", false))
 	steering_sensitivity = float(saved_settings.get_value("controls", "sensitivity", 1.0))
 	_build_cheetah_vehicle()
+	_build_nitro_effects()
 	_create_collision()
 
 func _physics_process(delta: float) -> void:
@@ -37,6 +41,11 @@ func _physics_process(delta: float) -> void:
 			steer = clampf(gravity_input.x / 9.8, -1.0, 1.0)
 	steer *= steering_sensitivity
 	var nitro := Input.is_action_pressed("nitro") and nitro_amount > 0.0 and throttle > 0.0
+	nitro_active = nitro
+	if nitro_fx:
+		nitro_fx.visible = nitro
+	if nitro_light:
+		nitro_light.light_energy = 2.0 + absf(sin(Time.get_ticks_msec() * 0.025)) * 2.5 if nitro else 0.0
 	if throttle > 0.0:
 		speed_value = move_toward(speed_value, max_speed * (1.22 if nitro else 1.0), acceleration * delta * (1.5 if nitro else 1.0))
 	elif brake_input > 0.0:
@@ -54,6 +63,37 @@ func _physics_process(delta: float) -> void:
 	velocity.z = forward.z * speed_value
 	velocity.y -= 22.0 * delta
 	move_and_slide()
+
+func _build_nitro_effects() -> void:
+	nitro_fx = Node3D.new()
+	nitro_fx.name = "CHEETAH_NITRO_FLAMES"
+	nitro_fx.visible = false
+	_visual_root.add_child(nitro_fx)
+	for side in [-1.0, 1.0]:
+		var flame := MeshInstance3D.new()
+		flame.name = "Exhaust_Flame"
+		var flame_mesh := SphereMesh.new()
+		flame_mesh.radius = 0.20
+		flame_mesh.height = 0.72
+		flame.mesh = flame_mesh
+		flame.scale = Vector3(0.55, 0.55, 1.7)
+		flame.rotation.x = PI / 2.0
+		flame.position = Vector3(side * 0.48, 0.48, 2.12)
+		var flame_material := StandardMaterial3D.new()
+		flame_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		flame_material.albedo_color = Color(1.0, 0.34, 0.06, 0.92)
+		flame_material.emission_enabled = true
+		flame_material.emission = Color(1.0, 0.16, 0.025)
+		flame_material.emission_energy_multiplier = 3.0
+		flame.material_override = flame_material
+		nitro_fx.add_child(flame)
+	nitro_light = OmniLight3D.new()
+	nitro_light.name = "Nitro_Glow"
+	nitro_light.position = Vector3(0, 0.65, 2.0)
+	nitro_light.light_color = Color(1.0, 0.28, 0.08)
+	nitro_light.light_energy = 0.0
+	nitro_light.omni_range = 5.0
+	_visual_root.add_child(nitro_light)
 
 func _create_collision() -> void:
 	var collision := CollisionShape3D.new()
