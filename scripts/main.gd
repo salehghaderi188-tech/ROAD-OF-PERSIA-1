@@ -174,22 +174,22 @@ func _build_hud() -> void:
 	top_panel.add_child(column)
 	speed_label = Label.new()
 	speed_label.text = "000 KM/H"
-	speed_label.add_theme_font_size_override("font_size", 27)
+	speed_label.add_theme_font_size_override("font_size", 31)
 	column.add_child(speed_label)
 	nitro_label = Label.new()
 	nitro_label.text = "NITRO  100%"
-	nitro_label.add_theme_font_size_override("font_size", 15)
+	nitro_label.add_theme_font_size_override("font_size", 18)
 	column.add_child(nitro_label)
 
 	var camera_button := _make_hud_button("CAMERA", Vector2(-142, 18), Vector2(-22, 68), true)
 	camera_button.pressed.connect(_cycle_camera)
 	layer.add_child(camera_button)
 
-	_add_touch_button(layer, "◀", "steer_left", false, 30, 118, 96, 194)
-	_add_touch_button(layer, "▶", "steer_right", false, 136, 118, 202, 194)
-	_add_touch_button(layer, "BRAKE", "brake", true, -224, 118, -124, 194)
-	_add_touch_button(layer, "GAS", "accelerate", true, -116, 118, -16, 194)
-	_add_touch_button(layer, "NITRO", "nitro", true, -116, 30, -16, 98)
+	_add_touch_button(layer, "◀", "steer_left", false, 24, 24, 134, 132)
+	_add_touch_button(layer, "▶", "steer_right", false, 148, 24, 258, 132)
+	_add_touch_button(layer, "BRAKE", "brake", true, -280, 24, -150, 132)
+	_add_touch_button(layer, "GAS", "accelerate", true, -138, 24, -8, 132)
+	_add_touch_button(layer, "NITRO", "nitro", true, -138, 148, -8, 226)
 
 	var hint := Label.new()
 	hint.text = "HOLD TO DRIVE  •  SWIPE NOT REQUIRED"
@@ -199,7 +199,7 @@ func _build_hud() -> void:
 	hint.offset_right = 150
 	hint.offset_bottom = -12
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size", 10)
+	hint.add_theme_font_size_override("font_size", 13)
 	hint.add_theme_color_override("font_color", Color(0.82, 0.86, 0.9, 0.72))
 	layer.add_child(hint)
 
@@ -232,13 +232,13 @@ func _add_touch_button(layer: CanvasLayer, caption: String, action: String, righ
 	button.text = caption
 	button.focus_mode = Control.FOCUS_NONE
 	button.custom_minimum_size = Vector2(right - left, bottom - top)
-	button.add_theme_font_size_override("font_size", 15 if caption.length() < 4 else 12)
+	button.add_theme_font_size_override("font_size", 28 if caption == "◀" or caption == "▶" else 19)
 	button.add_theme_color_override("font_color", Color("#fff7ee"))
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = Color(0.04, 0.08, 0.12, 0.72)
 	normal.border_color = Color(0.85, 0.55, 0.32, 0.92)
-	normal.set_border_width_all(2)
-	normal.set_corner_radius_all(18)
+	normal.set_border_width_all(3)
+	normal.set_corner_radius_all(22)
 	button.add_theme_stylebox_override("normal", normal)
 	var pressed := normal.duplicate()
 	pressed.bg_color = Color(0.62, 0.22, 0.1, 0.92)
