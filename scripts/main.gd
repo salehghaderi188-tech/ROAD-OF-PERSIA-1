@@ -218,7 +218,7 @@ func _build_menu() -> void:
 	_menu_button(root, "STORY MODE", func(): _show_panel("SEASON 01 / THE FIRST SIGNAL", "تهران، نیمه‌شب. یک پیام رمزگذاری‌شده از جاده چالوس دریافت می‌شود. رانندگان ناشناس مسیرهای مخفی البرز را کنترل می‌کنند."))
 	_menu_button(root, "GARAGE / VEHICLE SELECT", func(): _show_panel("YUZ R-SERIES GARAGE", "YUZ R-01 / STREET SPORT\nطراحی الهام‌گرفته از یوز ایرانی؛ کوپه اسپرت موتور توربو."))
 	_menu_button(root, "RADIO / MUSIC", func(): _show_panel("ROAD RADIO", "موسیقی سینث‌سینمایی و صدای موتور به‌صورت زنده تولید می‌شوند."))
-	_menu_button(root, "SETTINGS", func(): _show_panel("SETTINGS / GUIDE", "کنترل لمسی: چپ و راست در سمت چپ؛ گاز، ترمز و نیترو در سمت راست. CAM زاویه دوربین را تغییر می‌دهد."))
+	_menu_button(root, "SETTINGS", func(): _show_panel("SETTINGS / GUIDE", "کنترل لمسی: چپ و راست در سمت چپ؛ گاز، ترمز و نیترو در سمت راست. CAM زاویه دوربین را تغییر می‌دهد. MAP: مسیر آزمایشی تهران و البرز."))
 	_menu_button(root, "EXIT", func(): get_tree().quit())
 
 func _build_hud() -> void:
@@ -265,6 +265,7 @@ func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, act
 	layer.add_child(button)
 
 func _start_intro() -> void:
+	menu_layer.visible = false
 	intro_layer = CanvasLayer.new()
 	intro_layer.layer = 12
 	add_child(intro_layer)
