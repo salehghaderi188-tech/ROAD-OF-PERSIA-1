@@ -157,22 +157,22 @@ func _clear_page() -> void:
 func _title(text_value: String, subtitle: String = "") -> void:
 	var heading := Label.new()
 	heading.text = text_value
-	heading.add_theme_font_size_override("font_size", 42)
+	heading.add_theme_font_size_override("font_size", 48)
 	heading.add_theme_color_override("font_color", Color("#f5f2ed"))
 	page.add_child(heading)
 	if not subtitle.is_empty():
 		var sub := Label.new()
 		sub.text = subtitle
-		sub.add_theme_font_size_override("font_size", 14)
+		sub.add_theme_font_size_override("font_size", 18)
 		sub.add_theme_color_override("font_color", Color("#a6b4c1"))
 		page.add_child(sub)
 
 func _make_button(caption: String, callback: Callable, primary := false) -> Button:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(320, 60)
+	button.custom_minimum_size = Vector2(440, 70)
 	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	button.add_theme_font_size_override("font_size", 19)
+	button.add_theme_font_size_override("font_size", 23)
 	button.add_theme_color_override("font_color", Color("#fff7ee"))
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = Color("#a94f2d") if primary else Color("#172637")
@@ -192,23 +192,42 @@ func _make_button(caption: String, callback: Callable, primary := false) -> Butt
 
 func _show_home() -> void:
 	_clear_page()
-	_title("ROAD OF PERSIA", "YUZ.GAME STUDIO  •  THE ROAD IS YOURS  •  TEHRAN & ALBORZ")
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	page.add_child(spacer)
-	var buttons := VBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 8)
-	page.add_child(buttons)
-	buttons.add_child(_make_button("START RACE   →", _start_race, true))
-	buttons.add_child(_make_button("STORY MODE", _show_story))
-	buttons.add_child(_make_button("GARAGE  /  VEHICLE SELECT", _show_garage))
-	buttons.add_child(_make_button("RADIO  /  MUSIC", _show_radio))
-	buttons.add_child(_make_button("SETTINGS", _show_settings))
+	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(center)
+	var stack := VBoxContainer.new()
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_theme_constant_override("separation", 14)
+	center.add_child(stack)
+	var title := Label.new()
+	title.text = "ROAD OF PERSIA"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 54)
+	title.add_theme_color_override("font_color", Color("#f5f2ed"))
+	stack.add_child(title)
+	var subtitle := Label.new()
+	subtitle.text = "YUZ.GAME STUDIO   •   جاده‌های پارس — نبض آسفالت"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 20)
+	subtitle.add_theme_color_override("font_color", Color("#d7a36e"))
+	stack.add_child(subtitle)
+	var divider := ColorRect.new()
+	divider.custom_minimum_size = Vector2(360, 2)
+	divider.color = Color("#9b603f")
+	divider.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	stack.add_child(divider)
+	stack.add_child(_make_button("START RACE   →", _start_race, true))
+	stack.add_child(_make_button("STORY MODE", _show_story))
+	stack.add_child(_make_button("GARAGE  /  VEHICLE SELECT", _show_garage))
+	stack.add_child(_make_button("RADIO  /  MUSIC", _show_radio))
+	stack.add_child(_make_button("SETTINGS", _show_settings))
 	var footer := Label.new()
-	footer.text = "TEHRAN  —  KARAJ  —  ALBORZ     |     R-SERIES MOTORSPORT"
-	footer.add_theme_font_size_override("font_size", 11)
-	footer.add_theme_color_override("font_color", Color("#718396"))
-	page.add_child(footer)
+	footer.text = "SEASON 01  •  TEHRAN & ALBORZ  •  R-SERIES MOTORSPORT"
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	footer.add_theme_font_size_override("font_size", 13)
+	footer.add_theme_color_override("font_color", Color("#8294a7"))
+	stack.add_child(footer)
 
 func _show_story() -> void:
 	_clear_page()
@@ -367,4 +386,23 @@ func _save_setting(section: String, key: String, value: Variant) -> void:
 	settings.save("user://road_of_persia.cfg")
 
 func _start_race() -> void:
-	get_tree().change_scene_to_file("res://scenes/main.tscn")
+	var race_path := "res://scenes/main.tscn"
+	if not ResourceLoader.exists(race_path):
+		push_error("Race scene missing: " + race_path)
+		_show_race_error("RACE SCENE NOT FOUND", "The driving scene file is missing from this project package.")
+		return
+	var packed := load(race_path) as PackedScene
+	if packed == null:
+		push_error("Could not load race scene: " + race_path)
+		_show_race_error("RACE SCENE FAILED TO LOAD", "Check the Godot error panel and project files.")
+		return
+	var result := get_tree().change_scene_to_packed(packed)
+	if result != OK:
+		push_error("Scene transition failed with error: " + str(result))
+		_show_race_error("COULD NOT ENTER RACE", "Scene transition error: " + str(result))
+
+func _show_race_error(title_text: String, detail_text: String) -> void:
+	_clear_page()
+	_title(title_text, detail_text)
+	page.add_child(_make_button("RETRY START RACE", _start_race, true))
+	page.add_child(_make_button("BACK TO MAIN MENU", _show_home))
