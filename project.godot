@@ -1,11 +1,11 @@
-; ROAD OF PERSIA-1 — Godot 4 project
-; Initial playable foundation. Target: Android landscape.
+; ROAD OF PERSIA — YUZ.GAME STUDIO
+; Build 0.6 — Godot 4.7 / Android landscape
 config_version=5
 
 [application]
-config/name="ROAD OF PERSIA-1"
+config/name="ROAD OF PERSIA"
 run/main_scene="res://scenes/main.tscn"
-config/features=PackedStringArray("4.3", "GL Compatibility")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
 window/size/viewport_width=1280
@@ -19,4 +19,7 @@ window/handheld/orientation=1
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false
-environment/defaults/default_clear_color=Color(0.035, 0.055, 0.075, 1)
+environment/defaults/default_clear_color=Color(0.025, 0.035, 0.055, 1)
+
+[physics]
+3d/default_gravity=9.8
