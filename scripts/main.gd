@@ -108,6 +108,72 @@ func _build_test_road() -> void:
 	# Tehran-Alborz approach: layered low-rise blocks, balconies and lit windows.
 	_build_roadside_city()
 	_build_mountain_backdrop()
+	_build_landscape_details()
+
+func _build_landscape_details() -> void:
+	# Wide terrain shelves and scattered rock formations frame the highway.
+	for side in [-1.0, 1.0]:
+		var terrain := MeshInstance3D.new()
+		terrain.name = "Alborz_Desert_Terrain"
+		var terrain_mesh := PlaneMesh.new()
+		terrain_mesh.size = Vector2(52, 230)
+		terrain.mesh = terrain_mesh
+		var terrain_mat := StandardMaterial3D.new()
+		terrain_mat.albedo_color = Color("#554b40") if side < 0 else Color("#48453f")
+		terrain_mat.roughness = 1.0
+		terrain.material_override = terrain_mat
+		terrain.position = Vector3(side * 36.0, -0.22, -70.0)
+		add_child(terrain)
+		for rock_index in range(30):
+			var z := -float(rock_index) * 7.2 - float((rock_index * 13) % 5)
+			var rock := MeshInstance3D.new()
+			rock.name = "Alborz_Roadside_Boulder"
+			var rock_mesh := SphereMesh.new()
+			rock_mesh.radius = 1.0
+			rock_mesh.height = 1.5
+			rock.mesh = rock_mesh
+			rock.scale = Vector3(1.0 + float(rock_index % 3) * 0.45, 0.55 + float(rock_index % 2) * 0.35, 0.8 + float(rock_index % 4) * 0.25)
+			rock.position = Vector3(side * (14.0 + float((rock_index * 7) % 17)), -0.05, z)
+			var rock_mat := StandardMaterial3D.new()
+			rock_mat.albedo_color = Color("#655b50") if rock_index % 2 == 0 else Color("#777064")
+			rock_mat.roughness = 1.0
+			rock.material_override = rock_mat
+			add_child(rock)
+	# Road reflectors and continuous edge lines improve readability at speed.
+	for side in [-1.0, 1.0]:
+		_add_visual_box("Road_Edge_Line", Vector3(side * 8.35, 0.012, -65), Vector3(0.12, 0.025, 220), Color("#d9c9a7"))
+		for marker_index in range(36):
+			_add_visual_box("Reflective_Road_Stud", Vector3(side * 8.0, 0.035, -float(marker_index) * 6.0 - 4.0), Vector3(0.16, 0.04, 0.28), Color("#d9a56b"))
+	# A small grove of mountain pines gives the approach a more natural silhouette.
+	for tree_index in range(18):
+		var side := -1.0 if tree_index % 2 == 0 else 1.0
+		var z := -float(tree_index) * 10.5 - 16.0
+		var x := side * (13.0 + float((tree_index * 9) % 9))
+		var trunk := MeshInstance3D.new()
+		var trunk_mesh := CylinderMesh.new()
+		trunk_mesh.top_radius = 0.12
+		trunk_mesh.bottom_radius = 0.22
+		trunk_mesh.height = 2.4
+		trunk.mesh = trunk_mesh
+		trunk.position = Vector3(x, 1.1, z)
+		var trunk_mat := StandardMaterial3D.new()
+		trunk_mat.albedo_color = Color("#49382c")
+		trunk.material_override = trunk_mat
+		add_child(trunk)
+		for crown_index in range(3):
+			var crown := MeshInstance3D.new()
+			var crown_mesh := SphereMesh.new()
+			crown_mesh.radius = 1.0
+			crown_mesh.height = 1.8
+			crown.mesh = crown_mesh
+			crown.scale = Vector3(0.9 - crown_index * 0.12, 0.8, 0.9 - crown_index * 0.12)
+			crown.position = Vector3(x, 2.0 + crown_index * 0.72, z)
+			var crown_mat := StandardMaterial3D.new()
+			crown_mat.albedo_color = Color("#34483c") if crown_index % 2 == 0 else Color("#405344")
+			crown_mat.roughness = 1.0
+			crown.material_override = crown_mat
+			add_child(crown)
+
 
 func _build_roadside_city() -> void:
 	var facade_colors := [Color("#55545a"), Color("#6b6258"), Color("#454f59"), Color("#786b5c")]
