@@ -2,7 +2,7 @@ extends Node3D
 
 const PLAYER_CAR = preload("res://scripts/player_car.gd")
 
-var player: PlayerCar
+var player: CharacterBody3D
 var speed_label: Label
 var nitro_label: Label
 var day_light: DirectionalLight3D
@@ -35,8 +35,8 @@ func _process(delta: float) -> void:
 		day_light.rotation.x = sun_angle
 		day_light.light_energy = clampf(0.18 + maxf(0.0, sin(sun_angle)) * 1.25, 0.12, 1.4)
 	if player and speed_label:
-		speed_label.text = "%03d KM/H" % int(absf(player.speed_value) * 3.6)
-		nitro_label.text = "NITRO  %d%%" % int(player.nitro_amount)
+		speed_label.text = "%03d KM/H" % int(absf(float(player.get("speed_value"))) * 3.6)
+		nitro_label.text = "NITRO  %d%%" % int(float(player.get("nitro_amount")))
 
 func _setup_input() -> void:
 	_add_key_action("accelerate", KEY_W)
@@ -176,7 +176,7 @@ func _add_visual_box(label: String, pos: Vector3, dimensions: Vector3, tint: Col
 	add_child(mesh_instance)
 
 func _spawn_player() -> void:
-	player = PlayerCar.new()
+	player = PLAYER_CAR.new() as CharacterBody3D
 	player.name = "R01_CHEETAH"
 	player.position = Vector3(0, 0.05, 0)
 	add_child(player)
@@ -228,11 +228,13 @@ func _build_hud() -> void:
 	camera_button.pressed.connect(_cycle_camera)
 	layer.add_child(camera_button)
 
-	_add_touch_button(layer, "◀", "steer_left", false, 24, 24, 134, 132)
-	_add_touch_button(layer, "▶", "steer_right", false, 148, 24, 258, 132)
-	_add_touch_button(layer, "BRAKE", "brake", true, -280, 24, -150, 132)
-	_add_touch_button(layer, "GAS", "accelerate", true, -138, 24, -8, 132)
-	_add_touch_button(layer, "NITRO", "nitro", true, -138, 148, -8, 226)
+	# LEFT: steering cluster
+	_add_touch_button(layer, "◀", "steer_left", false, 24, 24, 148, 148)
+	_add_touch_button(layer, "▶", "steer_right", false, 162, 24, 286, 148)
+	# RIGHT: pedals and nitro
+	_add_touch_button(layer, "BRAKE", "brake", true, -326, 24, -168, 148)
+	_add_touch_button(layer, "GAS", "accelerate", true, -158, 24, -8, 148)
+	_add_touch_button(layer, "NITRO  BOOST", "nitro", true, -158, 160, -8, 238)
 
 	var hint := Label.new()
 	hint.text = "HOLD TO DRIVE  •  SWIPE NOT REQUIRED"
@@ -275,7 +277,7 @@ func _add_touch_button(layer: CanvasLayer, caption: String, action: String, righ
 	button.text = caption
 	button.focus_mode = Control.FOCUS_NONE
 	button.custom_minimum_size = Vector2(right - left, bottom - top)
-	button.add_theme_font_size_override("font_size", 28 if caption == "◀" or caption == "▶" else 19)
+	button.add_theme_font_size_override("font_size", 38 if caption == "◀" or caption == "▶" else 22)
 	button.add_theme_color_override("font_color", Color("#fff7ee"))
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = Color(0.04, 0.08, 0.12, 0.72)
