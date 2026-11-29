@@ -167,21 +167,83 @@ func _asset_material(material_name: String) -> StandardMaterial3D:
 	return _material(PAINT)
 
 func _build_fallback_vehicle() -> void:
-	_add_box("Sculpted_Main_Body", Vector3(0, 0.68, 0), Vector3(1.85, 0.55, 4.15), PAINT)
-	_add_ellipsoid("Front_Hood", Vector3(0, 0.88, -1.30), Vector3(0.90, 0.22, 0.82), PAINT)
-	_add_ellipsoid("Rear_Deck", Vector3(0, 0.87, 1.35), Vector3(0.88, 0.20, 0.68), PAINT)
-	_add_ellipsoid("Panoramic_Canopy", Vector3(0, 1.12, 0.20), Vector3(0.70, 0.38, 0.98), GLASS)
-	_add_box("Roof", Vector3(0, 1.43, 0.24), Vector3(1.18, 0.08, 0.80), DARK)
+	# Procedural R-01 body: tapered front/rear proportions and a low GT canopy.
+	_build_loft_body([
+		[-2.18, 0.68, 0.48, 0.70, 0.78],
+		[-1.72, 0.84, 0.43, 0.83, 0.91],
+		[-1.05, 0.91, 0.40, 0.91, 0.98],
+		[0.35, 0.88, 0.40, 0.88, 0.96],
+		[1.35, 0.90, 0.43, 0.86, 0.90],
+		[2.12, 0.73, 0.49, 0.74, 0.81]
+	], _material(PAINT), "R01_Sculpted_Unibody")
+	_build_loft_body([
+		[-1.12, 0.69, 0.88, 1.02, 1.13],
+		[-0.52, 0.72, 0.89, 1.29, 1.48],
+		[0.35, 0.69, 0.89, 1.30, 1.47],
+		[1.12, 0.58, 0.88, 1.05, 1.15]
+	], _material(GLASS), "R01_Panoramic_Glass_Canopy")
+	_add_box("Carbon_Roof_Inlay", Vector3(0, 1.475, -0.08), Vector3(0.78, 0.035, 0.64), DARK)
+	_add_box("Front_Splitter", Vector3(0, 0.43, -2.12), Vector3(1.72, 0.075, 0.28), DARK)
+	_add_box("Rear_Diffuser", Vector3(0, 0.40, 2.08), Vector3(1.55, 0.13, 0.30), DARK)
+	_add_box("Rear_Wing_Blade", Vector3(0, 1.12, 1.73), Vector3(1.55, 0.075, 0.24), DARK)
 	for side in [-1.0, 1.0]:
-		_add_box("Side_Skirt", Vector3(side * 0.91, 0.45, 0.0), Vector3(0.12, 0.16, 2.5), DARK)
-		_add_ellipsoid("Mirror", Vector3(side * 0.83, 1.0, -0.42), Vector3(0.16, 0.10, 0.18), PAINT)
-		_add_ellipsoid("LED_Headlamp", Vector3(side * 0.63, 0.78, -2.05), Vector3(0.23, 0.07, 0.12), Color("#d9efff"), true)
-		_add_box("Tail_Lamp", Vector3(side * 0.63, 0.76, 2.08), Vector3(0.43, 0.08, 0.05), Color("#ff291d"), true)
-		for axle in [-1.30, 1.30]:
-			_add_wheel(Vector3(side * 0.96, 0.42, axle))
-	_add_box("Front_Splitter", Vector3(0, 0.43, -2.12), Vector3(1.9, 0.07, 0.24), DARK)
-	_add_box("Rear_Wing", Vector3(0, 1.22, 1.72), Vector3(1.65, 0.09, 0.30), DARK)
-	_add_box("R_Front_Grille_Badge", Vector3(0, 0.75, -2.13), Vector3(0.18, 0.12, 0.04), GOLD)
+		_add_box("Carbon_Side_Skirt", Vector3(side * 0.91, 0.43, 0.05), Vector3(0.12, 0.15, 2.35), DARK)
+		_add_ellipsoid("Front_Fender_Muscle", Vector3(side * 0.78, 0.72, -1.30), Vector3(0.24, 0.22, 0.70), PAINT)
+		_add_ellipsoid("Rear_Fender_Muscle", Vector3(side * 0.78, 0.72, 1.30), Vector3(0.25, 0.23, 0.72), PAINT)
+		_add_ellipsoid("Side_Mirror_Housing", Vector3(side * 0.88, 1.03, -0.68), Vector3(0.19, 0.105, 0.22), DARK)
+		_add_ellipsoid("LED_Headlamp", Vector3(side * 0.58, 0.76, -2.12), Vector3(0.29, 0.075, 0.12), Color("#d9efff"), true)
+		_add_ellipsoid("Rear_LED_Lamp", Vector3(side * 0.57, 0.76, 2.12), Vector3(0.34, 0.075, 0.10), Color("#ff241b"), true)
+		_add_box("Hood_Crease", Vector3(side * 0.39, 0.795, -1.53), Vector3(0.025, 0.018, 0.82), Color("#7d2020"))
+		_add_box("Door_Character_Line", Vector3(side * 0.902, 0.72, 0.25), Vector3(0.018, 0.025, 1.02), Color("#7c2524"))
+		_add_box("Window_Belt_Trim", Vector3(side * 0.72, 0.99, 0.18), Vector3(0.035, 0.035, 1.52), DARK)
+		_add_wheel(Vector3(side * 0.96, 0.43, -1.30))
+		_add_wheel(Vector3(side * 0.96, 0.43, 1.30))
+	_add_box("Front_Grille_Shadow", Vector3(0, 0.59, -2.13), Vector3(0.72, 0.19, 0.045), DARK)
+	_add_box("R_Mark_Front", Vector3(0, 0.73, -2.17), Vector3(0.19, 0.11, 0.035), GOLD)
+	_add_box("Rear_R_Lightbar", Vector3(0, 0.77, 2.13), Vector3(0.78, 0.035, 0.035), Color("#ff3328"), true)
+	_add_box("Rear_Number_Plate", Vector3(0, 0.58, 2.145), Vector3(0.48, 0.14, 0.025), DARK)
+	# Four visible exhaust outlets and side air extractors.
+	for side in [-1.0, 1.0]:
+		for outlet in [-0.22, 0.22]:
+			_add_ellipsoid("Titanium_Exhaust", Vector3(side * 0.48, 0.47, 2.20 + outlet * 0.15), Vector3(0.095, 0.075, 0.06), Color("#aab5bf"))
+		_add_box("Front_Side_Vent", Vector3(side * 0.88, 0.68, -0.72), Vector3(0.025, 0.16, 0.36), DARK)
+
+func _build_loft_body(sections: Array, material: StandardMaterial3D, label: String) -> void:
+	var rings: Array[PackedVector3Array] = []
+	for section in sections:
+		var z := float(section[0])
+		var half_width := float(section[1])
+		var bottom := float(section[2])
+		var shoulder := float(section[3])
+		var roof := float(section[4])
+		var ring := PackedVector3Array([
+			Vector3(-half_width, bottom, z),
+			Vector3(half_width, bottom, z),
+			Vector3(half_width, shoulder, z),
+			Vector3(half_width * 0.72, roof, z),
+			Vector3(-half_width * 0.72, roof, z),
+			Vector3(-half_width, shoulder, z)
+		])
+		rings.append(ring)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for section_index in range(rings.size() - 1):
+		var a: PackedVector3Array = rings[section_index]
+		var b: PackedVector3Array = rings[section_index + 1]
+		for edge in range(6):
+			var next_edge := (edge + 1) % 6
+			surface.add_vertex(a[edge])
+			surface.add_vertex(a[next_edge])
+			surface.add_vertex(b[next_edge])
+			surface.add_vertex(a[edge])
+			surface.add_vertex(b[next_edge])
+			surface.add_vertex(b[edge])
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = label
+	surface.generate_normals()
+	mesh_instance.mesh = surface.commit()
+	mesh_instance.material_override = material
+	_visual_root.add_child(mesh_instance)
 
 func _add_box(label: String, pos: Vector3, dimensions: Vector3, tint: Color, emissive := false) -> void:
 	var item := MeshInstance3D.new()
