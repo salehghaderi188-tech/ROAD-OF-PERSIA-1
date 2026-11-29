@@ -1,0 +1,30 @@
+name: Build Tehran OSM map data
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout map branch
+        uses: actions/checkout@v4
+        with:
+          ref: release/0.9-runtime-repair-car-controls
+      - name: Download and convert OpenStreetMap ways
+        run: python3 tools/build_tehran_osm.py
+      - name: Commit map data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tehran_alborz.geojson
+          if git diff --cached --quiet; then
+            echo "OSM extract is unchanged."
+          else
+            git commit -m "Add clipped Tehran OpenStreetMap road and building data"
+            git push origin HEAD:release/0.9-runtime-repair-car-controls
+          fi
