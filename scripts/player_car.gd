@@ -80,7 +80,9 @@ func _build_cheetah_vehicle() -> void:
 	_visual_root = Node3D.new()
 	_visual_root.name = "R01_CHEETAH_3D"
 	add_child(_visual_root)
-	var loaded_asset := _load_compressed_obj("res://assets/vehicles/r01_cheetah.obj.gz")
+	var asset_path := "res://assets/vehicles/r01_cheetah.obj.gz"
+	# The checked-in compressed OBJ is only a tiny placeholder; prefer the detailed procedural body until a production mesh replaces it.
+	var loaded_asset := FileAccess.file_exists(asset_path) and FileAccess.get_file_as_bytes(asset_path).size() >= 20000 and _load_compressed_obj(asset_path)
 	if not loaded_asset:
 		push_warning("R-01 OBJ asset unavailable; building the built-in 3D fallback.")
 		_build_fallback_vehicle()
@@ -209,6 +211,7 @@ func _build_fallback_vehicle() -> void:
 		_add_box("Front_Side_Vent", Vector3(side * 0.88, 0.68, -0.72), Vector3(0.025, 0.16, 0.36), DARK)
 
 func _build_loft_body(sections: Array, material: StandardMaterial3D, label: String) -> void:
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var rings: Array[PackedVector3Array] = []
 	for section in sections:
 		var z := float(section[0])
