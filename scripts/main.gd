@@ -5,6 +5,8 @@ const PLAYER_CAR = preload("res://scripts/player_car.gd")
 var player: CharacterBody3D
 var speed_label: Label
 var nitro_label: Label
+var map_source_label: Label
+var osm_map_active := false
 var day_light: DirectionalLight3D
 var camera_rig: Node3D
 var camera_modes := [
@@ -29,7 +31,8 @@ const AUDIO_RATE := 22050.0
 func _ready() -> void:
 	_setup_input()
 	_build_environment()
-	if not _build_osm_world():
+	osm_map_active = _build_osm_world()
+	if not osm_map_active:
 		_build_test_road()
 	_build_traffic()
 	_spawn_player()
@@ -420,7 +423,7 @@ func _build_hud() -> void:
 	top_panel.offset_left = 22
 	top_panel.offset_top = 18
 	top_panel.offset_right = 250
-	top_panel.offset_bottom = 104
+	top_panel.offset_bottom = 132
 	layer.add_child(top_panel)
 	var column := VBoxContainer.new()
 	top_panel.add_child(column)
@@ -432,6 +435,12 @@ func _build_hud() -> void:
 	nitro_label.text = "NITRO  100%"
 	nitro_label.add_theme_font_size_override("font_size", 18)
 	column.add_child(nitro_label)
+	map_source_label = Label.new()
+	map_source_label.name = "MapSourceStatus"
+	map_source_label.text = "OSM MAP ACTIVE" if osm_map_active else "TEST TRACK  •  MAP DATA MISSING"
+	map_source_label.add_theme_font_size_override("font_size", 11)
+	map_source_label.add_theme_color_override("font_color", Color("#8fd1a2") if osm_map_active else Color("#e5b16d"))
+	column.add_child(map_source_label)
 
 	var camera_button := _make_hud_button("CAMERA", Vector2(-142, 18), Vector2(-22, 68), true)
 	camera_button.pressed.connect(_cycle_camera)
