@@ -207,6 +207,9 @@ func _build_osm_world() -> bool:
 	map_builder.name = "OpenStreetMap_Tehran_Alborz"
 	map_builder.set_script(map_builder_script)
 	add_child(map_builder)
+	if int(map_builder.get("loaded_feature_count")) <= 0:
+		map_builder.queue_free()
+		return false
 	return true
 
 func _build_test_road() -> void:
