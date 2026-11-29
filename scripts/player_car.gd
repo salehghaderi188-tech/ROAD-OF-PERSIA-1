@@ -194,6 +194,81 @@ func _asset_material(material_name: String) -> StandardMaterial3D:
 
 func _build_procedural_cheetah_vehicle() -> void:
 	_visual_root = Node3D.new()
+	_visual_root.name = "R01_CHEETAH_IMPORTED_3D_ASSET"
+	add_child(_visual_root)
+	if not _load_compressed_obj("res://assets/vehicles/r01_cheetah.obj.gz"):
+		_build_procedural_cheetah_vehicle()
+
+func _load_compressed_obj(asset_path: String) -> bool:
+	var file := FileAccess.open(asset_path, FileAccess.READ)
+	if file == null:
+		push_warning("R-01 model asset missing; using procedural fallback.")
+		return false
+	var compressed := file.get_buffer(file.get_length())
+	var unpacked := Compression.decompress(compressed, 200000, Compression.MODE_GZIP)
+	if unpacked.is_empty():
+		push_warning("R-01 model asset could not be decompressed.")
+		return false
+	var obj_text := unpacked.get_string_from_utf8()
+	var vertices := PackedVector3Array()
+	var builders: Dictionary = {}
+	var material_order: Array[String] = []
+	var active_material := "Cheetah_Red"
+	for raw_line in obj_text.split("\n"):
+		var line := raw_line.strip_edges()
+		if line.is_empty() or line.begins_with("#"):
+			continue
+		var fields := line.split(" ", false)
+		if fields.is_empty():
+			continue
+		match fields[0]:
+			"v":
+				if fields.size() >= 4:
+					vertices.append(Vector3(fields[1].to_float(), fields[2].to_float(), fields[3].to_float()))
+			"usemtl":
+				active_material = fields[1] if fields.size() > 1 else "Cheetah_Red"
+			"f":
+				if not builders.has(active_material):
+					var builder := SurfaceTool.new()
+					builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+					builders[active_material] = builder
+					material_order.append(active_material)
+				var current_builder: SurfaceTool = builders[active_material]
+				for token in fields.slice(1):
+					var index_text := token.split("/")[0]
+					var vertex_index := int(index_text) - 1
+					if vertex_index >= 0 and vertex_index < vertices.size():
+						current_builder.add_vertex(vertices[vertex_index])
+	for material_name in material_order:
+		var surface_builder: SurfaceTool = builders[material_name]
+		surface_builder.generate_normals()
+		var mesh_instance := MeshInstance3D.new()
+		mesh_instance.name = "R01_" + material_name
+		mesh_instance.mesh = surface_builder.commit()
+		mesh_instance.material_override = _asset_material(material_name)
+		_visual_root.add_child(mesh_instance)
+	return not material_order.is_empty()
+
+func _asset_material(material_name: String) -> StandardMaterial3D:
+	match material_name:
+		"Cheetah_Red":
+			return _material(PAINT)
+		"Carbon":
+			return _material(DARK)
+		"Smoked_Glass":
+			return _material(GLASS)
+		"Forged_Alloy":
+			return _material(Color("#a0acb7"))
+		"R_Gold":
+			return _material(GOLD)
+		"LED_White":
+			return _material(Color("#dcefff"), true)
+		"Rubber":
+			return _material(Color("#0c0d0f"))
+	return _material(PAINT)
+
+func _build_procedural_cheetah_vehicle() -> void:
+	_visual_root = Node3D.new()
 	_visual_root.name = "R01_CHEETAH_SCULPTED_BODY"
 	add_child(_visual_root)
 	# A lofted multi-section shell gives the coupe a tapered, sculpted silhouette.
