@@ -65,3 +65,11 @@ The main driving scene is present at `scenes/main.tscn` and is loaded explicitly
 - Expanded 3D road dressing, procedural asphalt surface, moving ambient traffic, mountain terrain, rocks, reflectors and pines.
 - Lofted custom R-01 body mesh plus procedural engine and synth score.
 - Runtime validation on Godot/Android is still pending; the art is procedural and not yet photorealistic final production content.
+
+
+## Release 0.8 — actual 3D vehicle asset integration
+- Added compressed external R-01 Cheetah OBJ mesh under `assets/vehicles/` with sculpted body, windows, doors, mirrors, tires, alloy rims, grille R badge, aero parts and material groups.
+- Runtime OBJ decompression/parser creates separate Godot mesh surfaces and materials; procedural car remains a fallback.
+- Intro sequence now shows a GODOT ENGINE wordmark before R / YUZ.GAME STUDIO / ROAD OF PERSIA.
+- Tap START RACE on the main menu to load `scenes/main.tscn`; the menu is the intended first screen.
+- The Tehran–Alborz environment remains generated from GDScript 3D meshes. Android runtime and APK export are still untested; model is low-poly prototype rather than final photorealistic PBR.
