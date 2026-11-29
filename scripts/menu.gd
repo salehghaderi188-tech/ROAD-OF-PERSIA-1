@@ -45,6 +45,12 @@ func _show_intro() -> void:
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
 	stack.add_theme_constant_override("separation", 8)
 	center.add_child(stack)
+	var engine_label := Label.new()
+	engine_label.text = "GODOT ENGINE"
+	engine_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	engine_label.add_theme_font_size_override("font_size", 22)
+	engine_label.add_theme_color_override("font_color", Color("#79b7d9"))
+	stack.add_child(engine_label)
 	var mark := Label.new()
 	mark.text = "R"
 	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -76,8 +82,12 @@ func _show_intro() -> void:
 	tagline.add_theme_color_override("font_color", Color("#d7a36e"))
 	stack.add_child(tagline)
 	mark.scale = Vector2(0.72, 0.72)
+	engine_label.modulate.a = 0.0
 	mark.modulate.a = 0.0
 	var tween := create_tween()
+	tween.tween_property(engine_label, "modulate:a", 1.0, 0.55)
+	tween.tween_interval(0.55)
+	tween.tween_property(engine_label, "modulate:a", 0.0, 0.35)
 	tween.set_parallel(true)
 	tween.tween_property(mark, "scale", Vector2.ONE, 1.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(mark, "modulate:a", 1.0, 0.9)
