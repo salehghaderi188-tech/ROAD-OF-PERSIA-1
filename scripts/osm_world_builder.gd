@@ -15,6 +15,9 @@ const ROAD_WIDTHS := {
 }
 var road_material: StandardMaterial3D
 var building_materials: Array[StandardMaterial3D] = []
+var loaded_feature_count := 0
+var loaded_road_segments := 0
+var loaded_buildings := 0
 
 func _ready() -> void:
 	road_material = _make_material(Color("#34383d"))
@@ -49,6 +52,9 @@ func _load_geojson() -> void:
 			built_roads += _build_road_geometry(str(geometry.get("type", "")), geometry.get("coordinates", null), kind)
 		elif properties.has("building") and str(properties.get("building")) != "no":
 			built_buildings += _build_building_geometry(str(geometry.get("type", "")), geometry.get("coordinates", null), properties)
+	loaded_road_segments = built_roads
+	loaded_buildings = built_buildings
+	loaded_feature_count = built_roads + built_buildings
 	print("OSM map loaded: ", built_roads, " road segments, ", built_buildings, " buildings.")
 
 func _project(lon: float, lat: float) -> Vector3:
@@ -109,11 +115,11 @@ func _make_ribbon(points: PackedVector3Array, width: float) -> ArrayMesh:
 		var c := finish + side
 		var d := finish - side
 		surface.set_uv(Vector2(0, 0)); surface.add_vertex(a)
-		surface.set_uv(Vector2(1, 0)); surface.add_vertex(b)
 		surface.set_uv(Vector2(0, 1)); surface.add_vertex(c)
 		surface.set_uv(Vector2(1, 0)); surface.add_vertex(b)
+		surface.set_uv(Vector2(1, 0)); surface.add_vertex(b)
+		surface.set_uv(Vector2(0, 1)); surface.add_vertex(c)
 		surface.set_uv(Vector2(1, 1)); surface.add_vertex(d)
-		surface.set_uv(Vector2(0, 1)); surface.add_vertex(c)
 	if surface.get_vertex_array().is_empty():
 		return null
 	surface.generate_normals()
