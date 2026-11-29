@@ -16,6 +16,7 @@ var nitro_light: OmniLight3D
 var gyro_enabled := false
 var steering_sensitivity := 1.0
 var _visual_root: Node3D
+var _wheel_pivots: Array[Node3D] = []
 
 var PAINT := Color("#b51e19")
 const DARK := Color("#111820")
@@ -75,6 +76,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = forward.z * speed_value
 	velocity.y -= 22.0 * delta
 	move_and_slide()
+	_animate_wheels(delta, steer)
 
 func _build_cheetah_vehicle() -> void:
 	_visual_root = Node3D.new()
@@ -204,6 +206,7 @@ func _build_fallback_vehicle() -> void:
 	_add_box("R_Mark_Front", Vector3(0, 0.73, -2.17), Vector3(0.19, 0.11, 0.035), GOLD)
 	_add_box("Rear_R_Lightbar", Vector3(0, 0.77, 2.13), Vector3(0.78, 0.035, 0.035), Color("#ff3328"), true)
 	_add_box("Rear_Number_Plate", Vector3(0, 0.58, 2.145), Vector3(0.48, 0.14, 0.025), DARK)
+	_build_cockpit_details()
 	# Four visible exhaust outlets and side air extractors.
 	for side in [-1.0, 1.0]:
 		for outlet in [-0.22, 0.22]:
@@ -271,62 +274,88 @@ func _add_ellipsoid(label: String, pos: Vector3, dimensions: Vector3, tint: Colo
 	_visual_root.add_child(item)
 
 func _add_wheel(pos: Vector3) -> void:
+	var pivot := Node3D.new()
+	pivot.name = "R01_Wheel_Assembly"
+	pivot.position = pos
+	_visual_root.add_child(pivot)
+	_wheel_pivots.append(pivot)
 	var tire := MeshInstance3D.new()
 	var tire_mesh := CylinderMesh.new()
 	tire_mesh.top_radius = 0.43
 	tire_mesh.bottom_radius = 0.43
 	tire_mesh.height = 0.30
-	tire_mesh.radial_segments = 32
+	tire_mesh.radial_segments = 40
 	tire.mesh = tire_mesh
 	tire.rotation.z = PI / 2.0
-	tire.position = pos
 	tire.material_override = _material(Color("#101216"))
-	_visual_root.add_child(tire)
+	pivot.add_child(tire)
 	var rim := MeshInstance3D.new()
 	var rim_mesh := CylinderMesh.new()
 	rim_mesh.top_radius = 0.255
 	rim_mesh.bottom_radius = 0.255
 	rim_mesh.height = 0.315
-	rim_mesh.radial_segments = 32
+	rim_mesh.radial_segments = 40
 	rim.mesh = rim_mesh
 	rim.rotation.z = PI / 2.0
-	rim.position = pos
 	rim.material_override = _material(Color("#9aa6af"))
-	_visual_root.add_child(rim)
-	var hub := MeshInstance3D.new()
-	var hub_mesh := CylinderMesh.new()
-	hub_mesh.top_radius = 0.085
-	hub_mesh.bottom_radius = 0.085
-	hub_mesh.height = 0.33
-	hub.mesh = hub_mesh
-	hub.rotation.z = PI / 2.0
-	hub.position = pos
-	hub.material_override = _material(GOLD)
-	_visual_root.add_child(hub)
-	# Five forged spokes on each outer wheel face.
-	for spoke_index in range(5):
-		var angle := TAU * float(spoke_index) / 5.0
-		var spoke := MeshInstance3D.new()
-		spoke.name = "R01_Forged_Rim_Spoke"
-		var spoke_mesh := BoxMesh.new()
-		spoke_mesh.size = Vector3(0.055, 0.30, 0.075)
-		spoke.mesh = spoke_mesh
-		spoke.rotation.x = angle
-		spoke.position = pos + Vector3(signf(pos.x) * 0.17, cos(angle) * 0.15, sin(angle) * 0.15)
-		spoke.material_override = _material(Color("#c5cbd0"))
-		_visual_root.add_child(spoke)
-	# Small center cap carries the studio's R mark in warm metal.
-	var center_cap := MeshInstance3D.new()
+	pivot.add_child(rim)
+	# Five forged spokes sit on both visible wheel faces.
+	for face in [-1.0, 1.0]:
+		for spoke_index in range(5):
+			var angle := TAU * float(spoke_index) / 5.0
+			var spoke := MeshInstance3D.new()
+			spoke.name = "R01_Forged_Rim_Spoke"
+			var spoke_mesh := BoxMesh.new()
+			spoke_mesh.size = Vector3(0.055, 0.30, 0.075)
+			spoke.mesh = spoke_mesh
+			spoke.rotation.x = angle
+			spoke.position = Vector3(face * 0.17, cos(angle) * 0.15, sin(angle) * 0.15)
+			spoke.material_override = _material(Color("#c5cbd0"))
+			pivot.add_child(spoke)
+	var cap := MeshInstance3D.new()
 	var cap_mesh := CylinderMesh.new()
 	cap_mesh.top_radius = 0.105
 	cap_mesh.bottom_radius = 0.105
 	cap_mesh.height = 0.345
 	cap_mesh.radial_segments = 24
-	center_cap.mesh = cap_mesh
-	center_cap.rotation.z = PI / 2.0
-	center_cap.position = pos
-	center_cap.material_override = _material(GOLD)
-	_visual_root.add_child(center_cap)
+	cap.mesh = cap_mesh
+	cap.rotation.z = PI / 2.0
+	cap.material_override = _material(GOLD)
+	pivot.add_child(cap)
+
+func _animate_wheels(delta: float, steering: float) -> void:
+	var wheel_spin := -speed_value * delta / 0.43
+	for index in range(_wheel_pivots.size()):
+		var wheel: Node3D = _wheel_pivots[index]
+		wheel.rotation.x += wheel_spin
+		# Front axle is created first on each side; steer only its two wheels.
+		if index < 2:
+			wheel.rotation.y = lerpf(wheel.rotation.y, steering * 0.34, minf(1.0, delta * 9.0))
+		else:
+			wheel.rotation.y = 0.0
+
+func _build_cockpit_details() -> void:
+	# Low-detail but distinct cockpit elements visible through the panoramic canopy.
+	_add_box("Cockpit_Dashboard", Vector3(0, 1.02, -0.72), Vector3(1.18, 0.20, 0.42), DARK)
+	_add_box("Digital_Instrument_Display", Vector3(0, 1.145, -0.88), Vector3(0.46, 0.12, 0.025), Color("#193d48"), true)
+	_add_box("Center_Console", Vector3(0, 0.91, 0.05), Vector3(0.34, 0.16, 0.82), Color("#20252b"))
+	for side in [-1.0, 1.0]:
+		_add_box("Racing_Seat_Base", Vector3(side * 0.34, 0.91, 0.25), Vector3(0.42, 0.16, 0.52), Color("#17191d"))
+		_add_box("Racing_Seat_Back", Vector3(side * 0.34, 1.18, 0.48), Vector3(0.43, 0.52, 0.20), Color("#24272c"))
+		_add_box("Seat_Bolster", Vector3(side * 0.53, 1.17, 0.47), Vector3(0.08, 0.42, 0.18), GOLD)
+	# Steering column and wheel are deliberately visible from the hood/close cameras.
+	_add_box("Steering_Column", Vector3(-0.34, 1.08, -0.54), Vector3(0.07, 0.07, 0.30), Color("#777f87"))
+	var steering_wheel := MeshInstance3D.new()
+	steering_wheel.name = "R01_Steering_Wheel"
+	var steering_mesh := TorusMesh.new()
+	steering_mesh.inner_radius = 0.16
+	steering_mesh.outer_radius = 0.205
+	steering_wheel.mesh = steering_mesh
+	steering_wheel.position = Vector3(-0.34, 1.16, -0.62)
+	steering_wheel.rotation.x = PI / 2.0
+	steering_wheel.material_override = _material(Color("#aab0b6"))
+	_visual_root.add_child(steering_wheel)
+	_add_box("Steering_Hub_R", Vector3(-0.34, 1.16, -0.62), Vector3(0.11, 0.11, 0.07), GOLD)
 
 func _build_nitro_effects() -> void:
 	nitro_fx = Node3D.new()
