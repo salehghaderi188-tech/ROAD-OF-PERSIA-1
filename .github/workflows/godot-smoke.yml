@@ -1,0 +1,21 @@
+name: Godot 4 smoke test
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - "release/**"
+
+jobs:
+  godot-smoke:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Import and parse project
+        run: godot --headless --audio-driver Dummy --editor --path . --quit
+      - name: Load 3D race scene and verify mobile HUD
+        run: godot --headless --audio-driver Dummy --path . --script res://tests/smoke_test.gd
