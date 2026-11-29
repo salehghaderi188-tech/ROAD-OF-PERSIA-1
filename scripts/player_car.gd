@@ -300,6 +300,30 @@ func _add_wheel(pos: Vector3) -> void:
 	hub.position = pos
 	hub.material_override = _material(GOLD)
 	_visual_root.add_child(hub)
+	# Five forged spokes on each outer wheel face.
+	for spoke_index in range(5):
+		var angle := TAU * float(spoke_index) / 5.0
+		var spoke := MeshInstance3D.new()
+		spoke.name = "R01_Forged_Rim_Spoke"
+		var spoke_mesh := BoxMesh.new()
+		spoke_mesh.size = Vector3(0.055, 0.30, 0.075)
+		spoke.mesh = spoke_mesh
+		spoke.rotation.x = angle
+		spoke.position = pos + Vector3(signf(pos.x) * 0.17, cos(angle) * 0.15, sin(angle) * 0.15)
+		spoke.material_override = _material(Color("#c5cbd0"))
+		_visual_root.add_child(spoke)
+	# Small center cap carries the studio's R mark in warm metal.
+	var center_cap := MeshInstance3D.new()
+	var cap_mesh := CylinderMesh.new()
+	cap_mesh.top_radius = 0.105
+	cap_mesh.bottom_radius = 0.105
+	cap_mesh.height = 0.345
+	cap_mesh.radial_segments = 24
+	center_cap.mesh = cap_mesh
+	center_cap.rotation.z = PI / 2.0
+	center_cap.position = pos
+	center_cap.material_override = _material(GOLD)
+	_visual_root.add_child(center_cap)
 
 func _build_nitro_effects() -> void:
 	nitro_fx = Node3D.new()
