@@ -45,30 +45,18 @@ func _show_intro() -> void:
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
 	stack.add_theme_constant_override("separation", 8)
 	center.add_child(stack)
-	var engine_label := Label.new()
-	engine_label.text = "GODOT ENGINE"
-	engine_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	engine_label.add_theme_font_size_override("font_size", 22)
-	engine_label.add_theme_color_override("font_color", Color("#79b7d9"))
-	stack.add_child(engine_label)
 	var mark := Label.new()
 	mark.text = "R"
 	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mark.add_theme_font_size_override("font_size", 112)
 	mark.add_theme_color_override("font_color", Color("#e3a064"))
 	stack.add_child(mark)
-	var title_label := Label.new()
-	title_label.text = "YUZ.GAME STUDIO"
-	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_label.add_theme_font_size_override("font_size", 30)
-	title_label.add_theme_color_override("font_color", Color("#f4eee7"))
-	stack.add_child(title_label)
-	var subtitle := Label.new()
-	subtitle.text = "PRESENTS  •  ROAD OF PERSIA  •  THE CHEETAH AWAKENS"
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 12)
-	subtitle.add_theme_color_override("font_color", Color("#c58a61"))
-	stack.add_child(subtitle)
+	var studio := Label.new()
+	studio.text = "YUZ.GAME STUDIO"
+	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	studio.add_theme_font_size_override("font_size", 30)
+	studio.add_theme_color_override("font_color", Color("#f4eee7"))
+	stack.add_child(studio)
 	var game_title := Label.new()
 	game_title.text = "ROAD OF PERSIA"
 	game_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -82,16 +70,12 @@ func _show_intro() -> void:
 	tagline.add_theme_color_override("font_color", Color("#d7a36e"))
 	stack.add_child(tagline)
 	mark.scale = Vector2(0.72, 0.72)
-	engine_label.modulate.a = 0.0
 	mark.modulate.a = 0.0
 	var tween := create_tween()
-	tween.tween_property(engine_label, "modulate:a", 1.0, 0.55)
-	tween.tween_interval(0.55)
-	tween.tween_property(engine_label, "modulate:a", 0.0, 0.35)
 	tween.set_parallel(true)
-	tween.tween_property(mark, "scale", Vector2.ONE, 1.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(mark, "modulate:a", 1.0, 0.9)
-	tween.chain().tween_interval(1.15)
+	tween.tween_property(mark, "scale", Vector2.ONE, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(mark, "modulate:a", 1.0, 0.65)
+	tween.chain().tween_interval(0.45)
 	tween.tween_callback(_show_home)
 
 func _load_settings() -> void:
