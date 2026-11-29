@@ -113,39 +113,18 @@ func _build_background() -> void:
 func _build_shell() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 28)
-	margin.add_theme_constant_override("margin_right", 28)
-	margin.add_theme_constant_override("margin_top", 18)
-	margin.add_theme_constant_override("margin_bottom", 18)
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_right", 24)
+	margin.add_theme_constant_override("margin_top", 20)
+	margin.add_theme_constant_override("margin_bottom", 20)
 	add_child(margin)
 	var shell := VBoxContainer.new()
 	shell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	shell.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	shell.add_theme_constant_override("separation", 14)
 	margin.add_child(shell)
-	var header := HBoxContainer.new()
-	shell.add_child(header)
-	var brand := Label.new()
-	brand.text = "R   YUZ.GAME STUDIO   /   ROAD OF PERSIA"
-	brand.add_theme_font_size_override("font_size", 23)
-	brand.add_theme_color_override("font_color", Color("#f2c18b"))
-	header.add_child(brand)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(spacer)
-	var edition := Label.new()
-	edition.text = "SEASON 01  •  TEHRAN & ALBORZ     /     BUILD 0.7"
-	edition.add_theme_font_size_override("font_size", 12)
-	edition.add_theme_color_override("font_color", Color("#9aabba"))
-	header.add_child(edition)
-	var line := ColorRect.new()
-	line.custom_minimum_size.y = 1
-	line.color = Color("#354354")
-	shell.add_child(line)
 	page = VBoxContainer.new()
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	page.add_theme_constant_override("separation", 12)
 	shell.add_child(page)
 	audio_player = AudioStreamPlayer.new()
 	audio_player.bus = "Master"
@@ -194,34 +173,20 @@ func _make_button(caption: String, callback: Callable, primary := false) -> Butt
 
 func _show_home() -> void:
 	_clear_page()
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	page.add_child(scroll)
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(center)
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(center)
 	var stack := VBoxContainer.new()
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
-	stack.add_theme_constant_override("separation", 9)
+	stack.add_theme_constant_override("separation", 12)
 	center.add_child(stack)
-	var title := Label.new()
-	title.text = "ROAD OF PERSIA"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 48)
-	title.add_theme_color_override("font_color", Color("#f5f2ed"))
-	stack.add_child(title)
-	var subtitle := Label.new()
-	subtitle.text = "YUZ.GAME STUDIO   •   جاده‌های پارس — نبض آسفالت"
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 18)
-	subtitle.add_theme_color_override("font_color", Color("#d7a36e"))
-	stack.add_child(subtitle)
-	var divider := ColorRect.new()
-	divider.custom_minimum_size = Vector2(360, 2)
-	divider.color = Color("#9b603f")
-	divider.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	stack.add_child(divider)
+	var menu_label := Label.new()
+	menu_label.text = "MAIN MENU"
+	menu_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	menu_label.add_theme_font_size_override("font_size", 19)
+	menu_label.add_theme_color_override("font_color", Color("#9aaaba"))
+	stack.add_child(menu_label)
 	stack.add_child(_make_button("START RACE   →", _start_race, true))
 	stack.add_child(_make_button("STORY MODE", _show_story))
 	stack.add_child(_make_button("GARAGE  /  3D VEHICLE SELECT", _show_garage))
@@ -229,12 +194,6 @@ func _show_home() -> void:
 	stack.add_child(_make_button("RADIO  /  MUSIC", _show_radio))
 	stack.add_child(_make_button("SETTINGS", _show_settings))
 	stack.add_child(_make_button("EXIT GAME", _confirm_exit))
-	var footer := Label.new()
-	footer.text = "SEASON 01  •  TEHRAN & ALBORZ  •  R-SERIES MOTORSPORT"
-	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	footer.add_theme_font_size_override("font_size", 12)
-	footer.add_theme_color_override("font_color", Color("#8294a7"))
-	stack.add_child(footer)
 
 func _show_story() -> void:
 	_clear_page()
