@@ -29,7 +29,8 @@ const AUDIO_RATE := 22050.0
 func _ready() -> void:
 	_setup_input()
 	_build_environment()
-	_build_test_road()
+	if not _build_osm_world():
+		_build_test_road()
 	_build_traffic()
 	_spawn_player()
 	_build_hud()
@@ -196,6 +197,17 @@ func _build_environment() -> void:
 	day_light.light_color = Color(1.0, 0.78, 0.61)
 	day_light.shadow_enabled = quality_level > 0
 	add_child(day_light)
+
+
+func _build_osm_world() -> bool:
+	var map_builder_script := load("res://scripts/osm_world_builder.gd")
+	if map_builder_script == null or not FileAccess.file_exists("res://data/tehran_alborz.geojson"):
+		return false
+	var map_builder := Node3D.new()
+	map_builder.name = "OpenStreetMap_Tehran_Alborz"
+	map_builder.set_script(map_builder_script)
+	add_child(map_builder)
+	return true
 
 func _build_test_road() -> void:
 	_add_static_box("Road_Surface", Vector3(0, -0.18, -65), Vector3(18, 0.35, 220), Color(0.045, 0.052, 0.064))
