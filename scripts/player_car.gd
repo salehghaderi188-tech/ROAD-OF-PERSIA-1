@@ -122,6 +122,7 @@ func _build_cheetah_vehicle() -> void:
 	_visual_root.name = "R01_CHEETAH_IMPORTED_3D_ASSET"
 	add_child(_visual_root)
 	if not _load_compressed_obj("res://assets/vehicles/r01_cheetah.obj.gz"):
+		_visual_root.queue_free()
 		_build_procedural_cheetah_vehicle()
 
 func _load_compressed_obj(asset_path: String) -> bool:
