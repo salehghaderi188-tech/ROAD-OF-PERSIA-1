@@ -328,8 +328,8 @@ func _animate_wheels(delta: float, steering: float) -> void:
 	for index in range(_wheel_pivots.size()):
 		var wheel: Node3D = _wheel_pivots[index]
 		wheel.rotation.x += wheel_spin
-		# Front axle is created first on each side; steer only its two wheels.
-		if index < 2:
+		# Wheel order is left-front, left-rear, right-front, right-rear.
+		if index == 0 or index == 2:
 			wheel.rotation.y = lerpf(wheel.rotation.y, steering * 0.34, minf(1.0, delta * 9.0))
 		else:
 			wheel.rotation.y = 0.0
