@@ -13,6 +13,10 @@ var left_pressed: bool = false
 var right_pressed: bool = false
 var nitro_pressed: bool = false
 var drift_pressed: bool = false
+var gyro_enabled: bool = false
+var gyro_center: float = 0.0
+var gyro_sensitivity: float = 2.2
+var camera_mode: int = 0
 var menu: Control
 var hud: Control
 var speed_label: Label
@@ -50,6 +54,12 @@ func _physics_process(delta: float) -> void:
     if right_pressed or Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
         steer_input += 1.0
 
+    # Optional phone tilt steering. Calibrate at race start to avoid a sudden turn.
+    if gyro_enabled:
+        var tilt: float = Input.get_accelerometer().x - gyro_center
+        if absf(tilt) > 0.06:
+            steer_input = clampf(tilt * gyro_sensitivity, -1.0, 1.0)
+
     if (nitro_pressed or Input.is_key_pressed(KEY_SHIFT)) and nitro > 0.0:
         accel += 42.0
         nitro = maxf(0.0, nitro - 32.0 * delta)
@@ -74,9 +84,10 @@ func _physics_process(delta: float) -> void:
     car.global_position.x = clampf(car.global_position.x, -8.0, 8.0)
     car.global_position.y = 0.0
 
-    var desired_camera: Vector3 = car.global_position + car.global_transform.basis * Vector3(0, 5.0, 11.5)
+    var desired_camera: Vector3 = _get_camera_position()
     camera.global_position = camera.global_position.lerp(desired_camera, delta * 4.0)
-    camera.look_at(car.global_position + forward * 4.0 + Vector3(0, 1.0, 0), Vector3.UP)
+    var look_distance: float = 22.0 if camera_mode == 1 else 4.0
+    camera.look_at(car.global_position + forward * look_distance + Vector3(0, 1.0, 0), Vector3.UP)
 
 func _material(color: Color, metal: float = 0.0, rough: float = 0.7) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
@@ -266,6 +277,10 @@ func _make_interface() -> void:
     nitro_bar.anchor_bottom = 0.21
     hud.add_child(nitro_bar)
 
+    var camera_button := _button("CAM 1", Rect2(0.72, 0.035, 0.12, 0.09), hud)
+    camera_button.pressed.connect(_cycle_camera.bind(camera_button))
+    var gyro_button := _button("GYRO OFF", Rect2(0.55, 0.035, 0.15, 0.09), hud)
+    gyro_button.pressed.connect(_toggle_gyro.bind(gyro_button))
     var pause_button := _button("Ⅱ", Rect2(0.91, 0.035, 0.065, 0.09), hud)
     pause_button.pressed.connect(_pause_drive)
 
@@ -317,9 +332,28 @@ func _hold_button(caption: String, rect: Rect2, parent: Control, action: String)
             button.button_up.connect(func(): drift_pressed = false)
 
 func _start_drive() -> void:
+    gyro_center = Input.get_accelerometer().x
     started = true
     menu.visible = false
     hud.visible = true
+
+func _get_camera_position() -> Vector3:
+    match camera_mode:
+        1:
+            return car.global_position + car.global_transform.basis * Vector3(0, 1.9, -1.15)
+        2:
+            return car.global_position + car.global_transform.basis * Vector3(7.0, 3.2, 4.5)
+        _:
+            return car.global_position + car.global_transform.basis * Vector3(0, 5.0, 11.5)
+
+func _cycle_camera(button: Button) -> void:
+    camera_mode = (camera_mode + 1) % 3
+    button.text = "CAM %d" % (camera_mode + 1)
+
+func _toggle_gyro(button: Button) -> void:
+    gyro_enabled = not gyro_enabled
+    gyro_center = Input.get_accelerometer().x
+    button.text = "GYRO ON" if gyro_enabled else "GYRO OFF"
 
 func _pause_drive() -> void:
     started = false
