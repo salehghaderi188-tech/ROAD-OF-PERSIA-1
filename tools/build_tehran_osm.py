@@ -9,7 +9,7 @@ import urllib.parse
 import urllib.request
 
 # First playable slice: central/western Tehran. Keep small for Android.
-SOUTH, WEST, NORTH, EAST = 35.65, 51.25, 35.75, 51.55
+SOUTH, WEST, NORTH, EAST = 35.45, 50.90, 36.10, 51.80
 ENDPOINTS = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
@@ -68,16 +68,17 @@ def main():
                               "geometry": {"type": "Polygon", "coordinates": [coords]}})
 
     # Preserve all road ways first; cap total to match the mobile importer budget.
-    features = roads[:8000] + buildings[:max(0, 12000 - min(len(roads), 8000))]
+    features = roads[:1500] + buildings[:max(0, 2500 - min(len(roads), 1500))]
     if not features:
         raise RuntimeError("Overpass returned no usable road/building ways.")
     collection = {
         "type": "FeatureCollection",
-        "name": "Tehran_West_Central_OSM",
+        "name": "Tehran_Alborz_OSM",
         "metadata": {
             "source": "OpenStreetMap contributors",
             "license": "ODbL",
             "bbox_south_west_north_east": [SOUTH, WEST, NORTH, EAST],
+            "coverage": "Greater Tehran and southern Alborz regional extract",
             "roads_available": len(roads),
             "buildings_available": len(buildings),
             "features_exported": len(features),
@@ -90,6 +91,8 @@ def main():
     size = os.path.getsize(path)
     print(f"Wrote {path}: {len(roads)} roads, {len(buildings)} buildings, "
           f"{len(features)} exported features, {size / 1024 / 1024:.1f} MiB")
+    if len(roads) == 0:
+        raise RuntimeError("OSM extract contains no road features.")
     if size > 90 * 1024 * 1024:
         raise RuntimeError("Extract exceeds the 90 MiB safety limit; reduce the bbox.")
 
