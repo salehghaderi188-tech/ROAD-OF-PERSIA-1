@@ -32,6 +32,9 @@ var engine_stream: AudioStreamGenerator
 var music_player: AudioStreamPlayer
 var music_playback: AudioStreamGeneratorPlayback
 var music_phase := 0.0
+var ambient_player: AudioStreamPlayer
+var ambient_playback: AudioStreamGeneratorPlayback
+var ambient_phase := 0.0
 var music_sample_count := 0
 var touch_controls: CanvasLayer
 var intro_layer: CanvasLayer
@@ -381,6 +384,15 @@ func _build_audio() -> void:
 	add_child(music_player)
 	music_player.play()
 	music_playback = music_player.get_stream_playback() as AudioStreamGeneratorPlayback
+	var ambient_stream := AudioStreamGenerator.new()
+	ambient_stream.mix_rate = AUDIO_RATE
+	ambient_stream.buffer_length = 0.3
+	ambient_player = AudioStreamPlayer.new()
+	ambient_player.stream = ambient_stream
+	ambient_player.volume_db = -27.0
+	add_child(ambient_player)
+	ambient_player.play()
+	ambient_playback = ambient_player.get_stream_playback() as AudioStreamGeneratorPlayback
 
 func _build_hud() -> void:
 	touch_controls = CanvasLayer.new()
@@ -656,6 +668,23 @@ func _update_engine_audio() -> void:
 				samples.append(Vector2(sample,sample))
 			engine_playback.push_buffer(samples)
 	_update_background_music()
+	_update_ambient_audio()
+
+func _update_ambient_audio() -> void:
+	if ambient_playback == null:
+		return
+	var available := ambient_playback.get_frames_available()
+	if available <= 0:
+		return
+	var samples := PackedVector2Array()
+	var count := mini(available,512)
+	for i in range(count):
+		ambient_phase += TAU*38.0/AUDIO_RATE
+		var wind := sin(ambient_phase)*0.010 + sin(ambient_phase*0.37)*0.008 + sin(ambient_phase*3.1)*0.003
+		var road_rumble := sin(ambient_phase*1.9)*0.003*(speed/MAX_SPEED)
+		var sample := wind + road_rumble
+		samples.append(Vector2(sample,sample))
+	ambient_playback.push_buffer(samples)
 
 func _update_background_music() -> void:
 	if music_playback == null:
@@ -673,7 +702,8 @@ func _update_background_music() -> void:
 		if music_phase > TAU:
 			music_phase -= TAU
 		var pulse := 0.65 + 0.35*sin(TAU*float(music_sample_count)/AUDIO_RATE*1.4)
-		var sample := (sin(music_phase)+0.32*sin(music_phase*2.0))*0.018*pulse
+		var bass := sin(music_phase*0.5)*0.008
+		var sample := (sin(music_phase)+0.32*sin(music_phase*2.0))*0.015*pulse + bass
 		samples.append(Vector2(sample,sample))
 		music_sample_count += 1
 	music_playback.push_buffer(samples)
