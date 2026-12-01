@@ -6,7 +6,7 @@ extends Control
 # Screen 3: main menu. A small original synthesized ambient theme plays throughout.
 
 enum Screen { CHEETAH, CAR, MENU, GUIDE }
-var screen: Screen = Screen.CHEETAH
+var screen: int = Screen.CHEETAH
 var screen_clock := 0.0
 var music_clock := 0.0
 var music_player: AudioStreamPlayer
