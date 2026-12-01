@@ -42,6 +42,7 @@ var intro_image: TextureRect
 var intro_caption: Label
 var intro_title: Label
 var intro_slide := 0
+var osm_map_loaded := false
 
 const MAX_SPEED := 210.0
 const ACCEL := 64.0
@@ -208,10 +209,10 @@ func _load_osm_map() -> void:
 					break
 				var p0: Array = points[i]
 				var p1: Array = points[mini(i+stride,points.size()-1)]
-				var x0 := (float(p0[0])-51.35)*9000.0*0.004
-				var z0 := -(float(p0[1])-35.75)*11100.0*0.004
-				var x1 := (float(p1[0])-51.35)*9000.0*0.004
-				var z1 := -(float(p1[1])-35.75)*11100.0*0.004
+				var x0 := (float(p0[0])-51.35)*9000.0*0.02
+				var z0 := -(float(p0[1])-35.75)*11100.0*0.02
+				var x1 := (float(p1[0])-51.35)*9000.0*0.02
+				var z1 := -(float(p1[1])-35.75)*11100.0*0.02
 				var delta := Vector2(x1-x0,z1-z0)
 				var length := delta.length()
 				if length < 0.08:
@@ -241,10 +242,10 @@ func _load_osm_map() -> void:
 				max_lon = maxf(max_lon,float(point[0]))
 				min_lat = minf(min_lat,float(point[1]))
 				max_lat = maxf(max_lat,float(point[1]))
-			var sx := clampf((max_lon-min_lon)*9000.0*0.004,0.12,2.4)
-			var sz := clampf((max_lat-min_lat)*11100.0*0.004,0.12,2.4)
-			var bx := ((min_lon+max_lon)*0.5-51.35)*9000.0*0.004
-			var bz := -(((min_lat+max_lat)*0.5)-35.75)*11100.0*0.004
+			var sx := clampf((max_lon-min_lon)*9000.0*0.02,0.12,2.4)
+			var sz := clampf((max_lat-min_lat)*11100.0*0.02,0.12,2.4)
+			var bx := ((min_lon+max_lon)*0.5-51.35)*9000.0*0.02
+			var bz := -(((min_lat+max_lat)*0.5)-35.75)*11100.0*0.02
 			var levels := clampf(float(properties.get("building:levels",2)),1.0,10.0)
 			var block := MeshInstance3D.new()
 			var block_mesh := BoxMesh.new()
@@ -257,6 +258,7 @@ func _load_osm_map() -> void:
 	if road_segments == 0:
 		push_warning("OSM data contained no usable road segments.")
 	else:
+		osm_map_loaded = true
 		print("OSM map loaded: ",road_segments," road segments and ",building_count," building blocks.")
 
 func _build_car() -> void:
@@ -451,6 +453,8 @@ func _build_hud() -> void:
 	hud_nitro = _label(root,"NITRO 100%",Vector2(0.025,0.105),Vector2(0.22,0.05),17,Color(1.0,0.73,0.28),HORIZONTAL_ALIGNMENT_LEFT)
 	hud_distance = _label(root,"DIST 0.00 KM",Vector2(0.025,0.155),Vector2(0.22,0.04),14,Color(0.88,0.9,0.94),HORIZONTAL_ALIGNMENT_LEFT)
 	_label(root,"ROAD OF PERSIA  •  R-01 YUZ",Vector2(0.58,0.025),Vector2(0.39,0.05),16,Color(1.0,0.78,0.34),HORIZONTAL_ALIGNMENT_RIGHT)
+	if osm_map_loaded:
+		_label(root,"MAP DATA © OPENSTREETMAP CONTRIBUTORS",Vector2(0.55,0.075),Vector2(0.42,0.035),9,Color(0.78,0.82,0.86),HORIZONTAL_ALIGNMENT_RIGHT)
 
 	# Steering stays on the left; throttle/brake/nitro stay on the right.
 	_make_button(root,"◀",Vector2(0.035,0.73),Vector2(0.105,0.17),"left")
