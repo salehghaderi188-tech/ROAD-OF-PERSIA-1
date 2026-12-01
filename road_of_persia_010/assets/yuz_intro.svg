@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#070d18"/><stop offset=".58" stop-color="#1b2634"/><stop offset="1" stop-color="#090d13"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#d88a43" stop-opacity=".55"/><stop offset="1" stop-color="#d88a43" stop-opacity="0"/></radialGradient>
+ <linearGradient id="fur" x2=".2" y2="1"><stop stop-color="#e9b36b"/><stop offset=".55" stop-color="#b96b35"/><stop offset="1" stop-color="#5b3327"/></linearGradient>
+ <linearGradient id="cream" x2="0" y2="1"><stop stop-color="#fff0d2"/><stop offset="1" stop-color="#b98c68"/></linearGradient>
+ <linearGradient id="eye"><stop stop-color="#ffdb70"/><stop offset="1" stop-color="#8d481e"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="28"/></filter>
+</defs>
+<rect width="1280" height="720" fill="url(#bg)"/><ellipse cx="640" cy="330" rx="420" ry="360" fill="url(#halo)"/>
+<path d="M0 610 Q260 520 450 600 T850 585 T1280 590 V720 H0Z" fill="#0a1018"/>
+<g opacity=".2" fill="#b4c0c8"><path d="M0 480L180 300 300 430 440 250 590 470 740 300 900 465 1080 280 1280 470V620H0Z"/></g>
+<g transform="translate(640 342)">
+ <path d="M-250-135 Q-305-280-185-300 Q-100-295-92-205 Q0-250 92-205 Q110-295 190-300 Q310-275 250-135 L220 100 Q190 265 0 300 Q-190 265-220 100Z" fill="url(#fur)" stroke="#f3c17c" stroke-width="8"/>
+ <path d="M-230-145 Q-180-245-120-195 L-165-55Z M230-145 Q180-245 120-195 L165-55Z" fill="#3b211e"/>
+ <path d="M-190-80 Q-125-150-48-100 Q-20-50-70-8 Q-140 5-190-80Z" fill="#171d23"/>
+ <path d="M190-80 Q125-150 48-100 Q20-50 70-8 Q140 5 190-80Z" fill="#171d23"/>
+ <path d="M-155-75 Q-105-112-58-78 Q-80-35-145-43Z" fill="url(#eye)"/><path d="M155-75 Q105-112 58-78 Q80-35 145-43Z" fill="url(#eye)"/>
+ <ellipse cx="-103" cy="-72" rx="10" ry="24" fill="#10151a"/><ellipse cx="103" cy="-72" rx="10" ry="24" fill="#10151a"/>
+ <path d="M-190-30 Q-130 30-75 40 Q-30 15 0 25 Q30 15 75 40 Q130 30 190-30" fill="none" stroke="#251a19" stroke-width="22" stroke-linecap="round"/>
+ <path d="M-72 55 Q0 15 72 55 Q120 100 70 150 Q0 190-70 150 Q-120 100-72 55Z" fill="url(#cream)"/>
+ <path d="M-38 75 Q0 48 38 75 Q25 106 0 108 Q-25 106-38 75Z" fill="#17191d"/>
+ <path d="M0 108 Q-8 160-60 164 M0 108 Q8 160 60 164" fill="none" stroke="#39231e" stroke-width="7" stroke-linecap="round"/>
+ <path d="M-80 170 Q0 220 80 170" fill="none" stroke="#241a19" stroke-width="9" stroke-linecap="round"/>
+ <g fill="#3b211b" opacity=".82">
+  <circle cx="-205" cy="-5" r="10"/><circle cx="-180" cy="42" r="8"/><circle cx="-150" cy="92" r="7"/><circle cx="-205" cy="105" r="9"/><circle cx="-170" cy="160" r="8"/>
+  <circle cx="205" cy="-5" r="10"/><circle cx="180" cy="42" r="8"/><circle cx="150" cy="92" r="7"/><circle cx="205" cy="105" r="9"/><circle cx="170" cy="160" r="8"/>
+  <circle cx="-125" cy="-180" r="8"/><circle cx="-70" cy="-205" r="7"/><circle cx="125" cy="-180" r="8"/><circle cx="70" cy="-205" r="7"/>
+ </g>
+ <path d="M-215 5 Q-300 100-260 210 M215 5 Q300 100 260 210" stroke="#f4c17d" stroke-width="8" fill="none" opacity=".6"/>
+</g>
+<text x="640" y="650" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" letter-spacing="12" fill="#f3c27b">YUZ.GAME STUDIO</text>
+<text x="640" y="690" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" letter-spacing="5" fill="#aeb8c4">THE SPIRIT OF PERSIA</text>
+</svg>
