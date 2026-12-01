@@ -12,6 +12,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: tehran-osm-map-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   fetch-map:
     runs-on: ubuntu-latest
@@ -46,5 +50,6 @@ jobs:
             echo "OSM extract is unchanged."
           else
             git commit -m "Add validated Tehran OpenStreetMap road and building data"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
