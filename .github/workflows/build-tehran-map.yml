@@ -2,6 +2,12 @@ name: Build Tehran OSM map data
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - release/0.10-preview-launch
+    paths:
+      - "tools/build_tehran_osm.py"
+      - ".github/workflows/build-tehran-map.yml"
 
 permissions:
   contents: write
