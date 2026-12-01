@@ -370,14 +370,14 @@ func _car_body_ring(section: Dictionary) -> Array[Vector3]:
 	var w := float(section["w"])
 	var bottom := float(section["bottom"])
 	var top := float(section["top"])
-	return [
-		Vector3(-w*0.72,bottom,z),
-		Vector3(w*0.72,bottom,z),
-		Vector3(w,bottom+0.14,z),
-		Vector3(w*0.88,top,z),
-		Vector3(-w*0.88,top,z),
-		Vector3(-w,bottom+0.14,z)
-	]
+	var ring: Array[Vector3] = []
+	ring.append(Vector3(-w*0.72,bottom,z))
+	ring.append(Vector3(w*0.72,bottom,z))
+	ring.append(Vector3(w,bottom+0.14,z))
+	ring.append(Vector3(w*0.88,top,z))
+	ring.append(Vector3(-w*0.88,top,z))
+	ring.append(Vector3(-w,bottom+0.14,z))
+	return ring
 
 func _add_car_sphere(label: String, pos: Vector3, scale_value: Vector3, material: Material) -> void:
 	var m := MeshInstance3D.new()
