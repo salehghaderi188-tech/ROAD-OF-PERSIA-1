@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#111e35"/><stop offset=".55" stop-color="#c16b46"/><stop offset="1" stop-color="#f4b36e"/></linearGradient>
+ <linearGradient id="road" x2="0" y2="1"><stop stop-color="#59606a"/><stop offset="1" stop-color="#111821"/></linearGradient>
+ <linearGradient id="paint" x2="0" y2="1"><stop stop-color="#ffb34f"/><stop offset=".45" stop-color="#e45c21"/><stop offset="1" stop-color="#641e17"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#a9d6e2"/><stop offset="1" stop-color="#152b42"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1280" height="720" fill="url(#sky)"/>
+<circle cx="940" cy="220" r="95" fill="#ffd69a" opacity=".8"/>
+<path d="M0 430L180 190 330 370 500 135 690 420 860 180 1040 390 1180 215 1280 360V570H0Z" fill="#303d4c"/>
+<path d="M0 485L170 290 310 445 520 255 680 470 870 280 1030 465 1190 310 1280 420V600H0Z" fill="#1a2b39"/>
+<path d="M0 530L1280 530 1280 720H0Z" fill="#222a31"/>
+<path d="M520 520L760 520 1100 720H180Z" fill="url(#road)"/>
+<path d="M628 520L652 520 720 720H560Z" fill="#e9d9b5" opacity=".7"/>
+<path d="M0 560Q240 530 420 550L310 720H0Z M1280 560Q1040 530 860 550L970 720H1280Z" fill="#35402f"/>
+<g transform="translate(640 500)">
+ <ellipse cx="0" cy="130" rx="360" ry="40" fill="#05080d" opacity=".7"/>
+ <ellipse cx="0" cy="135" rx="330" ry="20" fill="#f36b2b" opacity=".5" filter="url(#glow)"/>
+ <path d="M-320 45Q-280-35-165-65L-80-145Q-40-175 75-166L205-110Q275-90 320-25L350 48 315 92-300 92Z" fill="url(#paint)" stroke="#ffcb78" stroke-width="8"/>
+ <path d="M-160-67L-70-143Q-30-165 65-150L170-105 210-65Z" fill="url(#glass)" stroke="#3b5363" stroke-width="9"/>
+ <path d="M-15-151L-4-68M-160-66L-205 5M205-65L245 10" stroke="#311e1c" stroke-width="10" fill="none"/>
+ <path d="M-320 35L-250 10-220 55-310 70Z M250 10L320 35 310 70 220 55Z" fill="#121d27"/>
+ <path d="M-310 70Q0 110 310 70L285 105Q0 140-285 105Z" fill="#101820"/>
+ <path d="M-270 38L-205 25-170 42-260 55Z M270 38L205 25 170 42 260 55Z" fill="#e8f7ff"/>
+ <path d="M-115-15Q0 15 115-15" fill="none" stroke="#ffcf7e" stroke-width="7"/>
+ <g fill="#080d12" stroke="#a9aeb5" stroke-width="10"><circle cx="-220" cy="92" r="70"/><circle cx="220" cy="92" r="70"/></g>
+ <g fill="#c18c42"><circle cx="-220" cy="92" r="33"/><circle cx="220" cy="92" r="33"/></g>
+ <g stroke="#202b34" stroke-width="8"><path d="M-220 60V124M-250 92H-190M220 60V124M190 92H250"/></g>
+ <path d="M-65 98L0 115 65 98" stroke="#f6b85f" stroke-width="8" fill="none"/>
+ <text x="0" y="65" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="26" fill="#fff0ce">R</text>
+</g>
+<text x="640" y="80" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" letter-spacing="9" fill="#fff0d7">ROAD OF PERSIA</text>
+<text x="640" y="120" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" letter-spacing="6" fill="#f3c48b">R-01 YUZ  •  TEHRAN–ALBORZ</text>
+</svg>
