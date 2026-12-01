@@ -389,10 +389,11 @@ func _process(delta: float) -> void:
 	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): steer_input -= 1.0
 	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): steer_input += 1.0
 	if game_started:
-		if gas_on or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-			speed = minf(MAX_SPEED,speed+ACCEL*delta)
-		elif brake_on or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+		# Brake has priority if brake and throttle are pressed together.
+		if brake_on or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
 			speed = maxf(0.0,speed-BRAKE*delta)
+		elif gas_on or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+			speed = minf(MAX_SPEED,speed+ACCEL*delta)
 		else:
 			speed = maxf(0.0,speed-DRAG*delta)
 		if nitro_on and nitro > 0.0 and speed > 10.0:
@@ -428,22 +429,21 @@ func _update_camera(delta: float) -> void:
 	camera_rig.look_at(car.position+Vector3(0,0.9,-8.0),Vector3.UP)
 
 func _update_engine_audio() -> void:
-	if engine_playback == null:
-		return
-	var available := engine_playback.get_frames_available()
-	if available <= 0:
-		return
-	var samples := PackedVector2Array()
-	var count := mini(available,512)
-	var frequency := 42.0 + speed*1.45
-	var amplitude := 0.025 + (speed/MAX_SPEED)*0.045
-	for i in range(count):
-		engine_phase += TAU*frequency/AUDIO_RATE
-		if engine_phase > TAU:
-			engine_phase -= TAU
-		var sample := sin(engine_phase)*amplitude + sin(engine_phase*2.0)*amplitude*0.24
-		samples.append(Vector2(sample,sample))
-	engine_playback.push_buffer(samples)
+	# Keep the background music running even if the engine stream is unavailable.
+	if engine_playback != null:
+		var available := engine_playback.get_frames_available()
+		if available > 0:
+			var samples := PackedVector2Array()
+			var count := mini(available,512)
+			var frequency := 42.0 + speed*1.45
+			var amplitude := 0.025 + (speed/MAX_SPEED)*0.045
+			for i in range(count):
+				engine_phase += TAU*frequency/AUDIO_RATE
+				if engine_phase > TAU:
+					engine_phase -= TAU
+				var sample := sin(engine_phase)*amplitude + sin(engine_phase*2.0)*amplitude*0.24
+				samples.append(Vector2(sample,sample))
+			engine_playback.push_buffer(samples)
 	_update_background_music()
 
 func _update_background_music() -> void:
