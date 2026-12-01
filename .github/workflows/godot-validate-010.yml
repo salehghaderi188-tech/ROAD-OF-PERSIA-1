@@ -1,0 +1,36 @@
+name: Godot validation — ROAD OF PERSIA 0.10
+
+on:
+  push:
+    branches:
+      - release/0.10-preview-launch
+    paths:
+      - "road_of_persia_010/**"
+      - ".github/workflows/godot-validate-010.yml"
+  pull_request:
+    branches:
+      - release/0.10-preview-launch
+    paths:
+      - "road_of_persia_010/**"
+      - ".github/workflows/godot-validate-010.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-project:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout version 0.10
+        uses: actions/checkout@v4
+      - name: Install Godot 4.3
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+      - name: Import and parse project
+        run: godot --headless --editor --path road_of_persia_010 --quit
+      - name: Launch main scene headlessly
+        run: godot --headless --path road_of_persia_010 --quit-after 5
