@@ -1,0 +1,26 @@
+name: ROAD OF PERSIA 0.10 preview smoke test
+
+on:
+  push:
+    branches:
+      - release/0.10-preview-launch
+    paths:
+      - 'road_of_persia_010/**'
+      - '.github/workflows/godot-010-preview.yml'
+  workflow_dispatch:
+
+jobs:
+  godot-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Godot 4
+        uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.3.0
+          use-dotnet: false
+      - name: Import project resources
+        run: godot --headless --editor --path road_of_persia_010 --quit
+      - name: Launch preview headlessly
+        run: godot --headless --path road_of_persia_010 --quit-after 3
