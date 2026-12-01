@@ -8,7 +8,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-# First playable slice: central/western Tehran. Keep small for Android.
+# Mobile-sized regional extract covering Greater Tehran and southern Alborz.
 SOUTH, WEST, NORTH, EAST = 35.45, 50.90, 36.10, 51.80
 ENDPOINTS = [
     "https://overpass-api.de/api/interpreter",
@@ -24,7 +24,7 @@ out body geom;
 """
 
 def main():
-    os.makedirs("data", exist_ok=True)
+    os.makedirs("road_of_persia_010/data", exist_ok=True)
     request = urllib.request.Request(
         ENDPOINTS[0],
         data=QUERY.encode("utf-8"),
@@ -85,7 +85,7 @@ def main():
         },
         "features": features,
     }
-    path = "data/tehran_alborz.geojson"
+    path = "road_of_persia_010/data/tehran_alborz.geojson"
     with open(path, "w", encoding="utf-8") as output:
         json.dump(collection, output, ensure_ascii=False, separators=(",", ":"))
     size = os.path.getsize(path)
