@@ -34,6 +34,11 @@ var music_playback: AudioStreamGeneratorPlayback
 var music_phase := 0.0
 var music_sample_count := 0
 var touch_controls: CanvasLayer
+var intro_layer: CanvasLayer
+var intro_image: TextureRect
+var intro_caption: Label
+var intro_title: Label
+var intro_slide := 0
 
 const MAX_SPEED := 210.0
 const ACCEL := 64.0
@@ -49,6 +54,8 @@ func _ready() -> void:
 	_build_audio()
 	_build_hud()
 	_build_main_menu()
+	menu_root.visible = false
+	_build_intro_sequence()
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	get_viewport().size_changed.connect(_on_viewport_resized)
 
@@ -68,6 +75,10 @@ func _build_world() -> void:
 	env.ambient_light_color = Color(0.58, 0.64, 0.76)
 	env.ambient_light_energy = 0.8
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.52,0.39,0.31)
+	env.fog_density = 0.0018
+	env.glow_enabled = true
 	env_node.environment = env
 	add_child(env_node)
 
@@ -126,6 +137,125 @@ func _build_world() -> void:
 		mountain.material_override = _mat(Color(0.11+float(i%3)*0.015,0.14+float(i%2)*0.02,0.18),0.0,1.0)
 		add_child(mountain)
 
+	# Additional roadside trees to break up the repeating blockout scenery.
+	for i in range(22):
+		var z := -float(i)*10.5-12.0
+		_add_tree(Vector3(-14.0-float(i%3)*1.3,0.0,z),3.2+float(i%4)*0.45)
+		_add_tree(Vector3(14.0+float(i%2)*1.8,0.0,z-4.0),2.8+float(i%5)*0.5)
+
+	# Load real OSM road/building features when the generated data file exists.
+	_load_osm_map()
+
+func _add_tree(pos: Vector3, height: float) -> void:
+	var tree := Node3D.new()
+	tree.position = pos
+	add_child(tree)
+	var trunk := MeshInstance3D.new()
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.10
+	trunk_mesh.bottom_radius = 0.18
+	trunk_mesh.height = height*0.55
+	trunk.mesh = trunk_mesh
+	trunk.position.y = height*0.275
+	trunk.material_override = _mat(Color(0.20,0.13,0.09),0.0,1.0)
+	tree.add_child(trunk)
+	var crown := MeshInstance3D.new()
+	var crown_mesh := SphereMesh.new()
+	crown_mesh.radius = 1.0
+	crown_mesh.height = 2.0
+	crown_mesh.radial_segments = 12
+	crown_mesh.rings = 6
+	crown.mesh = crown_mesh
+	crown.position.y = height*0.68
+	crown.scale = Vector3(height*0.31,height*0.38,height*0.31)
+	crown.material_override = _mat(Color(0.13,0.22,0.16),0.0,0.95)
+	tree.add_child(crown)
+
+func _load_osm_map() -> void:
+	var path := "res://data/tehran_alborz.geojson"
+	if not FileAccess.file_exists(path):
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) != TYPE_DICTIONARY or not parsed.has("features"):
+		push_warning("OSM map data is invalid; using the procedural road scene.")
+		return
+	var road_segments := 0
+	var building_count := 0
+	for feature in parsed["features"]:
+		if road_segments >= 1400 and building_count >= 650:
+			break
+		if typeof(feature) != TYPE_DICTIONARY:
+			continue
+		var geometry: Dictionary = feature.get("geometry", {})
+		var properties: Dictionary = feature.get("properties", {})
+		var kind: String = str(geometry.get("type", ""))
+		if kind == "LineString" and road_segments < 1400:
+			var points: Array = geometry.get("coordinates", [])
+			var highway := str(properties.get("highway", "residential"))
+			var width := 0.035
+			if highway in ["motorway","trunk","primary"]:
+				width = 0.12
+			elif highway in ["secondary","tertiary"]:
+				width = 0.075
+			var stride := 1
+			if points.size() > 40:
+				stride = 2
+			for i in range(0,points.size()-1,stride):
+				if road_segments >= 1400:
+					break
+				var p0: Array = points[i]
+				var p1: Array = points[mini(i+stride,points.size()-1)]
+				var x0 := (float(p0[0])-51.35)*9000.0*0.004
+				var z0 := -(float(p0[1])-35.75)*11100.0*0.004
+				var x1 := (float(p1[0])-51.35)*9000.0*0.004
+				var z1 := -(float(p1[1])-35.75)*11100.0*0.004
+				var delta := Vector2(x1-x0,z1-z0)
+				var length := delta.length()
+				if length < 0.08:
+					continue
+				var segment := MeshInstance3D.new()
+				var mesh := BoxMesh.new()
+				mesh.size = Vector3(width,0.018,length)
+				segment.mesh = mesh
+				segment.position = Vector3((x0+x1)*0.5,0.018,(z0+z1)*0.5)
+				segment.rotation.y = atan2(delta.x,delta.y)
+				segment.material_override = _mat(Color(0.30,0.34,0.36),0.0,0.95)
+				add_child(segment)
+				road_segments += 1
+		elif kind == "Polygon" and building_count < 650:
+			var rings: Array = geometry.get("coordinates", [])
+			if rings.is_empty():
+				continue
+			var ring: Array = rings[0]
+			if ring.size() < 4:
+				continue
+			var min_lon := 999.0
+			var max_lon := -999.0
+			var min_lat := 999.0
+			var max_lat := -999.0
+			for point in ring:
+				min_lon = minf(min_lon,float(point[0]))
+				max_lon = maxf(max_lon,float(point[0]))
+				min_lat = minf(min_lat,float(point[1]))
+				max_lat = maxf(max_lat,float(point[1]))
+			var sx := clampf((max_lon-min_lon)*9000.0*0.004,0.12,2.4)
+			var sz := clampf((max_lat-min_lat)*11100.0*0.004,0.12,2.4)
+			var bx := ((min_lon+max_lon)*0.5-51.35)*9000.0*0.004
+			var bz := -(((min_lat+max_lat)*0.5)-35.75)*11100.0*0.004
+			var levels := clampf(float(properties.get("building:levels",2)),1.0,10.0)
+			var block := MeshInstance3D.new()
+			var block_mesh := BoxMesh.new()
+			block_mesh.size = Vector3(sx,levels*0.32,sz)
+			block.mesh = block_mesh
+			block.position = Vector3(bx,levels*0.16,bz)
+			block.material_override = _mat(Color(0.32,0.29,0.25),0.0,0.92)
+			add_child(block)
+			building_count += 1
+	if road_segments == 0:
+		push_warning("OSM data contained no usable road segments.")
+	else:
+		print("OSM map loaded: ",road_segments," road segments and ",building_count," building blocks.")
+
 func _build_car() -> void:
 	car = Node3D.new()
 	car.position = Vector3(0,0.05,0)
@@ -144,6 +274,8 @@ func _build_car() -> void:
 
 	_add_car_box("Wide lower body",Vector3(0,0.53,0),Vector3(2.05,0.48,4.35),body)
 	_add_car_box("Long sculpted hood",Vector3(0,0.79,-1.30),Vector3(1.94,0.22,1.55),body)
+	_add_car_sphere("Hood shoulder left",Vector3(-0.70,0.76,-1.22),Vector3(0.38,0.19,0.92),body)
+	_add_car_sphere("Hood shoulder right",Vector3(0.70,0.76,-1.22),Vector3(0.38,0.19,0.92),body)
 	_add_car_box("Front bumper",Vector3(0,0.43,-2.12),Vector3(2.12,0.32,0.32),body_dark)
 	_add_car_box("Front splitter",Vector3(0,0.27,-2.23),Vector3(2.22,0.08,0.48),carbon)
 	_add_car_box("Rear diffuser",Vector3(0,0.30,2.12),Vector3(1.95,0.15,0.42),carbon)
@@ -161,6 +293,7 @@ func _build_car() -> void:
 
 	for x in [-1.02,1.02]:
 		for z in [-1.38,1.40]:
+			_add_car_sphere("Wheel arch fender",Vector3(x*0.88,0.64,z),Vector3(0.27,0.25,0.62),body)
 			var wheel := MeshInstance3D.new()
 			var tire := CylinderMesh.new()
 			tire.top_radius = 0.39
@@ -196,6 +329,20 @@ func _build_car() -> void:
 
 	_add_car_box("Roof stripe",Vector3(0,1.56,0.18),Vector3(0.11,0.025,1.35),gold)
 	_add_car_box("R hood badge",Vector3(0,0.91,-2.20),Vector3(0.26,0.045,0.035),gold)
+
+func _add_car_sphere(label: String, pos: Vector3, scale_value: Vector3, material: Material) -> void:
+	var m := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 1.0
+	sphere.height = 2.0
+	sphere.radial_segments = 20
+	sphere.rings = 10
+	m.mesh = sphere
+	m.position = pos
+	m.scale = scale_value
+	m.material_override = material
+	m.name = label
+	car_visual.add_child(m)
 
 func _add_car_box(label: String, pos: Vector3, size: Vector3, material: Material) -> void:
 	var m := MeshInstance3D.new()
@@ -255,6 +402,7 @@ func _build_hud() -> void:
 	_make_button(root,"NITRO",Vector2(0.70,0.57),Vector2(0.12,0.13),"nitro")
 	_make_button(root,"CAM",Vector2(0.82,0.11),Vector2(0.08,0.085),"camera")
 	_make_button(root,"MENU",Vector2(0.91,0.11),Vector2(0.08,0.085),"menu")
+	_make_button(root,"RESET",Vector2(0.91,0.21),Vector2(0.08,0.075),"reset")
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func _build_main_menu() -> void:
@@ -280,7 +428,67 @@ func _build_main_menu() -> void:
 	_make_menu_button(menu_root,"STORY MODE",Vector2(0.34,0.57),Vector2(0.32,0.075),"story")
 	_make_menu_button(menu_root,"GARAGE",Vector2(0.34,0.66),Vector2(0.32,0.075),"garage")
 	_make_menu_button(menu_root,"SETTINGS  /  GUIDE",Vector2(0.34,0.75),Vector2(0.32,0.075),"settings")
-	menu_note = _label(menu_root,"Prototype 0.10  •  Mobile test build",Vector2(0.10,0.88),Vector2(0.80,0.045),13,Color(0.65,0.71,0.79),HORIZONTAL_ALIGNMENT_CENTER)
+	_make_menu_button(menu_root,"EXIT",Vector2(0.34,0.84),Vector2(0.32,0.065),"exit")
+	menu_note = _label(menu_root,"YUZ.GAME STUDIO  •  ROAD OF PERSIA 0.10",Vector2(0.10,0.93),Vector2(0.80,0.04),12,Color(0.65,0.71,0.79),HORIZONTAL_ALIGNMENT_CENTER)
+
+func _build_intro_sequence() -> void:
+	intro_layer = CanvasLayer.new()
+	intro_layer.layer = 10
+	add_child(intro_layer)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	intro_layer.add_child(root)
+	var shade := ColorRect.new()
+	shade.color = Color(0.012,0.018,0.03,1.0)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(shade)
+	intro_image = TextureRect.new()
+	intro_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	intro_image.offset_left = 36
+	intro_image.offset_top = 20
+	intro_image.offset_right = -36
+	intro_image.offset_bottom = -78
+	intro_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	intro_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	root.add_child(intro_image)
+	intro_title = _label(root,"YUZ.GAME STUDIO",Vector2(0.05,0.84),Vector2(0.90,0.065),25,Color(1.0,0.77,0.39),HORIZONTAL_ALIGNMENT_CENTER)
+	intro_caption = _label(root,"THE SPIRIT OF PERSIA",Vector2(0.05,0.91),Vector2(0.90,0.045),14,Color(0.9,0.91,0.95),HORIZONTAL_ALIGNMENT_CENTER)
+	var skip := Button.new()
+	skip.text = "SKIP  ›"
+	skip.anchor_left = 0.84
+	skip.anchor_top = 0.035
+	skip.anchor_right = 0.96
+	skip.anchor_bottom = 0.12
+	skip.add_theme_font_size_override("font_size",15)
+	root.add_child(skip)
+	skip.pressed.connect(_finish_intro)
+	_show_intro_slide(0)
+	call_deferred("_play_intro_sequence")
+
+func _show_intro_slide(index: int) -> void:
+	intro_slide = index
+	if index == 0:
+		intro_image.texture = load("res://assets/yuz_intro.svg")
+		intro_title.text = "YUZ.GAME STUDIO"
+		intro_caption.text = "THE SPIRIT OF PERSIA  •  IRANIAN CHEETAH"
+	else:
+		intro_image.texture = load("res://assets/r01_intro.svg")
+		intro_title.text = "R-01 YUZ"
+		intro_caption.text = "SPEED  •  AGILITY  •  PRECISION"
+
+func _play_intro_sequence() -> void:
+	await get_tree().create_timer(3.8).timeout
+	if not is_instance_valid(intro_layer) or not intro_layer.visible:
+		return
+	_show_intro_slide(1)
+	await get_tree().create_timer(3.8).timeout
+	_finish_intro()
+
+func _finish_intro() -> void:
+	if is_instance_valid(intro_layer):
+		intro_layer.visible = false
+	if is_instance_valid(menu_root):
+		menu_root.visible = true
 
 func _make_menu_button(parent: Control, caption: String, pos: Vector2, size: Vector2, action: String) -> void:
 	var b := Button.new()
@@ -361,6 +569,8 @@ func _on_menu_action(action: String) -> void:
 			menu_note.text = "Garage preview: R-01 YUZ concept vehicle selected"
 		"settings":
 			menu_note.text = "Guide: left = steering  |  right = GAS / BRAKE / NITRO  |  CAM = camera"
+		"exit":
+			get_tree().quit()
 
 func _on_tap_action(action: String) -> void:
 	if action == "camera":
@@ -417,6 +627,7 @@ func _process(delta: float) -> void:
 		hud_speed.text = "%03d KM/H" % int(speed)
 		hud_nitro.text = "NITRO %d%%" % int(nitro)
 		hud_distance.text = "DIST %.2f KM" % (distance_m/1000.0)
+
 	_update_engine_audio()
 
 func _update_camera(delta: float) -> void:
