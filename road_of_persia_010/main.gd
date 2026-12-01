@@ -29,6 +29,10 @@ var engine_player: AudioStreamPlayer
 var engine_playback: AudioStreamGeneratorPlayback
 var engine_phase := 0.0
 var engine_stream: AudioStreamGenerator
+var music_player: AudioStreamPlayer
+var music_playback: AudioStreamGeneratorPlayback
+var music_phase := 0.0
+var music_sample_count := 0
 var touch_controls: CanvasLayer
 
 const MAX_SPEED := 210.0
@@ -221,6 +225,15 @@ func _build_audio() -> void:
 	add_child(engine_player)
 	engine_player.play()
 	engine_playback = engine_player.get_stream_playback() as AudioStreamGeneratorPlayback
+	var music_stream := AudioStreamGenerator.new()
+	music_stream.mix_rate = AUDIO_RATE
+	music_stream.buffer_length = 0.35
+	music_player = AudioStreamPlayer.new()
+	music_player.stream = music_stream
+	music_player.volume_db = -21.0
+	add_child(music_player)
+	music_player.play()
+	music_playback = music_player.get_stream_playback() as AudioStreamGeneratorPlayback
 
 func _build_hud() -> void:
 	touch_controls = CanvasLayer.new()
@@ -431,6 +444,28 @@ func _update_engine_audio() -> void:
 		var sample := sin(engine_phase)*amplitude + sin(engine_phase*2.0)*amplitude*0.24
 		samples.append(Vector2(sample,sample))
 	engine_playback.push_buffer(samples)
+	_update_background_music()
+
+func _update_background_music() -> void:
+	if music_playback == null:
+		return
+	var available := music_playback.get_frames_available()
+	if available <= 0:
+		return
+	var samples := PackedVector2Array()
+	var notes := [146.83,174.61,196.00,220.00,196.00,174.61,164.81,130.81]
+	var count := mini(available,512)
+	for i in range(count):
+		var note_index := int((music_sample_count / int(AUDIO_RATE * 0.42)) % notes.size())
+		var frequency: float = notes[note_index]
+		music_phase += TAU*frequency/AUDIO_RATE
+		if music_phase > TAU:
+			music_phase -= TAU
+		var pulse := 0.65 + 0.35*sin(TAU*float(music_sample_count)/AUDIO_RATE*1.4)
+		var sample := (sin(music_phase)+0.32*sin(music_phase*2.0))*0.018*pulse
+		samples.append(Vector2(sample,sample))
+		music_sample_count += 1
+	music_playback.push_buffer(samples)
 
 func _make_group(label: String, pos: Vector3) -> Node3D:
 	var n := Node3D.new()
