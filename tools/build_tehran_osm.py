@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download a small Tehran OSM extract and convert ways to GeoJSON."""
+"""Build a mobile-sized Greater Tehran and southern Alborz OSM GeoJSON extract."""
 import json
 import os
 import sys
