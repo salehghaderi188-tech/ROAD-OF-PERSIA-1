@@ -275,14 +275,13 @@ func _build_car() -> void:
 	light_mat.emission_enabled = true
 	light_mat.emission = Color(0.15,0.55,1.0)
 
-	_add_car_box("Wide lower body",Vector3(0,0.53,0),Vector3(2.05,0.48,4.35),body)
-	_add_car_box("Long sculpted hood",Vector3(0,0.79,-1.30),Vector3(1.94,0.22,1.55),body)
+	_add_sculpted_car_body(body)
 	_add_car_sphere("Hood shoulder left",Vector3(-0.70,0.76,-1.22),Vector3(0.38,0.19,0.92),body)
 	_add_car_sphere("Hood shoulder right",Vector3(0.70,0.76,-1.22),Vector3(0.38,0.19,0.92),body)
 	_add_car_box("Front bumper",Vector3(0,0.43,-2.12),Vector3(2.12,0.32,0.32),body_dark)
 	_add_car_box("Front splitter",Vector3(0,0.27,-2.23),Vector3(2.22,0.08,0.48),carbon)
 	_add_car_box("Rear diffuser",Vector3(0,0.30,2.12),Vector3(1.95,0.15,0.42),carbon)
-	_add_car_box("Cabin glass",Vector3(0,1.12,0.14),Vector3(1.52,0.69,1.92),glass)
+	_add_car_sphere("Cabin glass canopy",Vector3(0,1.12,0.14),Vector3(0.77,0.39,0.98),glass)
 	_add_car_box("Roof panel",Vector3(0,1.49,0.20),Vector3(1.28,0.12,1.34),body)
 	_add_car_box("Rear deck",Vector3(0,0.85,1.52),Vector3(1.88,0.20,0.76),body)
 	_add_car_box("Rear wing blade",Vector3(0,1.36,1.92),Vector3(2.15,0.09,0.34),carbon)
@@ -332,6 +331,53 @@ func _build_car() -> void:
 
 	_add_car_box("Roof stripe",Vector3(0,1.56,0.18),Vector3(0.11,0.025,1.35),gold)
 	_add_car_box("R hood badge",Vector3(0,0.91,-2.20),Vector3(0.26,0.045,0.035),gold)
+
+func _add_sculpted_car_body(material: Material) -> void:
+	# Tapered cross-sections create a smoother sports-car silhouette than a single box.
+	var sections := [
+		{"z":-2.20,"w":0.70,"bottom":0.38,"top":0.67},
+		{"z":-1.72,"w":0.91,"bottom":0.34,"top":0.82},
+		{"z":-0.72,"w":1.00,"bottom":0.32,"top":0.78},
+		{"z":0.92,"w":0.96,"bottom":0.33,"top":0.75},
+		{"z":1.72,"w":0.84,"bottom":0.36,"top":0.68},
+		{"z":2.18,"w":0.67,"bottom":0.40,"top":0.59}
+	]
+	var ring_size := 6
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_material(material)
+	for section_index in range(sections.size()-1):
+		var a: Dictionary = sections[section_index]
+		var b: Dictionary = sections[section_index+1]
+		var ring_a := _car_body_ring(a)
+		var ring_b := _car_body_ring(b)
+		for j in range(ring_size):
+			var next := (j+1)%ring_size
+			st.add_vertex(ring_a[j])
+			st.add_vertex(ring_a[next])
+			st.add_vertex(ring_b[next])
+			st.add_vertex(ring_a[j])
+			st.add_vertex(ring_b[next])
+			st.add_vertex(ring_b[j])
+	st.generate_normals()
+	var body_mesh := MeshInstance3D.new()
+	body_mesh.mesh = st.commit()
+	body_mesh.name = "Sculpted tapered body"
+	car_visual.add_child(body_mesh)
+
+func _car_body_ring(section: Dictionary) -> Array[Vector3]:
+	var z := float(section["z"])
+	var w := float(section["w"])
+	var bottom := float(section["bottom"])
+	var top := float(section["top"])
+	return [
+		Vector3(-w*0.72,bottom,z),
+		Vector3(w*0.72,bottom,z),
+		Vector3(w,bottom+0.14,z),
+		Vector3(w*0.88,top,z),
+		Vector3(-w*0.88,top,z),
+		Vector3(-w,bottom+0.14,z)
+	]
 
 func _add_car_sphere(label: String, pos: Vector3, scale_value: Vector3, material: Material) -> void:
 	var m := MeshInstance3D.new()
