@@ -344,8 +344,8 @@ func _add_car_box(label: String, pos: Vector3, size: Vector3, material: Material
 
 func _build_camera() -> void:
 	camera_rig = Camera3D.new()
-	camera_rig.position = Vector3(0,4.7,9.6)
-	camera_rig.fov = 72.0
+	camera_rig.position = Vector3(0,3.9,7.4)
+	camera_rig.fov = 64.0
 	camera_rig.current = true
 	add_child(camera_rig)
 	camera_rig.look_at(Vector3(0,0.9,-8.0),Vector3.UP)
@@ -443,9 +443,9 @@ func _build_garage() -> void:
 	shade.color = Color(0.012,0.018,0.03,0.98)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	garage_root.add_child(shade)
-	_label(garage_root,"ROAD OF PERSIA  /  VEHICLE GARAGE",Vector2(0.06,0.035),Vector2(0.88,0.075),25,Color(1.0,0.75,0.30),HORIZONTAL_ALIGNMENT_CENTER)
-	garage_name_label = _label(garage_root,"SCANNING VEHICLES...",Vector2(0.08,0.12),Vector2(0.84,0.06),19,Color.WHITE,HORIZONTAL_ALIGNMENT_CENTER)
-	garage_status_label = _label(garage_root,"GLB vehicles in project root",Vector2(0.08,0.82),Vector2(0.84,0.045),12,Color(0.72,0.79,0.88),HORIZONTAL_ALIGNMENT_CENTER)
+	_label(garage_root,"ROAD OF PERSIA  /  VEHICLE GARAGE",Vector2(0.06,0.025),Vector2(0.88,0.08),32,Color(1.0,0.75,0.30),HORIZONTAL_ALIGNMENT_CENTER)
+	garage_name_label = _label(garage_root,"SCANNING VEHICLES...",Vector2(0.08,0.115),Vector2(0.84,0.075),29,Color.WHITE,HORIZONTAL_ALIGNMENT_CENTER)
+	garage_status_label = _label(garage_root,"GLB vehicles in project root",Vector2(0.08,0.815),Vector2(0.84,0.055),18,Color(0.82,0.87,0.94),HORIZONTAL_ALIGNMENT_CENTER)
 	var viewport_box := SubViewportContainer.new()
 	viewport_box.anchor_left = 0.06
 	viewport_box.anchor_top = 0.19
@@ -547,14 +547,14 @@ func _load_garage_model() -> void:
 		garage_status_label.text = "This GLB root is not a 3D node."
 		return
 	garage_preview.add_child(garage_model)
-	_fit_vehicle_model(garage_model,4.3)
+	_fit_vehicle_model(garage_model,5.4)
 	garage_model.rotation.y = PI
-	garage_name_label.text = path.get_file().get_basename().to_upper()
+	garage_name_label.text = path.get_file().get_basename().get_basename().replace("_"," ").replace("-"," ").to_upper()
 	garage_status_label.text = "VEHICLE %d / %d   •   ROTATING 3D PREVIEW" % [garage_index+1,garage_paths.size()]
 
 func _fit_vehicle_model(model_root: Node3D, target_length: float) -> void:
-	# Measure in the imported model's own local space, not world space.
-	# This prevents parent/world offsets from shrinking or displacing the vehicle.
+	# Fit by the horizontal vehicle footprint. Using height as the dominant axis
+	# made tall/imported roots shrink the whole car and look like tiny toy models.
 	var meshes: Array[MeshInstance3D] = []
 	_collect_vehicle_meshes(model_root,meshes)
 	var has_bounds := false
@@ -563,6 +563,7 @@ func _fit_vehicle_model(model_root: Node3D, target_length: float) -> void:
 	for mesh_node in meshes:
 		if mesh_node.mesh == null:
 			continue
+		mesh_node.visible = true
 		var mesh_to_root: Transform3D = root_inverse * mesh_node.global_transform
 		var mesh_bounds: AABB = mesh_node.get_aabb() * mesh_to_root
 		if not has_bounds:
@@ -571,16 +572,17 @@ func _fit_vehicle_model(model_root: Node3D, target_length: float) -> void:
 		else:
 			bounds = bounds.merge(mesh_bounds)
 	if not has_bounds:
-		model_root.scale = Vector3.ONE
+		push_warning("Vehicle GLB contains no MeshInstance3D geometry.")
 		return
-	var dimensions := bounds.size
-	var largest := maxf(maxf(dimensions.x,dimensions.z),dimensions.y)
-	if largest <= 0.001:
+	var horizontal_length := maxf(bounds.size.x,bounds.size.z)
+	if horizontal_length <= 0.001:
+		push_warning("Vehicle GLB has invalid horizontal bounds.")
 		return
-	var scale_factor := target_length / largest
+	var scale_factor := target_length / horizontal_length
 	model_root.scale = Vector3.ONE * scale_factor
-	var center := bounds.get_center()
-	model_root.position = Vector3(-center.x*scale_factor,-bounds.position.y*scale_factor,-center.z*scale_factor)
+	# Center the vehicle horizontally and place the lowest mesh point on the road.
+	model_root.position = Vector3(-bounds.get_center().x*scale_factor,-bounds.position.y*scale_factor,-bounds.get_center().z*scale_factor)
+	model_root.visible = true
 
 func _collect_vehicle_meshes(node: Node, output: Array[MeshInstance3D]) -> void:
 	if node is MeshInstance3D:
@@ -600,15 +602,16 @@ func _use_selected_vehicle() -> void:
 	if instance == null:
 		return
 	var old_visual := car_visual
+	if is_instance_valid(old_visual):
+		car.remove_child(old_visual)
+		old_visual.free()
 	car_visual = Node3D.new()
 	car_visual.name = "Selected GLB Vehicle"
 	car.add_child(car_visual)
 	car_visual.add_child(instance)
-	_fit_vehicle_model(instance,4.3)
+	_fit_vehicle_model(instance,5.4)
 	instance.rotation.y = PI
 	wheel_nodes.clear()
-	if is_instance_valid(old_visual):
-		old_visual.queue_free()
 	selected_vehicle_path = garage_paths[garage_index]
 	garage_root.visible = false
 	game_started = true
@@ -636,8 +639,8 @@ func _build_intro_sequence() -> void:
 	intro_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	intro_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	root.add_child(intro_image)
-	intro_title = _label(root,"YUZ.GAME STUDIO",Vector2(0.05,0.84),Vector2(0.90,0.065),25,Color(1.0,0.77,0.39),HORIZONTAL_ALIGNMENT_CENTER)
-	intro_caption = _label(root,"THE SPIRIT OF PERSIA",Vector2(0.05,0.91),Vector2(0.90,0.045),14,Color(0.9,0.91,0.95),HORIZONTAL_ALIGNMENT_CENTER)
+	intro_title = _label(root,"R-YUZ GAME STUDIO",Vector2(0.05,0.84),Vector2(0.90,0.065),32,Color(1.0,0.77,0.39),HORIZONTAL_ALIGNMENT_CENTER)
+	intro_caption = _label(root,"THE SPIRIT OF PERSIA",Vector2(0.05,0.91),Vector2(0.90,0.045),19,Color(0.9,0.91,0.95),HORIZONTAL_ALIGNMENT_CENTER)
 	var skip := Button.new()
 	skip.text = "SKIP  ›"
 	skip.anchor_left = 0.84
@@ -654,7 +657,7 @@ func _show_intro_slide(index: int) -> void:
 	intro_slide = index
 	if index == 0:
 		intro_image.texture = load("res://assets/yuz_intro.svg")
-		intro_title.text = "YUZ.GAME STUDIO"
+		intro_title.text = "R-YUZ GAME STUDIO"
 		intro_caption.text = "THE SPIRIT OF PERSIA  •  IRANIAN CHEETAH"
 	else:
 		intro_image.texture = load("res://assets/r01_intro.svg")
@@ -719,7 +722,7 @@ func _make_button(parent: Control, caption: String, pos: Vector2, size: Vector2,
 	b.offset_top = 0
 	b.offset_right = 0
 	b.offset_bottom = 0
-	b.add_theme_font_size_override("font_size",18 if caption.length()<5 else 14)
+	b.add_theme_font_size_override("font_size",30 if caption == "◀" or caption == "▶" else (20 if caption.length()<5 else 17))
 	b.add_theme_color_override("font_color",Color.WHITE)
 	b.add_theme_stylebox_override("normal",_button_style(Color(0.055,0.085,0.12,0.90),Color(0.92,0.63,0.23)))
 	b.add_theme_stylebox_override("hover",_button_style(Color(0.14,0.18,0.23,0.96),Color(1.0,0.77,0.35)))
@@ -831,11 +834,11 @@ func _process(delta: float) -> void:
 	_update_engine_audio()
 
 func _update_camera(delta: float) -> void:
-	var target := Vector3(car.position.x,4.7,9.6)
+	var target := Vector3(car.position.x,3.9,7.4)
 	if camera_mode == 1:
-		target = Vector3(car.position.x,2.1,1.8)
+		target = Vector3(car.position.x,1.9,1.5)
 	elif camera_mode == 2:
-		target = Vector3(car.position.x+7.0,3.4,5.5)
+		target = Vector3(car.position.x+5.2,2.9,4.2)
 	camera_rig.position = camera_rig.position.lerp(target,delta*3.2)
 	camera_rig.look_at(car.position+Vector3(0,0.9,-8.0),Vector3.UP)
 
