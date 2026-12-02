@@ -43,6 +43,16 @@ var intro_caption: Label
 var intro_title: Label
 var intro_slide := 0
 var osm_map_loaded := false
+var garage_layer: CanvasLayer
+var garage_root: Control
+var garage_viewport: SubViewport
+var garage_preview: Node3D
+var garage_model: Node3D
+var garage_name_label: Label
+var garage_status_label: Label
+var garage_paths: Array[String] = []
+var garage_index := 0
+var selected_vehicle_path := ""
 
 const MAX_SPEED := 210.0
 const ACCEL := 64.0
@@ -58,6 +68,7 @@ func _ready() -> void:
 	_build_audio()
 	_build_hud()
 	_build_main_menu()
+	_build_garage()
 	menu_root.visible = false
 	_build_intro_sequence()
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
@@ -147,8 +158,9 @@ func _build_world() -> void:
 		_add_tree(Vector3(-14.0-float(i%3)*1.3,0.0,z),3.2+float(i%4)*0.45)
 		_add_tree(Vector3(14.0+float(i%2)*1.8,0.0,z-4.0),2.8+float(i%5)*0.5)
 
-	# Load real OSM road/building features when the generated data file exists.
-	_load_osm_map()
+	# Keep the OSM source data available, but do not overlay the entire city
+	# network on the short test road: that creates distracting stray line fragments.
+	_validate_osm_map()
 
 func _add_tree(pos: Vector3, height: float) -> void:
 	var tree := Node3D.new()
@@ -175,91 +187,16 @@ func _add_tree(pos: Vector3, height: float) -> void:
 	crown.material_override = _mat(Color(0.13,0.22,0.16),0.0,0.95)
 	tree.add_child(crown)
 
-func _load_osm_map() -> void:
+func _validate_osm_map() -> void:
 	var path := "res://data/tehran_alborz.geojson"
 	if not FileAccess.file_exists(path):
 		return
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if typeof(parsed) != TYPE_DICTIONARY or not parsed.has("features"):
-		push_warning("OSM map data is invalid; using the procedural road scene.")
+		push_warning("OSM map data is invalid; using the clean test road.")
 		return
-	var road_segments := 0
-	var building_count := 0
-	for feature in parsed["features"]:
-		if road_segments >= 1400 and building_count >= 650:
-			break
-		if typeof(feature) != TYPE_DICTIONARY:
-			continue
-		var geometry: Dictionary = feature.get("geometry", {})
-		var properties: Dictionary = feature.get("properties", {})
-		var kind: String = str(geometry.get("type", ""))
-		if kind == "LineString" and road_segments < 1400:
-			var points: Array = geometry.get("coordinates", [])
-			var highway := str(properties.get("highway", "residential"))
-			var width := 0.035
-			if highway in ["motorway","trunk","primary"]:
-				width = 0.12
-			elif highway in ["secondary","tertiary"]:
-				width = 0.075
-			var stride := 1
-			if points.size() > 40:
-				stride = 2
-			for i in range(0,points.size()-1,stride):
-				if road_segments >= 1400:
-					break
-				var p0: Array = points[i]
-				var p1: Array = points[mini(i+stride,points.size()-1)]
-				var x0 := (float(p0[0])-51.35)*9000.0*0.02
-				var z0 := -(float(p0[1])-35.75)*11100.0*0.02
-				var x1 := (float(p1[0])-51.35)*9000.0*0.02
-				var z1 := -(float(p1[1])-35.75)*11100.0*0.02
-				var delta := Vector2(x1-x0,z1-z0)
-				var length := delta.length()
-				if length < 0.08:
-					continue
-				var segment := MeshInstance3D.new()
-				var mesh := BoxMesh.new()
-				mesh.size = Vector3(width,0.018,length)
-				segment.mesh = mesh
-				segment.position = Vector3((x0+x1)*0.5,0.018,(z0+z1)*0.5)
-				segment.rotation.y = atan2(delta.x,delta.y)
-				segment.material_override = _mat(Color(0.30,0.34,0.36),0.0,0.95)
-				add_child(segment)
-				road_segments += 1
-		elif kind == "Polygon" and building_count < 650:
-			var rings: Array = geometry.get("coordinates", [])
-			if rings.is_empty():
-				continue
-			var ring: Array = rings[0]
-			if ring.size() < 4:
-				continue
-			var min_lon := 999.0
-			var max_lon := -999.0
-			var min_lat := 999.0
-			var max_lat := -999.0
-			for point in ring:
-				min_lon = minf(min_lon,float(point[0]))
-				max_lon = maxf(max_lon,float(point[0]))
-				min_lat = minf(min_lat,float(point[1]))
-				max_lat = maxf(max_lat,float(point[1]))
-			var sx := clampf((max_lon-min_lon)*9000.0*0.02,0.12,2.4)
-			var sz := clampf((max_lat-min_lat)*11100.0*0.02,0.12,2.4)
-			var bx := ((min_lon+max_lon)*0.5-51.35)*9000.0*0.02
-			var bz := -(((min_lat+max_lat)*0.5)-35.75)*11100.0*0.02
-			var levels := clampf(float(properties.get("building:levels",2)),1.0,10.0)
-			var block := MeshInstance3D.new()
-			var block_mesh := BoxMesh.new()
-			block_mesh.size = Vector3(sx,levels*0.32,sz)
-			block.mesh = block_mesh
-			block.position = Vector3(bx,levels*0.16,bz)
-			block.material_override = _mat(Color(0.32,0.29,0.25),0.0,0.92)
-			add_child(block)
-			building_count += 1
-	if road_segments == 0:
-		push_warning("OSM data contained no usable road segments.")
-	else:
-		osm_map_loaded = true
-		print("OSM map loaded: ",road_segments," road segments and ",building_count," building blocks.")
+	osm_map_loaded = true
+	print("Tehran-Alborz OSM source is ready: ", parsed["features"].size(), " features. It will be used by the regional map scene, not overlaid on the test strip.")
 
 func _build_car() -> void:
 	car = Node3D.new()
@@ -493,6 +430,186 @@ func _build_main_menu() -> void:
 	_make_menu_button(menu_root,"EXIT",Vector2(0.34,0.84),Vector2(0.32,0.065),"exit")
 	menu_note = _label(menu_root,"YUZ.GAME STUDIO  •  ROAD OF PERSIA 0.10",Vector2(0.10,0.93),Vector2(0.80,0.04),12,Color(0.65,0.71,0.79),HORIZONTAL_ALIGNMENT_CENTER)
 
+
+func _build_garage() -> void:
+	garage_layer = CanvasLayer.new()
+	garage_layer.layer = 8
+	add_child(garage_layer)
+	garage_root = Control.new()
+	garage_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	garage_root.visible = false
+	garage_layer.add_child(garage_root)
+	var shade := ColorRect.new()
+	shade.color = Color(0.012,0.018,0.03,0.98)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	garage_root.add_child(shade)
+	_label(garage_root,"ROAD OF PERSIA  /  VEHICLE GARAGE",Vector2(0.06,0.035),Vector2(0.88,0.075),25,Color(1.0,0.75,0.30),HORIZONTAL_ALIGNMENT_CENTER)
+	garage_name_label = _label(garage_root,"SCANNING VEHICLES...",Vector2(0.08,0.12),Vector2(0.84,0.06),19,Color.WHITE,HORIZONTAL_ALIGNMENT_CENTER)
+	garage_status_label = _label(garage_root,"GLB vehicles in project root",Vector2(0.08,0.82),Vector2(0.84,0.045),12,Color(0.72,0.79,0.88),HORIZONTAL_ALIGNMENT_CENTER)
+	var viewport_box := SubViewportContainer.new()
+	viewport_box.anchor_left = 0.06
+	viewport_box.anchor_top = 0.19
+	viewport_box.anchor_right = 0.94
+	viewport_box.anchor_bottom = 0.78
+	viewport_box.stretch = true
+	viewport_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	garage_root.add_child(viewport_box)
+	garage_viewport = SubViewport.new()
+	garage_viewport.size = Vector2i(960,540)
+	garage_viewport.own_world_3d = true
+	garage_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport_box.add_child(garage_viewport)
+	garage_preview = Node3D.new()
+	garage_preview.name = "GaragePreview"
+	garage_viewport.add_child(garage_preview)
+	var world_env := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.035,0.055,0.085)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.65,0.72,0.86)
+	env.ambient_light_energy = 0.9
+	world_env.environment = env
+	garage_preview.add_child(world_env)
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-42,-28,0)
+	key_light.light_energy = 1.7
+	key_light.shadow_enabled = true
+	garage_preview.add_child(key_light)
+	var fill_light := OmniLight3D.new()
+	fill_light.position = Vector3(-3,2,2)
+	fill_light.light_color = Color(0.35,0.58,1.0)
+	fill_light.light_energy = 1.2
+	garage_preview.add_child(fill_light)
+	var floor := MeshInstance3D.new()
+	var floor_mesh := PlaneMesh.new()
+	floor_mesh.size = Vector2(18,18)
+	floor.mesh = floor_mesh
+	floor.position.y = -0.72
+	floor.material_override = _mat(Color(0.055,0.075,0.10),0.45,0.32)
+	garage_preview.add_child(floor)
+	var preview_camera := Camera3D.new()
+	preview_camera.position = Vector3(0,1.35,6.2)
+	preview_camera.fov = 42.0
+	preview_camera.current = true
+	garage_preview.add_child(preview_camera)
+	preview_camera.look_at(Vector3(0,0.65,0),Vector3.UP)
+	_make_menu_button(garage_root,"PREVIOUS",Vector2(0.08,0.89),Vector2(0.19,0.075),"garage_prev")
+	_make_menu_button(garage_root,"NEXT",Vector2(0.29,0.89),Vector2(0.16,0.075),"garage_next")
+	_make_menu_button(garage_root,"USE THIS CAR",Vector2(0.48,0.89),Vector2(0.23,0.075),"garage_select")
+	_make_menu_button(garage_root,"BACK",Vector2(0.73,0.89),Vector2(0.19,0.075),"garage_back")
+
+func _scan_garage_models() -> void:
+	garage_paths.clear()
+	var dir := DirAccess.open("res://")
+	if dir == null:
+		garage_status_label.text = "Cannot read project root."
+		return
+	dir.list_dir_begin()
+	var file_name := dir.get_next()
+	while file_name != "":
+		if not dir.current_is_dir() and file_name.to_lower().ends_with(".glb"):
+			garage_paths.append("res://" + file_name)
+		file_name = dir.get_next()
+	dir.list_dir_end()
+	garage_paths.sort()
+	garage_index = clampi(garage_index,0,maxi(garage_paths.size()-1,0))
+
+func _open_garage() -> void:
+	menu_root.visible = false
+	garage_root.visible = true
+	game_started = false
+	_scan_garage_models()
+	if garage_paths.is_empty():
+		garage_name_label.text = "NO GLB VEHICLES FOUND"
+		garage_status_label.text = "Copy your .glb vehicle files into the road_of_persia_010 project root, then reopen Garage."
+		_clear_garage_model()
+	else:
+		_load_garage_model()
+
+func _clear_garage_model() -> void:
+	if is_instance_valid(garage_model):
+		garage_model.queue_free()
+	garage_model = null
+
+func _load_garage_model() -> void:
+	_clear_garage_model()
+	if garage_paths.is_empty():
+		return
+	var path: String = garage_paths[garage_index]
+	var packed := load(path) as PackedScene
+	if packed == null:
+		garage_name_label.text = path.get_file().get_basename()
+		garage_status_label.text = "Godot could not load this GLB. Check its Import status."
+		return
+	garage_model = packed.instantiate() as Node3D
+	if garage_model == null:
+		garage_status_label.text = "This GLB root is not a 3D node."
+		return
+	garage_preview.add_child(garage_model)
+	_fit_vehicle_model(garage_model,4.3)
+	garage_model.rotation.y = PI
+	garage_name_label.text = path.get_file().get_basename().to_upper()
+	garage_status_label.text = "VEHICLE %d / %d   •   ROTATING 3D PREVIEW" % [garage_index+1,garage_paths.size()]
+
+func _fit_vehicle_model(model_root: Node3D, target_length: float) -> void:
+	var meshes: Array[MeshInstance3D] = []
+	_collect_vehicle_meshes(model_root,meshes)
+	var has_bounds := false
+	var bounds := AABB()
+	for mesh_node in meshes:
+		if mesh_node.mesh == null:
+			continue
+		var mesh_bounds: AABB = mesh_node.get_aabb() * mesh_node.global_transform
+		if not has_bounds:
+			bounds = mesh_bounds
+			has_bounds = true
+		else:
+			bounds = bounds.merge(mesh_bounds)
+	if not has_bounds:
+		model_root.scale = Vector3.ONE * 0.5
+		return
+	var dimensions := bounds.size
+	var largest := maxf(dimensions.x,maxf(dimensions.y,dimensions.z))
+	if largest <= 0.001:
+		return
+	model_root.position = -bounds.get_center()
+	model_root.scale = Vector3.ONE * (target_length/largest)
+
+func _collect_vehicle_meshes(node: Node, output: Array[MeshInstance3D]) -> void:
+	if node is MeshInstance3D:
+		output.append(node as MeshInstance3D)
+	for child in node.get_children():
+		_collect_vehicle_meshes(child,output)
+
+func _use_selected_vehicle() -> void:
+	if garage_paths.is_empty():
+		garage_status_label.text = "No vehicle selected."
+		return
+	var packed := load(garage_paths[garage_index]) as PackedScene
+	if packed == null:
+		garage_status_label.text = "Selected GLB failed to load."
+		return
+	var instance := packed.instantiate() as Node3D
+	if instance == null:
+		return
+	var old_visual := car_visual
+	car_visual = Node3D.new()
+	car_visual.name = "Selected GLB Vehicle"
+	car.add_child(car_visual)
+	car_visual.add_child(instance)
+	_fit_vehicle_model(instance,4.3)
+	instance.rotation.y = PI
+	wheel_nodes.clear()
+	if is_instance_valid(old_visual):
+		old_visual.queue_free()
+	selected_vehicle_path = garage_paths[garage_index]
+	garage_root.visible = false
+	game_started = true
+	speed = 0.0
+	nitro = 100.0
+
+
 func _build_intro_sequence() -> void:
 	intro_layer = CanvasLayer.new()
 	intro_layer.layer = 10
@@ -628,7 +745,20 @@ func _on_menu_action(action: String) -> void:
 		"story":
 			menu_note.text = "Story Mode: Chapter 1 — The Roads of Tehran (preview)"
 		"garage":
-			menu_note.text = "Garage preview: R-01 YUZ concept vehicle selected"
+			_open_garage()
+		"garage_prev":
+			if not garage_paths.is_empty():
+				garage_index = (garage_index-1+garage_paths.size())%garage_paths.size()
+				_load_garage_model()
+		"garage_next":
+			if not garage_paths.is_empty():
+				garage_index = (garage_index+1)%garage_paths.size()
+				_load_garage_model()
+		"garage_select":
+			_use_selected_vehicle()
+		"garage_back":
+			garage_root.visible = false
+			menu_root.visible = true
 		"settings":
 			menu_note.text = "Guide: left = steering  |  right = GAS / BRAKE / NITRO  |  CAM = camera"
 		"exit":
@@ -655,6 +785,8 @@ func _set_action(action: String, pressed: bool) -> void:
 		"nitro": nitro_on = pressed
 
 func _process(delta: float) -> void:
+	if is_instance_valid(garage_root) and garage_root.visible and is_instance_valid(garage_model):
+		garage_model.rotate_y(delta*0.38)
 	var steer_input := 0.0
 	if left_on: steer_input -= 1.0
 	if right_on: steer_input += 1.0
