@@ -81,30 +81,30 @@ func _build_world() -> void:
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
 	sky_mat.sky_top_color = Color(0.025, 0.055, 0.11)
-	sky_mat.sky_horizon_color = Color(0.95, 0.39, 0.16)
+	sky_mat.sky_horizon_color = Color(0.48, 0.62, 0.78)
 	sky_mat.ground_bottom_color = Color(0.045, 0.055, 0.065)
-	sky_mat.ground_horizon_color = Color(0.24, 0.16, 0.13)
+	sky_mat.ground_horizon_color = Color(0.22, 0.25, 0.28)
 	sky.sky_material = sky_mat
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.58, 0.64, 0.76)
-	env.ambient_light_energy = 0.8
+	env.ambient_light_color = Color(0.72, 0.78, 0.86)
+	env.ambient_light_energy = 1.05
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.52,0.39,0.31)
-	env.fog_density = 0.0018
+	env.fog_light_color = Color(0.48,0.56,0.64)
+	env.fog_density = 0.00065
 	env.glow_enabled = true
 	env_node.environment = env
 	add_child(env_node)
 
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-34.0, -28.0, 0.0)
-	sun.light_color = Color(1.0, 0.69, 0.48)
-	sun.light_energy = 1.35
+	sun.rotation_degrees = Vector3(-42.0, -28.0, 0.0)
+	sun.light_color = Color(1.0, 0.91, 0.78)
+	sun.light_energy = 1.55
 	sun.shadow_enabled = true
 	add_child(sun)
 
-	_add_box("Road", Vector3(0,-0.13,-100), Vector3(16,0.26,230), Color(0.035,0.042,0.052))
+	_add_box("Road", Vector3(0,-0.13,-100), Vector3(16,0.26,230), Color(0.075,0.085,0.095))
 	_add_box("Left shoulder", Vector3(-8.6,-0.04,-100), Vector3(1.3,0.16,230), Color(0.32,0.23,0.16))
 	_add_box("Right shoulder", Vector3(8.6,-0.04,-100), Vector3(1.3,0.16,230), Color(0.32,0.23,0.16))
 	_add_box("Left terrain", Vector3(-32,-0.35,-100), Vector3(46,0.3,230), Color(0.17,0.19,0.16))
@@ -553,28 +553,34 @@ func _load_garage_model() -> void:
 	garage_status_label.text = "VEHICLE %d / %d   •   ROTATING 3D PREVIEW" % [garage_index+1,garage_paths.size()]
 
 func _fit_vehicle_model(model_root: Node3D, target_length: float) -> void:
+	# Measure in the imported model's own local space, not world space.
+	# This prevents parent/world offsets from shrinking or displacing the vehicle.
 	var meshes: Array[MeshInstance3D] = []
 	_collect_vehicle_meshes(model_root,meshes)
 	var has_bounds := false
 	var bounds := AABB()
+	var root_inverse := model_root.global_transform.affine_inverse()
 	for mesh_node in meshes:
 		if mesh_node.mesh == null:
 			continue
-		var mesh_bounds: AABB = mesh_node.get_aabb() * mesh_node.global_transform
+		var mesh_to_root: Transform3D = root_inverse * mesh_node.global_transform
+		var mesh_bounds: AABB = mesh_node.get_aabb() * mesh_to_root
 		if not has_bounds:
 			bounds = mesh_bounds
 			has_bounds = true
 		else:
 			bounds = bounds.merge(mesh_bounds)
 	if not has_bounds:
-		model_root.scale = Vector3.ONE * 0.5
+		model_root.scale = Vector3.ONE
 		return
 	var dimensions := bounds.size
-	var largest := maxf(dimensions.x,maxf(dimensions.y,dimensions.z))
+	var largest := maxf(maxf(dimensions.x,dimensions.z),dimensions.y)
 	if largest <= 0.001:
 		return
-	model_root.position = -bounds.get_center()
-	model_root.scale = Vector3.ONE * (target_length/largest)
+	var scale_factor := target_length / largest
+	model_root.scale = Vector3.ONE * scale_factor
+	var center := bounds.get_center()
+	model_root.position = Vector3(-center.x*scale_factor,-bounds.position.y*scale_factor,-center.z*scale_factor)
 
 func _collect_vehicle_meshes(node: Node, output: Array[MeshInstance3D]) -> void:
 	if node is MeshInstance3D:
