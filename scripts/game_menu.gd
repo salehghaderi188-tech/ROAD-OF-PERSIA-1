@@ -123,8 +123,11 @@ func _option(parent: Node,label: String,choices: Array,selected: String,callback
 	for choice in choices:
 		o.add_item(str(choice))
 	o.select(maxi(0,choices.find(selected)))
-	o.item_selected.connect(func(i: int): callback(o.get_item_text(i)))
+	o.item_selected.connect(_on_option_selected.bind(o, callback))
 	row.add_child(o)
+
+func _on_option_selected(index: int, option: OptionButton, callback: Callable) -> void:
+	callback.call(option.get_item_text(index))
 
 func _slider(parent: Node,label: String,initial: float,callback: Callable) -> void:
 	var l := Label.new()
