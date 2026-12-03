@@ -1,7 +1,7 @@
 extends CanvasLayer
 class_name RoadOfPersiaMenu
 var game: Node
-var player: Node
+var player: PlayerCar
 var rig: Node3D
 var camera: Camera3D
 var sun: DirectionalLight3D
@@ -24,7 +24,7 @@ func _ready() -> void:
 	camera_mode=str(config.get_value("camera","mode","Chase"))
 	weather=str(config.get_value("world","weather","Clear"))
 
-func setup(g: Node,car: Node,camera_rig: Node3D,active_camera: Camera3D,light: DirectionalLight3D,env: Environment,audio: Node) -> void:
+func setup(g: Node,car: PlayerCar,camera_rig: Node3D,active_camera: Camera3D,light: DirectionalLight3D,env: Environment,audio: Node) -> void:
 	game=g
 	player=car
 	rig=camera_rig
