@@ -1,0 +1,21 @@
+name: Godot 4 validation
+on:
+  push:
+    branches:
+      - release/v0.10-test-build
+  pull_request:
+    branches:
+      - release/v0.10-test-build
+  workflow_dispatch:
+
+jobs:
+  import-and-parse:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import project and parse scripts
+        run: godot --headless --editor --path . --quit
+      - name: Launch smoke test
+        run: godot --headless --path . --quit-after 3
