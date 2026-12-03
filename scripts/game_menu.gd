@@ -22,6 +22,10 @@ func setup(game_node: Node, car: Node, rig: Node3D, active_camera: Camera3D, sun
 	camera = active_camera
 	sun = sunlight
 	world_env = environment
+	if player:
+		player.set("gyro_enabled", gyro_enabled)
+	game.set("day_cycle_enabled", day_cycle)
+	_apply_weather()
 
 func _ready() -> void:
 	config.load("user://road_of_persia.cfg")
@@ -133,6 +137,7 @@ func _build_settings() -> void:
 	_add_option(root, "Control scheme", ["Touch", "Tilt / Gyroscope", "Steering wheel", "Hybrid"], steering_mode, func(value: String):
 		steering_mode = value
 		gyro_enabled = value == "Tilt / Gyroscope" or value == "Hybrid"
+		if player: player.set("gyro_enabled", gyro_enabled)
 		_save_settings())
 	_add_option(root, "Camera view", ["Chase", "Close chase", "Hood", "Cockpit"], camera_mode, func(value: String):
 		camera_mode = value
@@ -203,6 +208,11 @@ func _apply_weather() -> void:
 
 func _set_bus_volume(bus_name: String, value: float) -> void:
 	var index := AudioServer.get_bus_index(bus_name)
+	if index < 0 and bus_name != "Master":
+		index = AudioServer.bus_count
+		AudioServer.add_bus(index)
+		AudioServer.set_bus_name(index, bus_name)
+		AudioServer.set_bus_send(index, "Master")
 	if index >= 0:
 		AudioServer.set_bus_volume_db(index, linear_to_db(maxf(value / 100.0, 0.001)))
 
