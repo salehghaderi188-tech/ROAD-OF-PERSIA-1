@@ -16,6 +16,7 @@ var config := ConfigFile.new()
 var page: VBoxContainer
 
 func _ready() -> void:
+	layer = 10
 	config.load("user://road_of_persia.cfg")
 	day_cycle=bool(config.get_value("world","day_cycle",true))
 	gyro=bool(config.get_value("controls","gyro",false))
@@ -36,7 +37,7 @@ func setup(g: Node,car: Node,camera_rig: Node3D,active_camera: Camera3D,light: D
 		player.set("gyro_sensitivity",float(config.get_value("controls","sensitivity",55.0))/100.0)
 		player.set("steering_mode",control_mode)
 	if game:
-		game.set("day_cycle",day_cycle)
+		game.set("day_cycle_enabled",day_cycle)
 	_apply_camera()
 	_apply_weather()
 	_apply_audio()
@@ -175,7 +176,7 @@ func _settings() -> void:
 	day.button_pressed=day_cycle
 	day.toggled.connect(func(v: bool):
 		day_cycle=v
-		if game: game.set("day_cycle",v)
+		if game: game.set("day_cycle_enabled",v)
 		_save())
 	root.add_child(day)
 	_button(root,"BACK TO MAIN MENU",_build_main_menu)
