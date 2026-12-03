@@ -24,6 +24,7 @@ func setup(game_node: Node, car: Node, rig: Node3D, active_camera: Camera3D, sun
 	world_env = environment
 	if player:
 		player.set("gyro_enabled", gyro_enabled)
+		player.set("gyro_sensitivity", float(config.get_value("controls", "sensitivity", 55.0)) / 100.0)
 	game.set("day_cycle_enabled", day_cycle)
 	_apply_weather()
 
@@ -144,6 +145,7 @@ func _build_settings() -> void:
 		_apply_camera())
 	_add_slider(root, "Steering sensitivity", float(config.get_value("controls", "sensitivity", 55.0)), func(value: float):
 		config.set_value("controls", "sensitivity", value)
+		if player: player.set("gyro_sensitivity", value / 100.0)
 		_save_settings())
 	_add_slider(root, "Master volume", float(config.get_value("audio", "master", 80.0)), func(value: float):
 		_set_bus_volume("Master", value)
