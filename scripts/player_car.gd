@@ -10,6 +10,8 @@ class_name PlayerCar
 
 var speed_value: float = 0.0
 var nitro_amount: float = 100.0
+var gyro_enabled: bool = false
+var gyro_sensitivity: float = 0.55
 var _visual_root: Node3D
 
 func _ready() -> void:
@@ -20,6 +22,8 @@ func _physics_process(delta: float) -> void:
 	var throttle := Input.get_action_strength("accelerate")
 	var brake_input := Input.get_action_strength("brake")
 	var steer := Input.get_action_strength("steer_right") - Input.get_action_strength("steer_left")
+	if gyro_enabled:
+		steer = clampf(steer + Input.get_gyroscope().x * gyro_sensitivity, -1.0, 1.0)
 	var nitro := Input.is_action_pressed("nitro") and nitro_amount > 0.0 and throttle > 0.0
 
 	if throttle > 0.0:
