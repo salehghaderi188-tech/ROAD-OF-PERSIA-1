@@ -9,6 +9,10 @@ on:
       - release/v0.10-test-build
   workflow_dispatch:
 
+concurrency:
+  group: godot-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   import-and-parse:
     runs-on: ubuntu-latest
