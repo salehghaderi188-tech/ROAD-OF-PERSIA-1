@@ -11,7 +11,7 @@ var rig: Node3D
 var cam: Camera3D
 var speed_label: Label
 var nitro_label: Label
-var day_cycle := true
+var day_cycle_enabled := true
 var clock := 0.28
 
 func _ready() -> void:
@@ -27,7 +27,7 @@ func _ready() -> void:
 	menu.setup(self, player, rig, cam, sun, world_env.environment, audio)
 
 func _process(delta: float) -> void:
-	if day_cycle:
+	if day_cycle_enabled:
 		clock = fposmod(clock + delta * 0.0015, 1.0)
 	var angle := clock * TAU
 	sun.rotation.x = angle
