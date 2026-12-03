@@ -3,7 +3,7 @@ const CAR = preload("res://scripts/player_car.gd")
 const MENU = preload("res://scripts/game_menu.gd")
 const AUDIO = preload("res://scripts/audio_manager.gd")
 var player: PlayerCar
-var menu: CanvasLayer
+var menu: RoadOfPersiaMenu
 var audio: Node
 var sun: DirectionalLight3D
 var world_env: WorldEnvironment
