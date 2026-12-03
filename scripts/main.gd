@@ -10,6 +10,7 @@ var day_light: DirectionalLight3D
 var world_environment: WorldEnvironment
 var camera_rig: Node3D
 var active_camera: Camera3D
+var game_menu: CanvasLayer
 var day_cycle_enabled := true
 var time_of_day := 0.28
 
@@ -19,7 +20,7 @@ func _ready() -> void:
 	_build_test_road()
 	_spawn_player()
 	_build_hud()
-	var game_menu := GAME_MENU.new()
+	game_menu = GAME_MENU.new()
 	add_child(game_menu)
 	game_menu.setup(self, player, camera_rig, active_camera, day_light, world_environment.environment)
 
@@ -150,6 +151,16 @@ func _build_hud() -> void:
 	nitro_label = Label.new()
 	nitro_label.text = "NITRO  100%"
 	column.add_child(nitro_label)
+	var menu_button := Button.new()
+	menu_button.text = "MENU"
+	menu_button.custom_minimum_size = Vector2(104, 54)
+	menu_button.anchor_left = 1.0
+	menu_button.anchor_right = 1.0
+	menu_button.anchor_top = 0.0
+	menu_button.anchor_bottom = 0.0
+	menu_button.position = Vector2(-128, 20)
+	menu_button.pressed.connect(_open_menu)
+	layer.add_child(menu_button)
 
 	_add_touch_button(layer, "◀", Vector2(28, -110), "steer_left")
 	_add_touch_button(layer, "▶", Vector2(118, -110), "steer_right")
@@ -170,3 +181,8 @@ func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, act
 	button.button_down.connect(func(): Input.action_press(action))
 	button.button_up.connect(func(): Input.action_release(action))
 	layer.add_child(button)
+
+func _open_menu() -> void:
+	if game_menu:
+		game_menu.visible = true
+		game_menu.call("_build_main_menu")
