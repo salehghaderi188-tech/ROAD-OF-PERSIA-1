@@ -191,7 +191,7 @@ func _garage() -> void:
 	intro.text="انتخاب خودرو از مدل‌های موجود در مخزن. در صورت خطای فایل، مدل آزمایشی باقی می‌ماند."
 	intro.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(intro)
-	var cars := [["R-01 YUZ SPORT","res://yuz.js"],["R-01 YUZ TUNING","res://yuzT.js"],["R-02 PALANG","res://palang.js"],["R-03 AGHRAB","res://aghrab.js"],["R-04 AHU","res://ahu.js"],["R-05 ZANBOUR","res://zanbour.js"],["R-06 KHERS","res://khers.js"],["R-07 GORG","res://gorg.js"],["R-08 MORCHE","res://morche.js"],["R-09 NAHANG","res://nahang.js"],["R-10 SNOWP","res://snowp.js"]]
+	var cars := [["R-01 YUZ SPORT","res://یوز اسپرت .glb"],["R-01 YUZ TUNING","res://یوز تیونینگ .glb"],["R-02 ZANBOUR","res:// زنبور  (1).glb"],["R-03 SHAHIN","res:// شاهین .glb"],["R-04 GOLDEN EAGLE","res:// عقاب طلایی .glb"],["R-05 TURTLE","res:// لاک پشت .glb"],["R-06 MAGAS","res:// مگس .glb"],["R-07 MOSQUITO","res:// پشه .glb"],["R-08 VULTURE","res:// کرکس .glb"],["R-09 KOoh","res:// کوه .glb"],["R-10 BOAR","res:// گراز .glb"],["R-11 YUZ JS BACKUP","res://yuz.js"],["R-12 PALANG JS","res://palang.js"],["R-13 AGHRAB JS","res://aghrab.js"],["R-14 AHU JS","res://ahu.js"],["R-15 GORG JS","res://gorg.js"],["R-16 KHERS JS","res://khers.js"],["R-17 MORCHE JS","res://morche.js"],["R-18 NAHANG JS","res://nahang.js"],["R-19 SNOWP JS","res://snowp.js"],["R-20 ZANBOUR JS","res://zanbour.js"],["R-21 YUZ TUNING JS","res://yuzT.js"]]
 	for item in cars:
 		var label: String=item[0]
 		var path: String=item[1]
