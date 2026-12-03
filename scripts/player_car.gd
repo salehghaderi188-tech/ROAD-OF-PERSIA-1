@@ -1,35 +1,46 @@
 extends CharacterBody3D
 class_name PlayerCar
 
-@export var acceleration: float = 22.0
-@export var braking: float = 34.0
-@export var max_speed: float = 48.0
-@export var reverse_speed: float = 12.0
-@export var steering_strength: float = 1.65
-@export var drag: float = 7.0
+const MODEL_LOADER = preload("res://scripts/runtime_model_loader.gd")
+
+@export var acceleration: float = 25.0
+@export var braking: float = 38.0
+@export var max_speed: float = 52.0
+@export var reverse_speed: float = 13.0
+@export var steering_strength: float = 1.85
+@export var drag: float = 6.5
 
 var speed_value: float = 0.0
 var nitro_amount: float = 100.0
 var gyro_enabled: bool = false
 var gyro_sensitivity: float = 0.55
 var _visual_root: Node3D
+var _model_instance: Node3D
+var _steer_smoothed := 0.0
+var selected_model_path := "res://yuz.js"
 
 func _ready() -> void:
-	_build_placeholder_vehicle()
 	_create_collision()
+	if not set_vehicle_model(selected_model_path):
+		_build_placeholder_vehicle()
 
 func _physics_process(delta: float) -> void:
 	var throttle := Input.get_action_strength("accelerate")
 	var brake_input := Input.get_action_strength("brake")
-	var steer := Input.get_action_strength("steer_right") - Input.get_action_strength("steer_left")
-	if gyro_enabled:
-		steer = clampf(steer + Input.get_gyroscope().x * gyro_sensitivity, -1.0, 1.0)
+	var steer_input := Input.get_action_strength("steer_right") - Input.get_action_strength("steer_left")
+	if gyro_enabled and OS.has_feature("mobile"):
+		var gyro := Input.get_accelerometer()
+		steer_input = clampf(steer_input + gyro.x * gyro_sensitivity * 0.12, -1.0, 1.0)
+	_steer_smoothed = move_toward(_steer_smoothed, steer_input, delta * 4.5)
 	var nitro := Input.is_action_pressed("nitro") and nitro_amount > 0.0 and throttle > 0.0
 
 	if throttle > 0.0:
-		speed_value = move_toward(speed_value, max_speed * (1.22 if nitro else 1.0), acceleration * delta * (1.5 if nitro else 1.0))
+		speed_value = move_toward(speed_value, max_speed * (1.24 if nitro else 1.0), acceleration * delta * (1.55 if nitro else 1.0))
 	elif brake_input > 0.0:
-		speed_value = move_toward(speed_value, -reverse_speed, braking * delta)
+		if speed_value > 1.0:
+			speed_value = move_toward(speed_value, 0.0, braking * delta)
+		else:
+			speed_value = move_toward(speed_value, -reverse_speed, acceleration * 0.55 * delta)
 	else:
 		speed_value = move_toward(speed_value, 0.0, drag * delta)
 
@@ -39,20 +50,48 @@ func _physics_process(delta: float) -> void:
 		nitro_amount = minf(100.0, nitro_amount + 8.0 * delta)
 
 	var steering_factor := clampf(absf(speed_value) / 12.0, 0.18, 1.0)
-	rotate_y(-steer * steering_strength * steering_factor * delta * signf(speed_value if absf(speed_value) > 0.1 else 1.0))
+	rotate_y(-_steer_smoothed * steering_strength * steering_factor * delta * signf(speed_value if absf(speed_value) > 0.1 else 1.0))
 	var forward := -global_transform.basis.z
 	velocity.x = forward.x * speed_value
 	velocity.z = forward.z * speed_value
 	velocity.y -= 22.0 * delta
 	move_and_slide()
+	if _model_instance:
+		for wheel in _find_wheels(_model_instance):
+			wheel.rotate_x(speed_value * delta * 0.22)
 
 func _create_collision() -> void:
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(2.0, 0.82, 4.2)
+	shape.size = Vector3(1.9, 0.85, 4.1)
 	collision.shape = shape
-	collision.position.y = 0.45
+	collision.position.y = 0.48
 	add_child(collision)
+
+func set_vehicle_model(source_path: String) -> bool:
+	var instance := MODEL_LOADER.load_module_model(source_path, "rop_vehicle_" + source_path.get_file().get_basename())
+	if instance == null:
+		return false
+	if _visual_root:
+		_visual_root.queue_free()
+	_visual_root = Node3D.new()
+	_visual_root.name = "VehicleVisual"
+	add_child(_visual_root)
+	_model_instance = instance
+	_model_instance.name = "ImportedVehicle"
+	MODEL_LOADER.fit_model_to_length(_model_instance, 4.0)
+	_model_instance.position.y = 0.18
+	_visual_root.add_child(_model_instance)
+	selected_model_path = source_path
+	return true
+
+func _find_wheels(root: Node) -> Array[Node3D]:
+	var found: Array[Node3D] = []
+	for child in root.get_children():
+		if child is Node3D and ("wheel" in child.name.to_lower() or "tire" in child.name.to_lower()):
+			found.append(child)
+		found.append_array(_find_wheels(child))
+	return found
 
 func _build_placeholder_vehicle() -> void:
 	_visual_root = Node3D.new()
