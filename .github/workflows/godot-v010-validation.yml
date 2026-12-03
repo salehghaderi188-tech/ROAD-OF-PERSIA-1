@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - release/v0.10-test-build
+      - development/ai-toolkit-v1
   pull_request:
     branches:
       - release/v0.10-test-build
@@ -17,5 +18,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Import project and parse scripts
         run: godot --headless --editor --path . --quit
-      - name: Launch smoke test
-        run: godot --headless --path . --quit-after 3
+      - name: Launch main-scene smoke test
+        run: godot --headless --path . --script res://tests/headless_smoke.gd
