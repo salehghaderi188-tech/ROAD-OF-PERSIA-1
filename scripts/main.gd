@@ -1,11 +1,16 @@
 extends Node3D
 
 const PLAYER_CAR = preload("res://scripts/player_car.gd")
+const GAME_MENU = preload("res://scripts/game_menu.gd")
 
 var player: PlayerCar
 var speed_label: Label
 var nitro_label: Label
 var day_light: DirectionalLight3D
+var world_environment: WorldEnvironment
+var camera_rig: Node3D
+var active_camera: Camera3D
+var day_cycle_enabled := true
 var time_of_day := 0.28
 
 func _ready() -> void:
@@ -14,9 +19,13 @@ func _ready() -> void:
 	_build_test_road()
 	_spawn_player()
 	_build_hud()
+	var game_menu := GAME_MENU.new()
+	add_child(game_menu)
+	game_menu.setup(self, player, camera_rig, active_camera, day_light, world_environment.environment)
 
 func _process(delta: float) -> void:
-	time_of_day = fposmod(time_of_day + delta * 0.002, 1.0)
+	if day_cycle_enabled:
+		time_of_day = fposmod(time_of_day + delta * 0.002, 1.0)
 	if day_light:
 		var sun_angle := time_of_day * TAU
 		day_light.rotation.x = sun_angle
@@ -44,7 +53,7 @@ func _add_key_action(action_name: String, keycode: Key) -> void:
 	InputMap.action_add_event(action_name, event)
 
 func _build_environment() -> void:
-	var world := WorldEnvironment.new()
+	world_environment = WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
@@ -56,8 +65,8 @@ func _build_environment() -> void:
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.55, 0.62, 0.72)
 	environment.ambient_light_energy = 0.65
-	world.environment = environment
-	add_child(world)
+	world_environment.environment = environment
+	add_child(world_environment)
 
 	day_light = DirectionalLight3D.new()
 	day_light.rotation_degrees = Vector3(-35, -25, 0)
@@ -114,16 +123,16 @@ func _spawn_player() -> void:
 	player.position = Vector3(0, 1.2, 0)
 	add_child(player)
 
-	var camera_rig := Node3D.new()
+	camera_rig = Node3D.new()
 	camera_rig.name = "ChaseCameraRig"
 	player.add_child(camera_rig)
 	camera_rig.position = Vector3(0, 3.5, 8.5)
-	var camera := Camera3D.new()
-	camera.position = Vector3(0, 0.4, 0)
-	camera.rotation_degrees = Vector3(-12, 0, 0)
-	camera.current = true
-	camera.fov = 72
-	camera_rig.add_child(camera)
+	active_camera = Camera3D.new()
+	active_camera.position = Vector3(0, 0.4, 0)
+	active_camera.rotation_degrees = Vector3(-12, 0, 0)
+	active_camera.current = true
+	active_camera.fov = 72
+	camera_rig.add_child(active_camera)
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
