@@ -1,188 +1,240 @@
 extends Node3D
-
-const PLAYER_CAR = preload("res://scripts/player_car.gd")
-const GAME_MENU = preload("res://scripts/game_menu.gd")
-
+const CAR = preload("res://scripts/player_car.gd")
+const MENU = preload("res://scripts/game_menu.gd")
+const AUDIO = preload("res://scripts/audio_manager.gd")
 var player: PlayerCar
+var menu: CanvasLayer
+var audio: Node
+var sun: DirectionalLight3D
+var world_env: WorldEnvironment
+var rig: Node3D
+var cam: Camera3D
 var speed_label: Label
 var nitro_label: Label
-var day_light: DirectionalLight3D
-var world_environment: WorldEnvironment
-var camera_rig: Node3D
-var active_camera: Camera3D
-var game_menu: CanvasLayer
-var day_cycle_enabled := true
-var time_of_day := 0.28
+var day_cycle := true
+var clock := 0.28
 
 func _ready() -> void:
 	_setup_input()
 	_build_environment()
-	_build_test_road()
-	_spawn_player()
+	_build_world()
+	_spawn_car()
 	_build_hud()
-	game_menu = GAME_MENU.new()
-	add_child(game_menu)
-	game_menu.setup(self, player, camera_rig, active_camera, day_light, world_environment.environment)
+	audio = AUDIO.new()
+	add_child(audio)
+	menu = MENU.new()
+	add_child(menu)
+	menu.setup(self, player, rig, cam, sun, world_env.environment, audio)
 
 func _process(delta: float) -> void:
-	if day_cycle_enabled:
-		time_of_day = fposmod(time_of_day + delta * 0.002, 1.0)
-	if day_light:
-		var sun_angle := time_of_day * TAU
-		day_light.rotation.x = sun_angle
-		day_light.light_energy = clampf(0.18 + maxf(0.0, sin(sun_angle)) * 1.25, 0.12, 1.4)
-	if player and speed_label:
+	if day_cycle:
+		clock = fposmod(clock + delta * 0.0015, 1.0)
+	var angle := clock * TAU
+	sun.rotation.x = angle
+	sun.light_energy = clampf(0.12 + maxf(0.0, sin(angle)) * 1.25, 0.08, 1.4)
+	if player:
 		speed_label.text = "%03d KM/H" % int(absf(player.speed_value) * 3.6)
 		nitro_label.text = "NITRO  %d%%" % int(player.nitro_amount)
+		audio.set_engine_speed(absf(player.speed_value) / player.max_speed)
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		_open_menu()
 
 func _setup_input() -> void:
-	_add_key_action("accelerate", KEY_W)
-	_add_key_action("accelerate", KEY_UP)
-	_add_key_action("brake", KEY_S)
-	_add_key_action("brake", KEY_DOWN)
-	_add_key_action("steer_left", KEY_A)
-	_add_key_action("steer_left", KEY_LEFT)
-	_add_key_action("steer_right", KEY_D)
-	_add_key_action("steer_right", KEY_RIGHT)
-	_add_key_action("nitro", KEY_SPACE)
-
-func _add_key_action(action_name: String, keycode: Key) -> void:
-	if not InputMap.has_action(action_name):
-		InputMap.add_action(action_name)
-	var event := InputEventKey.new()
-	event.physical_keycode = keycode
-	InputMap.action_add_event(action_name, event)
+	var binds := {"accelerate":[KEY_W,KEY_UP],"brake":[KEY_S,KEY_DOWN],"steer_left":[KEY_A,KEY_LEFT],"steer_right":[KEY_D,KEY_RIGHT],"nitro":[KEY_SPACE],"handbrake":[KEY_SHIFT]}
+	for action in binds:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		for key in binds[action]:
+			var e := InputEventKey.new()
+			e.physical_keycode = key
+			InputMap.action_add_event(action,e)
 
 func _build_environment() -> void:
-	world_environment = WorldEnvironment.new()
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_SKY
+	world_env = WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.055, 0.12, 0.22)
-	sky_material.sky_horizon_color = Color(0.72, 0.42, 0.25)
-	sky.sky_material = sky_material
-	environment.sky = sky
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.55, 0.62, 0.72)
-	environment.ambient_light_energy = 0.65
-	world_environment.environment = environment
-	add_child(world_environment)
+	var sm := ProceduralSkyMaterial.new()
+	sm.sky_top_color = Color(0.035,0.085,0.16)
+	sm.sky_horizon_color = Color(0.82,0.48,0.29)
+	sm.ground_bottom_color = Color(0.09,0.105,0.12)
+	sm.ground_horizon_color = Color(0.28,0.23,0.2)
+	sky.sky_material = sm
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.55,0.62,0.72)
+	env.ambient_light_energy = 0.68
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	env.fog_density = 0.0018
+	env.fog_light_color = Color(0.55,0.48,0.42)
+	world_env.environment = env
+	add_child(world_env)
+	sun = DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-35,-25,0)
+	sun.light_color = Color(1.0,0.82,0.65)
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 110.0
+	add_child(sun)
 
-	day_light = DirectionalLight3D.new()
-	day_light.rotation_degrees = Vector3(-35, -25, 0)
-	day_light.light_color = Color(1.0, 0.82, 0.65)
-	day_light.shadow_enabled = true
-	add_child(day_light)
+func _build_world() -> void:
+	_static_box("Road",Vector3(0,-0.18,-235),Vector3(19,0.35,520),Color(0.055,0.063,0.07))
+	_static_box("ShoulderL",Vector3(-10.5,-0.1,-235),Vector3(2,0.5,520),Color(0.31,0.27,0.21))
+	_static_box("ShoulderR",Vector3(10.5,-0.1,-235),Vector3(2,0.5,520),Color(0.31,0.27,0.21))
+	_static_box("BarrierL",Vector3(-9.45,0.55,-235),Vector3(0.22,1.1,520),Color(0.48,0.49,0.47))
+	_static_box("BarrierR",Vector3(9.45,0.55,-235),Vector3(0.22,1.1,520),Color(0.48,0.49,0.47))
+	for z in range(-490,30,12):
+		_visual_box("LaneMark",Vector3(0,0.015,z),Vector3(0.18,0.025,5.5),Color(0.92,0.86,0.68))
+		_visual_box("EdgeL",Vector3(-8.7,0.015,z),Vector3(0.12,0.025,5.5),Color(0.88,0.82,0.65))
+		_visual_box("EdgeR",Vector3(8.7,0.015,z),Vector3(0.12,0.025,5.5),Color(0.88,0.82,0.65))
+	for i in range(24):
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var h := 22.0 + float((i*13)%27)
+		var mountain := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = 1.0
+		cone.height = h
+		cone.radial_segments = 5
+		mountain.mesh = cone
+		mountain.position = Vector3(side*(35.0+float(i%4)*7.0),h*0.42,-i*22.0-15.0)
+		mountain.scale = Vector3(h*0.62,1.0,h*0.72)
+		var mm := StandardMaterial3D.new()
+		mm.albedo_color = Color(0.19,0.23,0.25) if i%3 else Color(0.28,0.29,0.27)
+		mountain.material_override = mm
+		add_child(mountain)
+	for side in [-1.0,1.0]:
+		for i in range(18):
+			var w := 7.0+float((i*5)%7)
+			var h := 8.0+float((i*11)%23)
+			var b := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(w,h,10.0+float(i%3)*4.0)
+			b.mesh = bm
+			b.position = Vector3(side*(17.0+w*0.55),h*0.5-0.1,-i*27.0-10.0)
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color(0.38,0.34,0.29) if i%2==0 else Color(0.28,0.31,0.32)
+			b.material_override = mat
+			add_child(b)
+	for z in range(-480,10,48):
+		for side in [-1.0,1.0]:
+			var pole := MeshInstance3D.new()
+			var pm := CylinderMesh.new()
+			pm.top_radius=0.07
+			pm.bottom_radius=0.11
+			pm.height=7.0
+			pole.mesh=pm
+			pole.position=Vector3(side*10.8,3.5,z)
+			add_child(pole)
+			var lamp := MeshInstance3D.new()
+			var lm := BoxMesh.new()
+			lm.size=Vector3(0.65,0.12,0.32)
+			lamp.mesh=lm
+			lamp.position=Vector3(side*10.45,7.0,z)
+			var glow := StandardMaterial3D.new()
+			glow.albedo_color=Color(0.95,0.72,0.4)
+			glow.emission_enabled=true
+			glow.emission=Color(0.65,0.38,0.14)
+			lamp.material_override=glow
+			add_child(lamp)
 
-func _build_test_road() -> void:
-	_add_static_box("Road_Surface", Vector3(0, -0.18, -65), Vector3(18, 0.35, 220), Color(0.075, 0.085, 0.095))
-	_add_static_box("Left_Shoulder", Vector3(-10, -0.1, -65), Vector3(2, 0.5, 220), Color(0.28, 0.25, 0.2))
-	_add_static_box("Right_Shoulder", Vector3(10, -0.1, -65), Vector3(2, 0.5, 220), Color(0.28, 0.25, 0.2))
-	for z in range(-165, 35, 12):
-		_add_visual_box("Lane_Mark", Vector3(0, 0.015, z), Vector3(0.18, 0.025, 5.5), Color(0.85, 0.82, 0.68))
-	for side in [-1.0, 1.0]:
-		for i in range(12):
-			var z_pos := -i * 18.0
-			var height := 12.0 + float((i * 7) % 17)
-			_add_visual_box("Alborz_Ridge", Vector3(side * (22.0 + float(i % 3) * 7.0), height * 0.5 - 1.0, z_pos), Vector3(18, height, 24), Color(0.16, 0.2, 0.22))
-
-func _add_static_box(label: String, pos: Vector3, dimensions: Vector3, tint: Color) -> void:
+func _static_box(label: String,pos: Vector3,size: Vector3,color: Color) -> void:
 	var body := StaticBody3D.new()
-	body.name = label
-	var mesh_instance := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = dimensions
-	mesh_instance.mesh = mesh
+	body.name=label
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size=size
+	mesh.mesh=box
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = tint
-	mesh_instance.material_override = mat
-	body.add_child(mesh_instance)
-	var collision := CollisionShape3D.new()
+	mat.albedo_color=color
+	mat.roughness=0.9
+	mesh.material_override=mat
+	body.add_child(mesh)
+	var col := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = dimensions
-	collision.shape = shape
-	body.add_child(collision)
-	body.position = pos
+	shape.size=size
+	col.shape=shape
+	body.add_child(col)
+	body.position=pos
 	add_child(body)
 
-func _add_visual_box(label: String, pos: Vector3, dimensions: Vector3, tint: Color) -> void:
-	var mesh_instance := MeshInstance3D.new()
-	mesh_instance.name = label
-	var mesh := BoxMesh.new()
-	mesh.size = dimensions
-	mesh_instance.mesh = mesh
+func _visual_box(label: String,pos: Vector3,size: Vector3,color: Color) -> void:
+	var node := MeshInstance3D.new()
+	node.name=label
+	var box := BoxMesh.new()
+	box.size=size
+	node.mesh=box
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = tint
-	mesh_instance.material_override = mat
-	mesh_instance.position = pos
-	add_child(mesh_instance)
+	mat.albedo_color=color
+	node.material_override=mat
+	node.position=pos
+	add_child(node)
 
-func _spawn_player() -> void:
-	player = PlayerCar.new()
-	player.name = "R01_CHEETAH"
-	player.position = Vector3(0, 1.2, 0)
+func _spawn_car() -> void:
+	player=CAR.new()
+	player.name="R01_CHEETAH"
+	player.position=Vector3(0,1.2,0)
 	add_child(player)
-
-	camera_rig = Node3D.new()
-	camera_rig.name = "ChaseCameraRig"
-	player.add_child(camera_rig)
-	camera_rig.position = Vector3(0, 3.5, 8.5)
-	active_camera = Camera3D.new()
-	active_camera.position = Vector3(0, 0.4, 0)
-	active_camera.rotation_degrees = Vector3(-12, 0, 0)
-	active_camera.current = true
-	active_camera.fov = 72
-	camera_rig.add_child(active_camera)
+	rig=Node3D.new()
+	rig.name="CameraRig"
+	rig.position=Vector3(0,3.5,8.5)
+	player.add_child(rig)
+	cam=Camera3D.new()
+	cam.position=Vector3(0,0.4,0)
+	cam.rotation_degrees=Vector3(-12,0,0)
+	cam.current=true
+	cam.fov=72
+	rig.add_child(cam)
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
+	layer.layer=2
 	add_child(layer)
 	var panel := PanelContainer.new()
-	panel.position = Vector2(24, 20)
-	panel.custom_minimum_size = Vector2(230, 84)
+	panel.position=Vector2(22,18)
+	panel.custom_minimum_size=Vector2(220,82)
 	layer.add_child(panel)
-	var column := VBoxContainer.new()
-	panel.add_child(column)
-	speed_label = Label.new()
-	speed_label.text = "000 KM/H"
-	speed_label.add_theme_font_size_override("font_size", 28)
-	column.add_child(speed_label)
-	nitro_label = Label.new()
-	nitro_label.text = "NITRO  100%"
-	column.add_child(nitro_label)
-	var menu_button := Button.new()
-	menu_button.text = "MENU"
-	menu_button.custom_minimum_size = Vector2(104, 54)
-	menu_button.anchor_left = 1.0
-	menu_button.anchor_right = 1.0
-	menu_button.anchor_top = 0.0
-	menu_button.anchor_bottom = 0.0
-	menu_button.position = Vector2(-128, 20)
-	menu_button.pressed.connect(_open_menu)
-	layer.add_child(menu_button)
+	var stack := VBoxContainer.new()
+	panel.add_child(stack)
+	speed_label=Label.new()
+	speed_label.text="000 KM/H"
+	speed_label.add_theme_font_size_override("font_size",27)
+	stack.add_child(speed_label)
+	nitro_label=Label.new()
+	nitro_label.text="NITRO 100%"
+	stack.add_child(nitro_label)
+	var menu_btn := Button.new()
+	menu_btn.text="Ⅱ  MENU"
+	menu_btn.custom_minimum_size=Vector2(112,54)
+	menu_btn.anchor_left=1.0
+	menu_btn.anchor_right=1.0
+	menu_btn.position=Vector2(-132,18)
+	menu_btn.pressed.connect(_open_menu)
+	layer.add_child(menu_btn)
+	_touch_button(layer,"◀",Vector2(24,-128),"steer_left",false)
+	_touch_button(layer,"▶",Vector2(142,-128),"steer_right",false)
+	_touch_button(layer,"BRAKE",Vector2(-270,-125),"brake",true)
+	_touch_button(layer,"GAS",Vector2(-142,-125),"accelerate",true)
+	_touch_button(layer,"NITRO",Vector2(-142,-238),"nitro",true)
 
-	_add_touch_button(layer, "◀", Vector2(28, -110), "steer_left")
-	_add_touch_button(layer, "▶", Vector2(118, -110), "steer_right")
-	_add_touch_button(layer, "BRAKE", Vector2(-218, -110), "brake")
-	_add_touch_button(layer, "GAS", Vector2(-118, -110), "accelerate")
-	_add_touch_button(layer, "NITRO", Vector2(-118, -205), "nitro")
-
-func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, action: String) -> void:
+func _touch_button(layer: CanvasLayer,caption: String,offset: Vector2,action: String,right_side: bool) -> void:
 	var button := Button.new()
-	button.text = caption
-	button.custom_minimum_size = Vector2(82, 72)
-	button.anchor_left = 0.0 if offset.x >= 0 else 1.0
-	button.anchor_right = button.anchor_left
-	button.anchor_top = 1.0
-	button.anchor_bottom = 1.0
-	button.position = offset
-	button.modulate = Color(1, 1, 1, 0.82)
+	button.text=caption
+	button.custom_minimum_size=Vector2(112,94)
+	button.add_theme_font_size_override("font_size",19)
+	button.anchor_left=1.0 if right_side else 0.0
+	button.anchor_right=button.anchor_left
+	button.anchor_top=1.0
+	button.anchor_bottom=1.0
+	button.position=offset
+	button.modulate=Color(1,1,1,0.78)
 	button.button_down.connect(func(): Input.action_press(action))
 	button.button_up.connect(func(): Input.action_release(action))
 	layer.add_child(button)
 
 func _open_menu() -> void:
-	if game_menu:
-		game_menu.visible = true
-		game_menu.call("_build_main_menu")
+	if menu:
+		menu.visible=true
+		menu.call("_build_main_menu")
