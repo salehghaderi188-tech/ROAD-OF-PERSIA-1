@@ -69,7 +69,7 @@ func _build_vehicle_model() -> void:
 	if packed != null:
 		var vehicle := packed.instantiate()
 		vehicle.name = "ImportedVehicleModel"
-		vehicle.scale = Vector3.ONE * model_scale
+		vehicle.scale = Vector3.ONE * _model_fit_scale(vehicle, model_scale)
 		vehicle.position.y = 0.0
 		_visual_root.add_child(vehicle)
 	else:
@@ -109,3 +109,22 @@ func _apply_color_recursive(node: Node, color: Color) -> void:
 						mesh_node.set_surface_override_material(surface, material)
 	for child in node.get_children():
 		_apply_color_recursive(child, color)
+
+func _model_fit_scale(root: Node, base_scale: float) -> float:
+	var mesh_node := _find_first_mesh(root)
+	if mesh_node == null or mesh_node.mesh == null:
+		return base_scale
+	var bounds := mesh_node.get_aabb()
+	var horizontal_length := maxf(bounds.size.x, bounds.size.z)
+	if horizontal_length <= 0.001:
+		return base_scale
+	return base_scale * clampf(4.2 / horizontal_length, 0.03, 80.0)
+
+func _find_first_mesh(node: Node) -> MeshInstance3D:
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		return node as MeshInstance3D
+	for child in node.get_children():
+		var found := _find_first_mesh(child)
+		if found != null:
+			return found
+	return null
