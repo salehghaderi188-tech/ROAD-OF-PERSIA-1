@@ -22,6 +22,10 @@ var garage_preview_model: Node3D
 var garage_preview_root: Node3D
 var garage_preview_viewport: SubViewport
 var garage_status_label: Label
+var garage_paint_index := 0
+var garage_paint_colors: Array[Color] = [Color(0.72, 0.045, 0.025), Color(0.035, 0.12, 0.28), Color(0.72, 0.72, 0.68), Color(0.08, 0.085, 0.09), Color(0.68, 0.42, 0.06)]
+var garage_paint_names: Array[String] = ["Racing Red", "Midnight Blue", "Pearl Silver", "Graphite", "Desert Gold"]
+var garage_tuning := {"power": 100.0, "brakes": 100.0, "handling": 100.0, "top_speed": 100.0}
 
 func _ready() -> void:
 	layer = 10
