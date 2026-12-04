@@ -2,17 +2,130 @@
   "schema_version": 2,
   "units": "meters; models are normalized from horizontal mesh bounds and grounded at runtime",
   "models": [
-    {"id":"yuz_sport","name":"YUZ SPORT","class":"Sport","source":"res:// یوز اسپرت .glb","backup":"res://yuz.js"},
-    {"id":"yuz_tuning","name":"YUZ TUNING","class":"Sport / Tuning","source":"res:// یوز تیونینگ .glb","backup":"res://yuzT.js"},
-    {"id":"zanbour","name":"ZANBOUR","class":"City / Sport","source":"res:// زنبور  (1).glb","backup":"res://zanbour.js"},
-    {"id":"shahin","name":"SHAHIN","class":"Sport","source":"res:// شاهین .glb"},
-    {"id":"golden_eagle","name":"GOLDEN EAGLE","class":"Sport","source":"res:// عقاب طلایی .glb"},
-    {"id":"turtle","name":"TURTLE","class":"Off-road","source":"res:// لاک پشت .glb"},
-    {"id":"fly","name":"FLY","class":"City","source":"res:// مگس .glb"},
-    {"id":"mosquito","name":"MOSQUITO","class":"City","source":"res:// پشه .glb"},
-    {"id":"vulture","name":"VULTURE","class":"Sport","source":"res:// کرکس .glb"},
-    {"id":"mountain","name":"KOOH","class":"Off-road","source":"res:// کوه .glb"},
-    {"id":"boar","name":"BOAR","class":"Off-road","source":"res:// گراز .glb"}
+    {
+      "id": "yuz_sport",
+      "name": "YUZ SPORT",
+      "class": "Sport",
+      "source": "res:// یوز اسپرت .glb",
+      "backup": "res://yuz.js",
+      "horsepower": 620,
+      "max_speed_kmh": 285,
+      "acceleration_0_100": 3.4,
+      "weight_kg": 1420,
+      "drivetrain": "RWD"
+    },
+    {
+      "id": "yuz_tuning",
+      "name": "YUZ TUNING",
+      "class": "Sport / Tuning",
+      "source": "res:// یوز تیونینگ .glb",
+      "backup": "res://yuzT.js",
+      "horsepower": 760,
+      "max_speed_kmh": 315,
+      "acceleration_0_100": 2.9,
+      "weight_kg": 1380,
+      "drivetrain": "AWD"
+    },
+    {
+      "id": "zanbour",
+      "name": "ZANBOUR",
+      "class": "City / Sport",
+      "source": "res:// زنبور  (1).glb",
+      "backup": "res://zanbour.js",
+      "horsepower": 260,
+      "max_speed_kmh": 185,
+      "acceleration_0_100": 7.8,
+      "weight_kg": 1080,
+      "drivetrain": "FWD"
+    },
+    {
+      "id": "shahin",
+      "name": "SHAHIN",
+      "class": "Sport",
+      "source": "res:// شاهین .glb",
+      "horsepower": 540,
+      "max_speed_kmh": 270,
+      "acceleration_0_100": 3.8,
+      "weight_kg": 1510,
+      "drivetrain": "RWD"
+    },
+    {
+      "id": "golden_eagle",
+      "name": "GOLDEN EAGLE",
+      "class": "Sport",
+      "source": "res:// عقاب طلایی .glb",
+      "horsepower": 680,
+      "max_speed_kmh": 305,
+      "acceleration_0_100": 3.2,
+      "weight_kg": 1460,
+      "drivetrain": "AWD"
+    },
+    {
+      "id": "turtle",
+      "name": "TURTLE",
+      "class": "Off-road",
+      "source": "res:// لاک پشت .glb",
+      "horsepower": 330,
+      "max_speed_kmh": 165,
+      "acceleration_0_100": 8.5,
+      "weight_kg": 1940,
+      "drivetrain": "4WD"
+    },
+    {
+      "id": "fly",
+      "name": "FLY",
+      "class": "City",
+      "source": "res:// مگس .glb",
+      "horsepower": 210,
+      "max_speed_kmh": 160,
+      "acceleration_0_100": 8.9,
+      "weight_kg": 980,
+      "drivetrain": "FWD"
+    },
+    {
+      "id": "mosquito",
+      "name": "MOSQUITO",
+      "class": "City",
+      "source": "res:// پشه .glb",
+      "horsepower": 190,
+      "max_speed_kmh": 150,
+      "acceleration_0_100": 9.2,
+      "weight_kg": 940,
+      "drivetrain": "FWD"
+    },
+    {
+      "id": "vulture",
+      "name": "VULTURE",
+      "class": "Sport",
+      "source": "res:// کرکس .glb",
+      "horsepower": 590,
+      "max_speed_kmh": 290,
+      "acceleration_0_100": 3.6,
+      "weight_kg": 1580,
+      "drivetrain": "RWD"
+    },
+    {
+      "id": "mountain",
+      "name": "KOOH",
+      "class": "Off-road",
+      "source": "res:// کوه .glb",
+      "horsepower": 410,
+      "max_speed_kmh": 175,
+      "acceleration_0_100": 7.1,
+      "weight_kg": 2120,
+      "drivetrain": "4WD"
+    },
+    {
+      "id": "boar",
+      "name": "BOAR",
+      "class": "Off-road",
+      "source": "res:// گراز .glb",
+      "horsepower": 370,
+      "max_speed_kmh": 170,
+      "acceleration_0_100": 7.8,
+      "weight_kg": 2050,
+      "drivetrain": "4WD"
+    }
   ],
-  "notes": "Paths intentionally preserve the leading spaces present in the source filenames. All assets require visual review and per-model orientation/material validation in Godot."
+  "notes": "Performance figures are balancing targets for the game, not certified real-world vehicle specifications. Vehicle source paths preserve exact repository filenames."
 }
