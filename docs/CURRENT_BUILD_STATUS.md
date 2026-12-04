@@ -1,0 +1,31 @@
+# Rebuild Status — 2026-12-04
+
+## Branch
+`rebuild/godot-clean-foundation`
+
+## Changes recorded
+- Added FreeLLMAPI setup guidance; no API keys or provider credentials are stored.
+- Added AI-agent safety and project-editing rules.
+- Added GitHub Actions workflow for headless Godot import and launch.
+- Added a dedicated 3D garage scene and script.
+- Added garage class filtering, catalog selection, specification display, and saved prototype tuning levels.
+- Added main menu scene and navigation to driving and garage.
+- Set the project startup scene to the main menu.
+- Added persistent master-volume setting.
+- Documented the source asset inventory and current quality gates.
+
+## Not yet verified
+- No Godot executable was run in this editing environment.
+- No successful GitHub Actions workflow run has been observed yet.
+- No physical Android device test has been performed.
+- GLB model appearance, scale, orientation, imported materials and performance remain unverified.
+- Tuning levels are persisted and reflected in garage statistics but are not yet applied to vehicle physics.
+- The current driving scene remains a blockout with placeholder geometry.
+
+## Next implementation sequence
+1. Obtain a clean Godot headless import and startup result.
+2. Inspect each GLB model and fix import/scale/material issues.
+3. Connect selected vehicle models and per-car tuning data to the driving controller.
+4. Build the Tehran–Alborz road/environment slice.
+5. Add camera modes, gyro steering, robust touch controls and audio buses.
+6. Add race events, traffic/rival AI, progression and Android export.
