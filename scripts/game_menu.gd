@@ -24,6 +24,8 @@ var garage_preview_root: Node3D
 var garage_preview_viewport: SubViewport
 var garage_status_label: Label
 var paint_choice := 0
+var paint_option: OptionButton
+var tune_sliders: Array[HSlider] = []
 var tune_levels := {"engine": 0.0, "handling": 0.0, "brakes": 0.0, "nitro": 0.0}
 var paint_colors := [
 	Color(0.78, 0.035, 0.025),
@@ -73,6 +75,8 @@ func _clear() -> void:
 		garage_preview_model = null
 	garage_preview_root = null
 	garage_preview_viewport = null
+	paint_option = null
+	tune_sliders.clear()
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -146,7 +150,7 @@ func _button(parent: Node, label: String, action: Callable) -> Button:
 	parent.add_child(b)
 	return b
 
-func _option(parent: Node, label: String, choices: Array, selected: String, callback: Callable) -> void:
+func _option(parent: Node, label: String, choices: Array, selected: String, callback: Callable) -> OptionButton:
 	var row := HBoxContainer.new()
 	parent.add_child(row)
 	var l := Label.new()
@@ -162,6 +166,7 @@ func _option(parent: Node, label: String, choices: Array, selected: String, call
 	o.add_theme_font_size_override("font_size", 17)
 	o.item_selected.connect(_on_option_selected.bind(o, callback))
 	row.add_child(o)
+	return o
 
 func _on_option_selected(index: int, option: OptionButton, callback: Callable) -> void:
 	callback.call(option.get_item_text(index))
@@ -363,17 +368,18 @@ func _garage(vehicle_id: String = "") -> void:
 	_button(nav, "خودروی قبلی", func(): _step_garage(-1))
 	_button(nav, "خودروی بعدی", func(): _step_garage(1))
 	_button(nav, "انتخاب برای رانندگی", _select_garage_vehicle)
-	_option(root, "رنگ بدنه", paint_names, paint_names[paint_choice], func(v: String):
+	paint_option = _option(root, "رنگ بدنه", paint_names, paint_names[paint_choice], func(v: String):
 		paint_choice = paint_names.find(v)
 		_apply_preview_paint())
 	var tuning_title := Label.new()
 	tuning_title.text = "TUNING / ارتقای عملکرد"
 	tuning_title.add_theme_font_size_override("font_size", 23)
 	root.add_child(tuning_title)
-	_slider(root, "موتور و شتاب", float(tune_levels.engine), func(v: float): _set_tune("engine", v), 5.0)
-	_slider(root, "هندلینگ و تعلیق", float(tune_levels.handling), func(v: float): _set_tune("handling", v), 5.0)
-	_slider(root, "ترمز", float(tune_levels.brakes), func(v: float): _set_tune("brakes", v), 5.0)
-	_slider(root, "نیترو", float(tune_levels.nitro), func(v: float): _set_tune("nitro", v), 5.0)
+	tune_sliders.clear()
+	tune_sliders.append(_slider(root, "موتور و شتاب", float(tune_levels.engine), func(v: float): _set_tune("engine", v), 5.0))
+	tune_sliders.append(_slider(root, "هندلینگ و تعلیق", float(tune_levels.handling), func(v: float): _set_tune("handling", v), 5.0))
+	tune_sliders.append(_slider(root, "ترمز", float(tune_levels.brakes), func(v: float): _set_tune("brakes", v), 5.0))
+	tune_sliders.append(_slider(root, "نیترو", float(tune_levels.nitro), func(v: float): _set_tune("nitro", v), 5.0))
 	_button(root, "ذخیره تنظیمات این خودرو", _save_tuning)
 	_button(root, "بازگشت به مشخصات خودرو", func(): _vehicle_details(garage_index))
 	_button(root, "بازگشت به منوی اصلی", _build_main_menu)
@@ -402,6 +408,11 @@ func _load_garage_preview() -> void:
 	garage_preview_model = model
 	_load_tuning_for_current()
 	_apply_preview_paint()
+	if is_instance_valid(paint_option):
+		paint_option.select(paint_choice)
+	for i in range(mini(tune_sliders.size(), 4)):
+		var key := ["engine", "handling", "brakes", "nitro"][i]
+		tune_sliders[i].set_value_no_signal(float(tune_levels[key]))
 	var display_name := str(item.get("display_name", item.get("name", path)))
 	garage_status_label.text = "%s   |   %s   |   %d / %d" % [
 		display_name, str(item.get("class", "Vehicle")), garage_index + 1, garage_entries.size()
@@ -458,9 +469,11 @@ func _save_tuning() -> void:
 	_notice("تنظیمات ذخیره شد", "شخصی‌سازی این خودرو ذخیره شد. برای مشاهده تغییرات عملکردی، خودرو را انتخاب کن.")
 
 func _apply_tuning_to_player() -> void:
-	if player == null:
+	if player == null or garage_entries.is_empty():
 		return
 	var item: Dictionary = garage_entries[garage_index]
+	if player.selected_model_path != str(item.get("source", "")):
+		return
 	var base_acceleration := float(item.get("base_acceleration", 25.0))
 	var base_speed := float(item.get("base_max_speed_kmh", item.get("top_speed_kmh", 220.0))) / 3.6
 	var base_braking := float(item.get("base_braking", 40.0))
