@@ -283,13 +283,13 @@ func _spawn_car() -> void:
 	add_child(player)
 	rig = Node3D.new()
 	rig.name = "CameraRig"
-	rig.position = Vector3(0, 2.8, 6.0)
+	rig.position = Vector3(0, 2.55, 4.7)
 	player.add_child(rig)
 	cam = Camera3D.new()
 	cam.position = Vector3(0, 0.35, 0)
 	cam.rotation_degrees = Vector3(-10, 0, 0)
 	cam.current = true
-	cam.fov = 62
+	cam.fov = 58
 	rig.add_child(cam)
 
 func _build_hud() -> void:
