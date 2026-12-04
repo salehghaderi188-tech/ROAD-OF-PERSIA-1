@@ -269,7 +269,7 @@ func _vehicle_details(index: int) -> void:
 		line.add_theme_font_size_override("font_size", 19)
 		root.add_child(line)
 	var note := Label.new()
-	note.text = "مشخصات واقعی فقط در صورت ثبت داده معتبر برای هر مدل نمایش داده می‌شوند؛ مقادیر ناموجود حدس زده نمی‌شوند."
+	note.text = "اعداد فنی این خودروها تخمین تعادلی داخل بازی هستند، نه مشخصات آزمایشگاهی یا واقعی."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_color_override("font_color", Color(0.78, 0.8, 0.84))
 	root.add_child(note)
@@ -439,6 +439,7 @@ func _load_tuning_for_current() -> void:
 	var vehicle_id := str(garage_entries[garage_index].get("id", garage_index))
 	for key in tune_levels.keys():
 		tune_levels[key] = float(config.get_value("tuning/" + vehicle_id, key, 0.0))
+	paint_choice = clampi(int(config.get_value("customization/" + vehicle_id, "paint_index", 0)), 0, paint_colors.size() - 1)
 
 func _set_tune(key: String, value: float) -> void:
 	tune_levels[key] = value
@@ -459,10 +460,15 @@ func _save_tuning() -> void:
 func _apply_tuning_to_player() -> void:
 	if player == null:
 		return
-	player.acceleration = 28.0 * (1.0 + float(tune_levels.engine) * 0.08)
-	player.max_speed = 58.0 * (1.0 + float(tune_levels.engine) * 0.035)
-	player.steering_strength = 1.9 * (1.0 + float(tune_levels.handling) * 0.055)
-	player.braking = 42.0 * (1.0 + float(tune_levels.brakes) * 0.10)
+	var item: Dictionary = garage_entries[garage_index]
+	var base_acceleration := float(item.get("base_acceleration", 25.0))
+	var base_speed := float(item.get("base_max_speed_kmh", item.get("top_speed_kmh", 220.0))) / 3.6
+	var base_braking := float(item.get("base_braking", 40.0))
+	var base_steering := float(item.get("base_steering", 1.8))
+	player.acceleration = base_acceleration * (1.0 + float(tune_levels.engine) * 0.08)
+	player.max_speed = base_speed * (1.0 + float(tune_levels.engine) * 0.035)
+	player.steering_strength = base_steering * (1.0 + float(tune_levels.handling) * 0.055)
+	player.braking = base_braking * (1.0 + float(tune_levels.brakes) * 0.10)
 	player.nitro_amount = minf(100.0, player.nitro_amount + float(tune_levels.nitro) * 3.0)
 
 func _select_garage_vehicle() -> void:
@@ -472,6 +478,7 @@ func _select_garage_vehicle() -> void:
 	var path := str(item.get("source", ""))
 	if player.set_vehicle_model(path):
 		_apply_tuning_to_player()
+		_tint_model(player.visual_root, paint_colors[clampi(paint_choice, 0, paint_colors.size() - 1)])
 		_notice(str(item.get("display_name", item.get("name", "Vehicle"))), "مدل اصلی سه‌بعدی انتخاب شد و برای رانندگی فعال شد.")
 	else:
 		_notice("خطای بارگذاری خودرو", "مدل واقعی بارگذاری نشد؛ از مدل جایگزین به‌عنوان خودرو انتخاب‌شده استفاده نکردیم.")
