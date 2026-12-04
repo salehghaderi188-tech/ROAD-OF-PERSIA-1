@@ -17,6 +17,11 @@ var visual_root: Node3D
 var vehicle_model_loaded := false
 var wheel_nodes: Array[Node3D] = []
 var steer_smoothed := 0.0
+var base_acceleration := 28.0
+var base_braking := 42.0
+var base_max_speed := 58.0
+var base_steering := 1.9
+var paint_tint := Color.WHITE
 
 func _ready() -> void:
 	var collision := CollisionShape3D.new()
@@ -68,14 +73,50 @@ func set_vehicle_model(path: String) -> bool:
 	visual_root=Node3D.new()
 	visual_root.name="VehicleVisual"
 	add_child(visual_root)
-	MODEL_LOADER.fit_model_to_length(model,4.2)
-	model.position.y+=0.055
+	MODEL_LOADER.fit_model_to_length(model,4.9)
+	model.position.y+=0.035
+	_strip_brand_marks(model)
+	_apply_paint_to_model(model, paint_tint)
 	visual_root.add_child(model)
 	wheel_nodes.clear()
 	_collect_wheels(model)
 	selected_model_path=path
 	vehicle_model_loaded = true
 	return true
+
+func apply_tuning(power: float, braking_value: float, handling: float, top_speed: float) -> void:
+	acceleration = base_acceleration * clampf(power, 0.75, 1.6)
+	braking = base_braking * clampf(braking_value, 0.75, 1.6)
+	steering_strength = base_steering * clampf(handling, 0.75, 1.5)
+	max_speed = base_max_speed * clampf(top_speed, 0.85, 1.35)
+
+func apply_paint(color: Color) -> void:
+	paint_tint = color
+	if is_instance_valid(visual_root):
+		_apply_paint_to_model(visual_root, color)
+
+func _apply_paint_to_model(node: Node, color: Color) -> void:
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		var node_name := node.name.to_lower()
+		if "body" in node_name or "paint" in node_name or "car_shell" in node_name or "chassis" in node_name:
+			if mesh_instance.mesh:
+				for surface in range(mesh_instance.mesh.get_surface_count()):
+					var source_material := mesh_instance.get_active_material(surface)
+					if source_material is StandardMaterial3D:
+						var material := (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
+						material.albedo_color = color
+						mesh_instance.set_surface_override_material(surface, material)
+	for child in node.get_children():
+		_apply_paint_to_model(child, color)
+
+func _strip_brand_marks(root: Node) -> void:
+	for child in root.get_children():
+		var child_name := child.name.to_lower()
+		if "rbadge" in child_name or "r_logo" in child_name or "rop_mark" in child_name or "r_emblem" in child_name:
+			child.queue_free()
+		else:
+			_strip_brand_marks(child)
 
 func _collect_wheels(root: Node) -> void:
 	for child in root.get_children():
@@ -91,7 +132,6 @@ func _build_fallback() -> void:
 	_box("Body",Vector3(0,0.72,0),Vector3(1.9,0.48,4.05),Color(0.68,0.055,0.035))
 	_box("Cabin",Vector3(0,1.18,0.35),Vector3(1.48,0.62,1.85),Color(0.055,0.09,0.12))
 	_box("Hood",Vector3(0,0.99,-1.35),Vector3(1.68,0.18,1.12),Color(0.82,0.08,0.045))
-	_box("RBadge",Vector3(0,1.01,-1.94),Vector3(0.22,0.055,0.035),Color(0.88,0.65,0.22),true)
 	for side in [-1.0,1.0]:
 		for axle in [-1.35,1.35]:
 			var wheel := MeshInstance3D.new()
