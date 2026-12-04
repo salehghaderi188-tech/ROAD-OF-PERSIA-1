@@ -4,11 +4,12 @@ on:
     branches:
       - release/v0.10-test-build
       - upgrade/v0.10-audit-vehicle-garage
+      - repair/v0.10-functional-garage-mobile-world
       - development/ai-toolkit-v1
-      - upgrade/v0.10-audit-vehicle-garage
   pull_request:
     branches:
       - release/v0.10-test-build
+      - repair/v0.10-functional-garage-mobile-world
   workflow_dispatch:
 
 concurrency:
@@ -19,7 +20,7 @@ jobs:
   import-and-parse:
     runs-on: ubuntu-latest
     container:
-      image: barichello/godot-ci:4.3
+      image: barichello/godot-ci:4.7.2
     steps:
       - uses: actions/checkout@v4
       - name: Import project and parse scripts
