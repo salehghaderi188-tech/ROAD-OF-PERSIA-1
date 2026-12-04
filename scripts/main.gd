@@ -12,6 +12,7 @@ func _ready() -> void:
 	_setup_input()
 	_build_environment()
 	_build_test_road()
+	_build_roadside_details()
 	_spawn_player()
 	_build_hud()
 
@@ -176,3 +177,48 @@ func _cycle_camera() -> void:
 	var next_index := (current_index + 1) % cameras.size()
 	for i in range(cameras.size()):
 		(cameras[i] as Camera3D).current = i == next_index
+
+func _build_roadside_details() -> void:
+	# Guard rails, lighting and rocky roadside silhouettes for the first Alborz road blockout.
+	for side in [-1.0, 1.0]:
+		_add_static_box("SafetyBarrier", Vector3(side * 9.5, 0.48, -65), Vector3(0.22, 0.9, 220), Color(0.34, 0.38, 0.4))
+		for i in range(10):
+			var z := -i * 21.0 - 8.0
+			var pole := MeshInstance3D.new()
+			var pole_mesh := CylinderMesh.new()
+			pole_mesh.top_radius = 0.075
+			pole_mesh.bottom_radius = 0.11
+			pole_mesh.height = 5.8
+			pole.mesh = pole_mesh
+			pole.position = Vector3(side * 12.0, 2.9, z)
+			var pole_mat := StandardMaterial3D.new()
+			pole_mat.albedo_color = Color(0.16, 0.18, 0.2)
+			pole.material_override = pole_mat
+			add_child(pole)
+			var arm := MeshInstance3D.new()
+			var arm_mesh := BoxMesh.new()
+			arm_mesh.size = Vector3(1.3, 0.1, 0.12)
+			arm.mesh = arm_mesh
+			arm.position = Vector3(side * 11.4, 5.65, z)
+			arm.material_override = pole_mat
+			add_child(arm)
+			var lamp := OmniLight3D.new()
+			lamp.position = Vector3(side * 10.9, 5.55, z)
+			lamp.light_color = Color(1.0, 0.72, 0.45)
+			lamp.light_energy = 0.65
+			lamp.omni_range = 9.0
+			add_child(lamp)
+		for i in range(18):
+			var z_pos := -float(i) * 11.0 - float(side * 3.0)
+			var rock := MeshInstance3D.new()
+			var rock_mesh := SphereMesh.new()
+			rock_mesh.radius = 1.0
+			rock_mesh.height = 1.6
+			rock.mesh = rock_mesh
+			rock.position = Vector3(side * (14.0 + float(i % 4) * 2.0), 0.55, z_pos)
+			rock.scale = Vector3(1.5 + float(i % 3) * 0.35, 0.8 + float(i % 2) * 0.4, 1.8)
+			var rock_mat := StandardMaterial3D.new()
+			rock_mat.albedo_color = Color(0.22 + float(i % 3) * 0.025, 0.23, 0.22)
+			rock_mat.roughness = 1.0
+			rock.material_override = rock_mat
+			add_child(rock)
