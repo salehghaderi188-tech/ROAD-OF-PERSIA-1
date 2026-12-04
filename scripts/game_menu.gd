@@ -561,10 +561,10 @@ func _apply_camera() -> void:
 		return
 	match camera_mode:
 		"Close chase":
-			rig.position = Vector3(0, 2.2, 5.2)
+			rig.position = Vector3(0, 2.0, 4.0)
 			camera.position = Vector3(0, 0.25, 0)
 			camera.rotation_degrees = Vector3(-8, 0, 0)
-			camera.fov = 72
+			camera.fov = 64
 		"Hood":
 			rig.position = Vector3(0, 1.25, 0)
 			camera.position = Vector3(0, 0.05, -1.05)
@@ -576,10 +576,10 @@ func _apply_camera() -> void:
 			camera.rotation_degrees = Vector3.ZERO
 			camera.fov = 78
 		_:
-			rig.position = Vector3(0, 2.8, 6.0)
+			rig.position = Vector3(0, 2.55, 4.7)
 			camera.position = Vector3(0, 0.35, 0)
 			camera.rotation_degrees = Vector3(-10, 0, 0)
-			camera.fov = 62
+			camera.fov = 58
 
 func _apply_weather() -> void:
 	if not environment:
