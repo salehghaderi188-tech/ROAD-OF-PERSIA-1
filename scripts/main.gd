@@ -6,7 +6,16 @@ var player: PlayerCar
 var speed_label: Label
 var nitro_label: Label
 var day_light: DirectionalLight3D
+var camera_rig: Node3D
+var camera_modes := [
+	{"name": "CHASE", "position": Vector3(0, 3.5, 8.5), "fov": 72.0},
+	{"name": "CLOSE", "position": Vector3(0, 2.25, 5.0), "fov": 78.0},
+	{"name": "HOOD", "position": Vector3(0, 1.45, 1.15), "fov": 82.0}
+]
+var camera_index := 0
+var camera: Camera3D
 var time_of_day := 0.28
+var touch_buttons: Array[Button] = []
 
 func _ready() -> void:
 	_setup_input()
@@ -14,6 +23,10 @@ func _ready() -> void:
 	_build_test_road()
 	_spawn_player()
 	_build_hud()
+
+func _exit_tree() -> void:
+	for action in ["accelerate", "brake", "steer_left", "steer_right", "nitro"]:
+		Input.action_release(action)
 
 func _process(delta: float) -> void:
 	time_of_day = fposmod(time_of_day + delta * 0.002, 1.0)
@@ -41,7 +54,8 @@ func _add_key_action(action_name: String, keycode: Key) -> void:
 		InputMap.add_action(action_name)
 	var event := InputEventKey.new()
 	event.physical_keycode = keycode
-	InputMap.action_add_event(action_name, event)
+	if not InputMap.action_has_event(action_name, event):
+		InputMap.action_add_event(action_name, event)
 
 func _build_environment() -> void:
 	var world := WorldEnvironment.new()
@@ -49,33 +63,43 @@ func _build_environment() -> void:
 	environment.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.055, 0.12, 0.22)
-	sky_material.sky_horizon_color = Color(0.72, 0.42, 0.25)
+	sky_material.sky_top_color = Color(0.035, 0.075, 0.15)
+	sky_material.sky_horizon_color = Color(0.86, 0.39, 0.19)
+	sky_material.ground_bottom_color = Color(0.035, 0.045, 0.06)
+	sky_material.ground_horizon_color = Color(0.2, 0.16, 0.14)
 	sky.sky_material = sky_material
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.55, 0.62, 0.72)
-	environment.ambient_light_energy = 0.65
+	environment.ambient_light_energy = 0.72
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world.environment = environment
 	add_child(world)
 
 	day_light = DirectionalLight3D.new()
 	day_light.rotation_degrees = Vector3(-35, -25, 0)
-	day_light.light_color = Color(1.0, 0.82, 0.65)
+	day_light.light_color = Color(1.0, 0.78, 0.61)
 	day_light.shadow_enabled = true
 	add_child(day_light)
 
 func _build_test_road() -> void:
-	_add_static_box("Road_Surface", Vector3(0, -0.18, -65), Vector3(18, 0.35, 220), Color(0.075, 0.085, 0.095))
-	_add_static_box("Left_Shoulder", Vector3(-10, -0.1, -65), Vector3(2, 0.5, 220), Color(0.28, 0.25, 0.2))
-	_add_static_box("Right_Shoulder", Vector3(10, -0.1, -65), Vector3(2, 0.5, 220), Color(0.28, 0.25, 0.2))
+	_add_static_box("Road_Surface", Vector3(0, -0.18, -65), Vector3(18, 0.35, 220), Color(0.045, 0.052, 0.064))
+	_add_static_box("Left_Shoulder", Vector3(-10, -0.1, -65), Vector3(2, 0.5, 220), Color(0.22, 0.19, 0.16))
+	_add_static_box("Right_Shoulder", Vector3(10, -0.1, -65), Vector3(2, 0.5, 220), Color(0.22, 0.19, 0.16))
 	for z in range(-165, 35, 12):
-		_add_visual_box("Lane_Mark", Vector3(0, 0.015, z), Vector3(0.18, 0.025, 5.5), Color(0.85, 0.82, 0.68))
+		_add_visual_box("Lane_Mark", Vector3(0, 0.015, z), Vector3(0.18, 0.025, 5.5), Color(0.88, 0.83, 0.7))
 	for side in [-1.0, 1.0]:
 		for i in range(12):
 			var z_pos := -i * 18.0
 			var height := 12.0 + float((i * 7) % 17)
-			_add_visual_box("Alborz_Ridge", Vector3(side * (22.0 + float(i % 3) * 7.0), height * 0.5 - 1.0, z_pos), Vector3(18, height, 24), Color(0.16, 0.2, 0.22))
+			_add_visual_box("Alborz_Ridge", Vector3(side * (22.0 + float(i % 3) * 7.0), height * 0.5 - 1.0, z_pos), Vector3(18, height, 24), Color(0.12, 0.16, 0.2))
+	# Roadside lights and low barriers give the first route a stronger sense of scale.
+	for side in [-1.0, 1.0]:
+		for i in range(10):
+			var z := -i * 21.0 - 8.0
+			_add_visual_box("Road_Barrier", Vector3(side * 9.6, 0.42, z), Vector3(0.28, 0.8, 13.0), Color(0.3, 0.32, 0.34))
+			_add_visual_box("Lamp_Post", Vector3(side * 11.0, 3.0, z), Vector3(0.16, 6.0, 0.16), Color(0.16, 0.18, 0.2))
+			_add_visual_box("Lamp_Head", Vector3(side * 11.0, 6.0, z), Vector3(0.8, 0.12, 0.35), Color(1.0, 0.68, 0.36))
 
 func _add_static_box(label: String, pos: Vector3, dimensions: Vector3, tint: Color) -> void:
 	var body := StaticBody3D.new()
@@ -114,50 +138,120 @@ func _spawn_player() -> void:
 	player.position = Vector3(0, 1.2, 0)
 	add_child(player)
 
-	var camera_rig := Node3D.new()
-	camera_rig.name = "ChaseCameraRig"
+	camera_rig = Node3D.new()
+	camera_rig.name = "CameraRig"
 	player.add_child(camera_rig)
-	camera_rig.position = Vector3(0, 3.5, 8.5)
-	var camera := Camera3D.new()
-	camera.position = Vector3(0, 0.4, 0)
-	camera.rotation_degrees = Vector3(-12, 0, 0)
+	camera = Camera3D.new()
 	camera.current = true
-	camera.fov = 72
 	camera_rig.add_child(camera)
+	_apply_camera_mode()
+
+func _apply_camera_mode() -> void:
+	if not camera or camera_modes.is_empty():
+		return
+	var mode: Dictionary = camera_modes[camera_index]
+	camera.position = mode.position
+	camera.rotation_degrees = Vector3(-12, 0, 0)
+	camera.fov = mode.fov
+
+func _cycle_camera() -> void:
+	camera_index = (camera_index + 1) % camera_modes.size()
+	_apply_camera_mode()
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
+	layer.name = "MobileHUD"
 	add_child(layer)
-	var panel := PanelContainer.new()
-	panel.position = Vector2(24, 20)
-	panel.custom_minimum_size = Vector2(230, 84)
-	layer.add_child(panel)
+
+	var top_panel := PanelContainer.new()
+	top_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	top_panel.offset_left = 22
+	top_panel.offset_top = 18
+	top_panel.offset_right = 250
+	top_panel.offset_bottom = 104
+	layer.add_child(top_panel)
 	var column := VBoxContainer.new()
-	panel.add_child(column)
+	top_panel.add_child(column)
 	speed_label = Label.new()
 	speed_label.text = "000 KM/H"
-	speed_label.add_theme_font_size_override("font_size", 28)
+	speed_label.add_theme_font_size_override("font_size", 27)
 	column.add_child(speed_label)
 	nitro_label = Label.new()
 	nitro_label.text = "NITRO  100%"
+	nitro_label.add_theme_font_size_override("font_size", 15)
 	column.add_child(nitro_label)
 
-	_add_touch_button(layer, "◀", Vector2(28, -110), "steer_left")
-	_add_touch_button(layer, "▶", Vector2(118, -110), "steer_right")
-	_add_touch_button(layer, "BRAKE", Vector2(-218, -110), "brake")
-	_add_touch_button(layer, "GAS", Vector2(-118, -110), "accelerate")
-	_add_touch_button(layer, "NITRO", Vector2(-118, -205), "nitro")
+	var camera_button := _make_hud_button("CAMERA", Vector2(-142, 18), Vector2(-22, 68), true)
+	camera_button.pressed.connect(_cycle_camera)
+	layer.add_child(camera_button)
 
-func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, action: String) -> void:
+	_add_touch_button(layer, "◀", "steer_left", false, 30, 118, 96, 194)
+	_add_touch_button(layer, "▶", "steer_right", false, 136, 118, 202, 194)
+	_add_touch_button(layer, "BRAKE", "brake", true, -224, 118, -124, 194)
+	_add_touch_button(layer, "GAS", "accelerate", true, -116, 118, -16, 194)
+	_add_touch_button(layer, "NITRO", "nitro", true, -116, 30, -16, 98)
+
+	var hint := Label.new()
+	hint.text = "HOLD TO DRIVE  •  SWIPE NOT REQUIRED"
+	hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	hint.offset_left = -150
+	hint.offset_top = -34
+	hint.offset_right = 150
+	hint.offset_bottom = -12
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_font_size_override("font_size", 10)
+	hint.add_theme_color_override("font_color", Color(0.82, 0.86, 0.9, 0.72))
+	layer.add_child(hint)
+
+func _make_hud_button(caption: String, left: Vector2, right: Vector2, right_anchored: bool) -> Button:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(82, 72)
-	button.anchor_left = 0.0 if offset.x >= 0 else 1.0
-	button.anchor_right = button.anchor_left
-	button.anchor_top = 1.0
-	button.anchor_bottom = 1.0
-	button.position = offset
-	button.modulate = Color(1, 1, 1, 0.82)
+	button.custom_minimum_size = Vector2(right.x - left.x, right.y - left.y)
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_size_override("font_size", 13)
+	button.add_theme_color_override("font_color", Color("#fff4e7"))
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.055, 0.09, 0.13, 0.82)
+	style.border_color = Color("#d18b55")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(12)
+	button.add_theme_stylebox_override("normal", style)
+	button.add_theme_stylebox_override("hover", style)
+	if right_anchored:
+		button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	else:
+		button.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	button.offset_left = left.x
+	button.offset_top = left.y
+	button.offset_right = right.x
+	button.offset_bottom = right.y
+	return button
+
+func _add_touch_button(layer: CanvasLayer, caption: String, action: String, right_side: bool, left: float, top: float, right: float, bottom: float) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.focus_mode = Control.FOCUS_NONE
+	button.custom_minimum_size = Vector2(right - left, bottom - top)
+	button.add_theme_font_size_override("font_size", 15 if caption.length() < 4 else 12)
+	button.add_theme_color_override("font_color", Color("#fff7ee"))
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.04, 0.08, 0.12, 0.72)
+	normal.border_color = Color(0.85, 0.55, 0.32, 0.92)
+	normal.set_border_width_all(2)
+	normal.set_corner_radius_all(18)
+	button.add_theme_stylebox_override("normal", normal)
+	var pressed := normal.duplicate()
+	pressed.bg_color = Color(0.62, 0.22, 0.1, 0.92)
+	button.add_theme_stylebox_override("pressed", pressed)
+	if right_side:
+		button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	else:
+		button.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	button.offset_left = left
+	button.offset_top = -bottom
+	button.offset_right = right
+	button.offset_bottom = -top
 	button.button_down.connect(func(): Input.action_press(action))
 	button.button_up.connect(func(): Input.action_release(action))
 	layer.add_child(button)
+	touch_buttons.append(button)

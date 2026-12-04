@@ -10,9 +10,15 @@ class_name PlayerCar
 
 var speed_value: float = 0.0
 var nitro_amount: float = 100.0
+var gyro_enabled := false
+var steering_sensitivity := 1.0
 var _visual_root: Node3D
 
 func _ready() -> void:
+	var saved_settings := ConfigFile.new()
+	saved_settings.load("user://road_of_persia.cfg")
+	gyro_enabled = bool(saved_settings.get_value("controls", "gyro", false))
+	steering_sensitivity = float(saved_settings.get_value("controls", "sensitivity", 1.0))
 	_build_placeholder_vehicle()
 	_create_collision()
 
@@ -20,6 +26,11 @@ func _physics_process(delta: float) -> void:
 	var throttle := Input.get_action_strength("accelerate")
 	var brake_input := Input.get_action_strength("brake")
 	var steer := Input.get_action_strength("steer_right") - Input.get_action_strength("steer_left")
+	if gyro_enabled:
+		var gravity_input := Input.get_gravity()
+		if gravity_input.length() > 1.0:
+			steer = clampf(gravity_input.x / 9.8, -1.0, 1.0)
+	steer *= steering_sensitivity
 	var nitro := Input.is_action_pressed("nitro") and nitro_amount > 0.0 and throttle > 0.0
 
 	if throttle > 0.0:
