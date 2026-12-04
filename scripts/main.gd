@@ -250,10 +250,44 @@ func _static_box(label: String, pos: Vector3, size: Vector3, color: Color, rough
 	var box := BoxMesh.new()
 	box.size = size
 	mesh.mesh = box
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = roughness
-	mesh.material_override = material
+	if label == "Road_Asphalt":
+		var road_shader := Shader.new()
+		road_shader.code = """
+shader_type spatial;
+uniform vec3 asphalt_color : source_color = vec3(0.075, 0.082, 0.088);
+float hash21(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+float noise2d(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash21(i);
+	float b = hash21(i + vec2(1.0, 0.0));
+	float c = hash21(i + vec2(0.0, 1.0));
+	float d = hash21(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+void fragment() {
+	vec2 road_uv = UV * vec2(72.0, 640.0);
+	float coarse = noise2d(road_uv * 0.32);
+	float grain = hash21(road_uv * 37.0);
+	float variation = 0.86 + coarse * 0.12 + grain * 0.035;
+	ALBEDO = asphalt_color * variation;
+	ROUGHNESS = 0.96;
+	METALLIC = 0.015;
+}
+"""
+		var road_material := ShaderMaterial.new()
+		road_material.shader = road_shader
+		mesh.material_override = road_material
+	else:
+		var material := StandardMaterial3D.new()
+		material.albedo_color = color
+		material.roughness = roughness
+		mesh.material_override = material
 	body.add_child(mesh)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
