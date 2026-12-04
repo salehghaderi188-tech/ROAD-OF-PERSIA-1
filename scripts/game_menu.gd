@@ -340,7 +340,7 @@ func _showroom() -> void:
 	_button(actions, "قبلی", func(): _step_garage(-1))
 	_button(actions, "بعدی", func(): _step_garage(1))
 	_button(actions, "انتخاب برای رانندگی", _select_garage_vehicle)
-	_button(root, "بازگشت به منوی اصلی", _build_main_menu)
+	_button(root, "بازگشت به فهرست خودروها", _garage)
 
 func _load_vehicle_manifest() -> void:
 	if not garage_entries.is_empty():
