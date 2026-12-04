@@ -124,7 +124,7 @@ func _build_world() -> void:
 			_visual_box("LaneReflector", Vector3(side * 4.5, 0.022, z), Vector3(0.08, 0.035, 0.55), Color(0.95, 0.77, 0.39))
 
 	# Tehran-style mid-rise blocks: varied heights, facade bands, windows and balconies.
-	for i in range(15):
+	for i in range(10):
 		var z := -i * 34.0 - 12.0
 		_build_city_building(-1.0, z, i)
 		_build_city_building(1.0, z - 9.0, i + 7)
@@ -185,8 +185,8 @@ func _build_city_building(side: float, z: float, index: int) -> void:
 	var front_x := side * (16.0 + width)
 	for floor_index in range(floors):
 		var y := 1.35 + float(floor_index) * 3.15
-		for window_index in range(3):
-			var offset_z := (float(window_index) - 1.0) * (depth * 0.27)
+		for window_index in range(2):
+			var offset_z := (float(window_index) - 0.5) * (depth * 0.34)
 			var window := MeshInstance3D.new()
 			var pane := BoxMesh.new()
 			pane.size = Vector3(0.10, 1.25, 1.55)
