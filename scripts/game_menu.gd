@@ -77,7 +77,7 @@ func _build_main_menu() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size=Vector2(500,0)
+	panel.custom_minimum_size=Vector2(minf(560.0, get_viewport().get_visible_rect().size.x * 0.92),0)
 	center.add_child(panel)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation",9)
@@ -105,10 +105,10 @@ func _page(title_text: String) -> VBoxContainer:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size=Vector2(650,0)
+	panel.custom_minimum_size=Vector2(minf(700.0, get_viewport().get_visible_rect().size.x * 0.94),0)
 	center.add_child(panel)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size=Vector2(650,590)
+	scroll.custom_minimum_size=Vector2(minf(700.0, get_viewport().get_visible_rect().size.x * 0.94), minf(680.0, get_viewport().get_visible_rect().size.y * 0.82))
 	panel.add_child(scroll)
 	page=VBoxContainer.new()
 	page.add_theme_constant_override("separation",9)
@@ -123,7 +123,8 @@ func _page(title_text: String) -> VBoxContainer:
 func _button(parent: Node,label: String,action: Callable) -> void:
 	var b := Button.new()
 	b.text=label
-	b.custom_minimum_size=Vector2(0,50)
+	b.custom_minimum_size=Vector2(0,64)
+	b.add_theme_font_size_override("font_size", 22)
 	b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	b.pressed.connect(action)
 	parent.add_child(b)
