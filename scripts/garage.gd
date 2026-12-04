@@ -122,8 +122,8 @@ func _build_interface() -> void:
 	panel.add_child(title_label)
 
 	class_filter = OptionButton.new()
-	for class_name in ["همه", "اسپرت", "کوپه", "سوپراسپرت", "آفرود", "شهری"]:
-		class_filter.add_item(class_name)
+	for filter_name in ["همه", "اسپرت", "کوپه", "سوپراسپرت", "آفرود", "شهری"]:
+		class_filter.add_item(filter_name)
 	class_filter.item_selected.connect(_on_class_selected)
 	panel.add_child(class_filter)
 
