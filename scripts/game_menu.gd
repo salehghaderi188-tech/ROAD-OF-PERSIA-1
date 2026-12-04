@@ -352,29 +352,24 @@ func _load_vehicle_manifest() -> void:
 			for item in parsed.get("models", []):
 				if item is Dictionary:
 					var source := str(item.get("source", ""))
-					var backup := str(item.get("backup", ""))
 					if source != "":
-						garage_entries.append(item)
-					elif backup != "":
-						var backup_item := item.duplicate(true)
-						backup_item["source"] = backup
-						backup_item["name"] = str(item.get("name", "VEHICLE")) + " (JS backup)"
-						garage_entries.append(backup_item)
-
+						garage_entries.append(item.duplicate(true))
 	var dir := DirAccess.open("res://")
-		if dir:
-			dir.list_dir_begin()
-			var filename := dir.get_next()
-			while filename != "":
-				if not dir.current_is_dir() and filename.to_lower().ends_with(".glb"):
-					garage_entries.append({
-						"name": filename.get_basename(),
-						"class": "Unclassified",
-						"source": "res://" + filename
-					})
-				filename = dir.get_next()
-			dir.list_dir_end()
-
+	if dir:
+		dir.list_dir_begin()
+		var filename := dir.get_next()
+		while filename != "":
+			if not dir.current_is_dir() and filename.to_lower().ends_with(".glb"):
+				var source_path := "res://" + filename
+				var found := false
+				for entry in garage_entries:
+					if str(entry.get("source", "")) == source_path:
+						found = true
+						break
+				if not found:
+					garage_entries.append({"id": filename.get_basename(), "name": filename.get_basename().strip_edges(), "class": "Unclassified", "source": source_path})
+			filename = dir.get_next()
+		dir.list_dir_end()
 func _step_garage(direction: int) -> void:
 	if garage_entries.is_empty():
 		return
