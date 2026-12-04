@@ -6,17 +6,25 @@ static func load_module_model(path: String, cache_name: String) -> Node3D:
 		push_warning("Vehicle source missing: " + path)
 		return null
 
+	var extension := path.get_extension().to_lower()
 	var load_path := path
-	if path.get_extension().to_lower() == "js":
+	if extension == "js":
 		var source := FileAccess.get_file_as_string(path)
-		var first := source.find("'")
-		var last := source.rfind("'")
+		var first_single := source.find("'")
+		var last_single := source.rfind("'")
+		var first_double := source.find('"')
+		var last_double := source.rfind('"')
+		var first := first_single
+		var last := last_single
+		if first < 0 or (first_double >= 0 and first_double < first):
+			first = first_double
+			last = last_double
 		if first < 0 or last <= first:
 			push_warning("Unsupported JS vehicle wrapper: " + path)
 			return null
-		var encoded := source.substr(first + 1, last - first - 1)
+		var encoded := source.substr(first + 1, last - first - 1).strip_edges()
 		var bytes := Marshalls.base64_to_raw(encoded)
-		if bytes.size() < 12 or bytes.decode_u32(0) != 0x46546C67:
+		if bytes.size() < 20 or bytes.decode_u32(0) != 0x46546C67:
 			push_warning("JS wrapper does not contain a valid GLB payload: " + path)
 			return null
 		load_path = "user://" + cache_name + ".glb"
@@ -26,9 +34,18 @@ static func load_module_model(path: String, cache_name: String) -> Node3D:
 			return null
 		output.store_buffer(bytes)
 		output.close()
-	elif path.get_extension().to_lower() != "glb" and path.get_extension().to_lower() != "gltf":
+	elif extension != "glb" and extension != "gltf":
 		push_warning("Unsupported vehicle format: " + path)
 		return null
+
+	# Prefer Godot's imported PackedScene path for standard GLB/GLTF assets.
+	# Keep GLTFDocument as a runtime fallback for source files not imported yet.
+	if extension != "js":
+		var packed := ResourceLoader.load(load_path) as PackedScene
+		if packed != null:
+			var instance := packed.instantiate()
+			if instance is Node3D:
+				return instance as Node3D
 
 	var document := GLTFDocument.new()
 	var state := GLTFState.new()
@@ -44,27 +61,41 @@ static func load_module_model(path: String, cache_name: String) -> Node3D:
 
 static func fit_model_to_length(model: Node3D, target_length: float) -> void:
 	var bounds := _bounds(model, Transform3D.IDENTITY)
-	var longest := maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
-	if longest < 0.0001:
-		push_warning("Vehicle model has no measurable mesh bounds.")
+	var horizontal_span := maxf(bounds.size.x, bounds.size.z)
+	if horizontal_span < 0.0001 or bounds.size.y < 0.0001:
+		push_warning("Vehicle model has no measurable 3D mesh bounds.")
 		return
-	var factor := target_length / longest
+
+	# Normalize by the vehicle's horizontal footprint, not by its tallest axis.
+	# This prevents wings/spoilers or tall accessories from making the car tiny.
+	var factor := target_length / horizontal_span
 	model.scale = Vector3.ONE * factor
-	model.position = -(bounds.position + bounds.size * 0.5) * factor
+
+	# Center the car left/right and front/back, while placing its lowest point
+	# on local ground Y=0 instead of centering the entire model vertically.
+	model.position = Vector3(
+		-(bounds.position.x + bounds.size.x * 0.5) * factor,
+		-bounds.position.y * factor,
+		-(bounds.position.z + bounds.size.z * 0.5) * factor
+	)
 
 static func _bounds(node: Node, parent_transform: Transform3D) -> AABB:
 	var result := AABB()
 	var found := false
 	var node_transform := Transform3D.IDENTITY
 	if node is Node3D:
-		node_transform = node.transform
-	if node is MeshInstance3D and node.mesh != null:
-		result = (parent_transform * node_transform) * node.mesh.get_aabb()
-		found = true
+		node_transform = (node as Node3D).transform
+	var world_transform := parent_transform * node_transform
+
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh != null:
+			result = world_transform * mesh_instance.mesh.get_aabb()
+			found = true
+
 	for child in node.get_children():
-		if child is Node3D:
-			var child_bounds := _bounds(child, parent_transform * node_transform)
-			if child_bounds.size.length() > 0.00001:
-				result = result.merge(child_bounds) if found else child_bounds
-				found = true
+		var child_bounds := _bounds(child, world_transform)
+		if child_bounds.size.length() > 0.00001:
+			result = result.merge(child_bounds) if found else child_bounds
+			found = true
 	return result
