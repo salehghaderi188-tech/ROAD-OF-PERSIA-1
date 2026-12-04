@@ -1,36 +1,36 @@
-# ROAD OF PERSIA-1 — The Birth of a Driver
+# ROAD OF PERSIA — Godot 4
 
-**A 3D open-world mobile racing game set in Iran.** Season 1 begins in Tehran and Alborz and introduces the connected six-season world of Road of Persia.
+**جاده‌های پارس — نبض آسفالت**  
+Different Roads. One Destination.
 
-## Technology
-- Godot 4
-- GDScript
-- Mobile-first landscape layout
-- GL Compatibility renderer for broad device support
+## Current upgrade branch: 0.10 vehicle/garage/mobile pass
 
-## Open the project
-1. Install Godot 4.
-2. Download or clone this repository.
-3. Import the folder containing `project.godot`.
+This branch replaces the original cube-car blockout flow with a connected vehicle catalog and imported GLB models.
+
+### Implemented in this upgrade
+- Central vehicle catalog in `scripts/car_catalog.gd`, using the GLB files already stored in the repository root.
+- Vehicle selection page with class and performance specifications.
+- Separate 3D garage preview using a SubViewport, with model rotation, paint-color choices, and tuning sliders.
+- Race scene loads the selected GLB vehicle instead of always creating the red cube placeholder.
+- Driving inputs include throttle, brake/reverse, steering, nitro, and handbrake/drift.
+- Touch buttons are created only on Android/iOS. No on-screen touch buttons are added to the web/desktop build.
+- Larger touch targets and HUD text, plus a procedural road, lane markings, guardrails, distant terrain forms, sky, lighting, and day/night-ready environment setup.
+
+### Vehicle assets
+The catalog currently references the GLB assets in the repository root:
+Yuz Sport, Yuz Tuning, Shahin, Golden Eagle, Turtle, Bee, Fly, Mosquito, Vulture, Boar, and Mountain.
+
+If a model does not load, check the exact filename and allow Godot to finish importing the GLB assets before running the project.
+
+## Open in Godot
+1. Download the repository branch `upgrade-0-10-real-garage-mobile`.
+2. Open the folder containing `project.godot` in Godot 4.
+3. Wait for the GLB import process to finish.
 4. Run `scenes/main.tscn`.
 
-Desktop test controls: W / Up = accelerate, S / Down = brake/reverse, A / Left = steer left, D / Right = steer right, Space = nitro. On-screen touch controls are included in the current blockout.
+## Controls
+- Android/iOS: on-screen left/right, gas, brake/reverse, nitro, and drift buttons.
+- Keyboard/web: W or Up = gas; S or Down = brake/reverse; A/D or arrows = steering; Space = nitro; Shift = drift/handbrake.
 
-## Project structure
-- `scenes/` — game scenes
-- `scripts/` — gameplay scripts
-- `docs/GAME_DESIGN.md` — six-season vision and Season 1 story
-- `assets/` — production art, audio and environment assets (to be added)
-
-## Current milestone: 0.1 foundation
-This first repository milestone contains a procedural 3D driving blockout, basic vehicle movement, chase camera, HUD, touch buttons and a simple day/night lighting cycle. The car and scenery are temporary geometry placeholders. This is **not yet** a finished realistic car model, finished Tehran environment, or Android release. The project has not yet been validated on a physical phone.
-
-## Production roadmap
-1. Replace the vehicle blockout with a production-quality R-01 CHEETAH model.
-2. Build the Tehran–Alborz road network and detailed regional environment.
-3. Add robust vehicle physics, traffic, rival AI and race events.
-4. Add garage, tuning, story missions and progression.
-5. Add weather, audio, radio, VFX and mobile optimization.
-6. Test and package an installable Android build.
-
-See [the full game design](docs/GAME_DESIGN.md).
+## Important validation note
+This is a functional upgrade pass, not a claim of a finished photorealistic open world or a tested Android release. The road and distant landscape are currently procedural geometry. Imported GLB quality, scale, orientation, and material appearance still need to be checked on the target phone after Godot import. The garage tuning controls currently adjust session parameters; persistent upgrades, full part swapping, and detailed physics simulation remain future work.
