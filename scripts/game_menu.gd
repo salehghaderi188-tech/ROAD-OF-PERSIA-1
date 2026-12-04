@@ -397,11 +397,11 @@ func _load_garage_preview() -> void:
 		garage_status_label.text = "بارگذاری مدل ناموفق: %s\nمسیر: %s\nخروجی Godot را برای خطای GLB بررسی کن." % [str(item.get("name", path)), path]
 		push_error("Garage model load failed: " + path)
 		return
-	MODEL_LOADER.fit_model_to_length(model, 4.6)
+	MODEL_LOADER.fit_model_to_dimensions(model, float(item.get("target_width_m", 1.95)), float(item.get("target_height_m", 1.32)), float(item.get("target_length_m", 4.4)))
 	garage_preview_root.add_child(model)
 	garage_preview_model = model
-	_apply_preview_paint()
 	_load_tuning_for_current()
+	_apply_preview_paint()
 	var display_name := str(item.get("display_name", item.get("name", path)))
 	garage_status_label.text = "%s   |   %s   |   %d / %d" % [
 		display_name, str(item.get("class", "Vehicle")), garage_index + 1, garage_entries.size()
