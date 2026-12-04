@@ -432,7 +432,13 @@ func _apply_preview_paint(node: Node, color: Color) -> void:
 	if node is MeshInstance3D:
 		var mesh_instance := node as MeshInstance3D
 		var node_name := node.name.to_lower()
-		if ("body" in node_name or "paint" in node_name or "car" in node_name or "chassis" in node_name) and not ("glass" in node_name or "window" in node_name or "wheel" in node_name or "tire" in node_name):
+		var protected_part := (
+			"glass" in node_name or "window" in node_name or "wheel" in node_name
+			or "tire" in node_name or "rubber" in node_name or "light" in node_name
+			or "lamp" in node_name or "interior" in node_name or "seat" in node_name
+			or "carbon" in node_name or "chrome" in node_name or "trim" in node_name
+		)
+		if not protected_part:
 			if mesh_instance.mesh:
 				for surface in range(mesh_instance.mesh.get_surface_count()):
 					var source_material := mesh_instance.get_active_material(surface)
