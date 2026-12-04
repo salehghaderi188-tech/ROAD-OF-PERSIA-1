@@ -99,7 +99,7 @@ func _apply_paint_to_model(node: Node, color: Color) -> void:
 	if node is MeshInstance3D:
 		var mesh_instance := node as MeshInstance3D
 		var node_name := node.name.to_lower()
-		if "body" in node_name or "paint" in node_name or "car_shell" in node_name or "chassis" in node_name:
+		if ("body" in node_name or "paint" in node_name or "car" in node_name or "chassis" in node_name) and not ("glass" in node_name or "window" in node_name or "wheel" in node_name or "tire" in node_name):
 			if mesh_instance.mesh:
 				for surface in range(mesh_instance.mesh.get_surface_count()):
 					var source_material := mesh_instance.get_active_material(surface)
