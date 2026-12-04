@@ -65,10 +65,10 @@ func _build_environment() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.55,0.62,0.72)
-	env.ambient_light_energy = 0.68
+	env.ambient_light_energy = 0.86
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
-	env.fog_density = 0.0018
+	env.fog_density = 0.0012
 	env.fog_light_color = Color(0.55,0.48,0.42)
 	world_env.environment = env
 	add_child(world_env)
@@ -175,17 +175,17 @@ func _visual_box(label: String,pos: Vector3,size: Vector3,color: Color) -> void:
 func _spawn_car() -> void:
 	player=CAR.new()
 	player.name="R01_CHEETAH"
-	player.position=Vector3(0,1.2,0)
+	player.position=Vector3(0,0.12,0)
 	add_child(player)
 	rig=Node3D.new()
 	rig.name="CameraRig"
-	rig.position=Vector3(0,3.5,8.5)
+	rig.position=Vector3(0,2.85,6.15)
 	player.add_child(rig)
 	cam=Camera3D.new()
 	cam.position=Vector3(0,0.4,0)
-	cam.rotation_degrees=Vector3(-12,0,0)
+	cam.rotation_degrees=Vector3(-10,0,0)
 	cam.current=true
-	cam.fov=72
+	cam.fov=64
 	rig.add_child(cam)
 
 func _build_hud() -> void:
