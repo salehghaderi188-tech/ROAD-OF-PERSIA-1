@@ -41,7 +41,7 @@ func _run() -> void:
 	var player := instance.get_node_or_null("R01_CHEETAH") as PlayerCar
 	if player == null:
 		push_error("Smoke test failed: player car node was not created.")
-		instance.queue_free()
+		instance.free()
 		quit(1)
 		return
 	if not player.vehicle_model_loaded:
@@ -55,6 +55,33 @@ func _run() -> void:
 		quit(1)
 		return
 
-	print("ROAD OF PERSIA smoke test: scene, manifest and default YUZ GLB loaded.")
+	var menu: RoadOfPersiaMenu = null
+	for child in instance.get_children():
+		if child is RoadOfPersiaMenu:
+			menu = child as RoadOfPersiaMenu
+			break
+	if menu == null:
+		push_error("Smoke test failed: game menu was not created.")
+		instance.free()
+		quit(1)
+		return
+	menu.call("_garage")
+	await process_frame
+	var garage_entries = menu.get("garage_entries")
+	if not (garage_entries is Array) or garage_entries.size() < 11:
+		push_error("Smoke test failed: vehicle catalogue does not contain all 11 GLB entries.")
+		instance.free()
+		quit(1)
+		return
+	menu.call("_open_vehicle_showroom", 0)
+	await process_frame
+	await process_frame
+	var preview_model = menu.get("garage_preview_model")
+	if preview_model == null or not is_instance_valid(preview_model):
+		push_error("Smoke test failed: 3D showroom did not instantiate the first vehicle model.")
+		instance.free()
+		quit(1)
+		return
+	print("ROAD OF PERSIA smoke test: default YUZ GLB, 11-car catalogue and 3D showroom loaded.")
 	instance.queue_free()
 	quit(0)
