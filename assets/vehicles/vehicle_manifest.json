@@ -21,7 +21,10 @@
       "base_acceleration": 28,
       "base_max_speed_kmh": 320,
       "base_braking": 42,
-      "base_steering": 1.9
+      "base_steering": 1.9,
+      "target_length_m": 4.4,
+      "target_width_m": 1.95,
+      "target_height_m": 1.32
     },
     {
       "id": "yuz_tuning",
@@ -40,7 +43,10 @@
       "base_acceleration": 32,
       "base_max_speed_kmh": 350,
       "base_braking": 45,
-      "base_steering": 2
+      "base_steering": 2,
+      "target_length_m": 4.4,
+      "target_width_m": 1.95,
+      "target_height_m": 1.32
     },
     {
       "id": "zanbour",
@@ -59,7 +65,10 @@
       "base_acceleration": 22,
       "base_max_speed_kmh": 245,
       "base_braking": 38,
-      "base_steering": 1.8
+      "base_steering": 1.8,
+      "target_length_m": 4.4,
+      "target_width_m": 1.95,
+      "target_height_m": 1.32
     },
     {
       "id": "shahin",
@@ -77,7 +86,10 @@
       "base_acceleration": 26,
       "base_max_speed_kmh": 310,
       "base_braking": 41,
-      "base_steering": 1.9
+      "base_steering": 1.9,
+      "target_length_m": 4.4,
+      "target_width_m": 1.95,
+      "target_height_m": 1.32
     },
     {
       "id": "golden_eagle",
@@ -95,7 +107,10 @@
       "base_acceleration": 29,
       "base_max_speed_kmh": 340,
       "base_braking": 43,
-      "base_steering": 1.85
+      "base_steering": 1.85,
+      "target_length_m": 4.4,
+      "target_width_m": 1.95,
+      "target_height_m": 1.32
     },
     {
       "id": "turtle",
@@ -113,7 +128,10 @@
       "base_acceleration": 19,
       "base_max_speed_kmh": 190,
       "base_braking": 48,
-      "base_steering": 1.5
+      "base_steering": 1.5,
+      "target_length_m": 4.65,
+      "target_width_m": 2.1,
+      "target_height_m": 1.65
     },
     {
       "id": "fly",
@@ -131,7 +149,10 @@
       "base_acceleration": 21,
       "base_max_speed_kmh": 225,
       "base_braking": 39,
-      "base_steering": 1.8
+      "base_steering": 1.8,
+      "target_length_m": 4.4,
+      "target_width_m": 1.95,
+      "target_height_m": 1.32
     },
     {
       "id": "mosquito",
@@ -149,7 +170,10 @@
       "base_acceleration": 20,
       "base_max_speed_kmh": 210,
       "base_braking": 38,
-      "base_steering": 1.9
+      "base_steering": 1.9,
+      "target_length_m": 4.4,
+      "target_width_m": 1.95,
+      "target_height_m": 1.32
     },
     {
       "id": "vulture",
@@ -167,7 +191,10 @@
       "base_acceleration": 27,
       "base_max_speed_kmh": 315,
       "base_braking": 42,
-      "base_steering": 1.95
+      "base_steering": 1.95,
+      "target_length_m": 4.4,
+      "target_width_m": 1.95,
+      "target_height_m": 1.32
     },
     {
       "id": "mountain",
@@ -185,7 +212,10 @@
       "base_acceleration": 19.5,
       "base_max_speed_kmh": 205,
       "base_braking": 49,
-      "base_steering": 1.55
+      "base_steering": 1.55,
+      "target_length_m": 4.65,
+      "target_width_m": 2.1,
+      "target_height_m": 1.65
     },
     {
       "id": "boar",
@@ -203,7 +233,10 @@
       "base_acceleration": 21,
       "base_max_speed_kmh": 220,
       "base_braking": 47,
-      "base_steering": 1.6
+      "base_steering": 1.6,
+      "target_length_m": 4.65,
+      "target_width_m": 2.1,
+      "target_height_m": 1.65
     }
   ],
   "notes": "Preserve the exact Unicode filenames. Source GLB models are original project assets."
