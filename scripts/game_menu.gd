@@ -332,16 +332,15 @@ func _load_vehicle_manifest() -> void:
 				if item is Dictionary:
 					var source := str(item.get("source", ""))
 					var backup := str(item.get("backup", ""))
-					if source != "" and FileAccess.file_exists(source):
+					if source != "":
 						garage_entries.append(item)
-					elif backup != "" and FileAccess.file_exists(backup):
+					elif backup != "":
 						var backup_item := item.duplicate(true)
 						backup_item["source"] = backup
 						backup_item["name"] = str(item.get("name", "VEHICLE")) + " (JS backup)"
 						garage_entries.append(backup_item)
 
-	if garage_entries.is_empty():
-		var dir := DirAccess.open("res://")
+	var dir := DirAccess.open("res://")
 		if dir:
 			dir.list_dir_begin()
 			var filename := dir.get_next()
