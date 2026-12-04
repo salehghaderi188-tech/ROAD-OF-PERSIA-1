@@ -12,6 +12,8 @@ const MODEL_LOADER = preload("res://scripts/runtime_model_loader.gd")
 
 var speed_value := 0.0
 var nitro_amount := 100.0
+var nitro_drain_rate := 22.0
+var nitro_recharge_rate := 7.5
 var gyro_enabled := false
 var gyro_sensitivity := 0.55
 var steering_mode := "Touch"
@@ -52,7 +54,7 @@ func _physics_process(delta: float) -> void:
 			speed_value = move_toward(speed_value, -reverse_speed, acceleration * 0.52 * delta)
 	else:
 		speed_value = move_toward(speed_value, 0.0, drag * (2.5 if handbrake_active else 1.0) * delta)
-	nitro_amount = maxf(0.0, nitro_amount - 22.0 * delta) if nitro else minf(100.0, nitro_amount + 7.5 * delta)
+	nitro_amount = maxf(0.0, nitro_amount - nitro_drain_rate * delta) if nitro else minf(100.0, nitro_amount + nitro_recharge_rate * delta)
 	var factor := clampf(absf(speed_value) / 10.0, 0.2, 1.0)
 	rotate_y(-steer_smoothed * steering_strength * factor * (1.25 if handbrake_active else 1.0) * delta * signf(speed_value if absf(speed_value) > 0.1 else 1.0))
 	var forward := -global_transform.basis.z
