@@ -3,19 +3,27 @@ on:
   push:
     branches:
       - release/v0.10-test-build
+      - upgrade/v0.10-audit-vehicle-garage
+      - repair/v0.10-functional-garage-mobile-world
+      - development/ai-toolkit-v1
   pull_request:
     branches:
       - release/v0.10-test-build
+      - repair/v0.10-functional-garage-mobile-world
   workflow_dispatch:
+
+concurrency:
+  group: godot-validation-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   import-and-parse:
     runs-on: ubuntu-latest
     container:
-      image: barichello/godot-ci:4.3
+      image: barichello/godot-ci:4.7.2
     steps:
       - uses: actions/checkout@v4
       - name: Import project and parse scripts
         run: godot --headless --editor --path . --quit
-      - name: Launch smoke test
-        run: godot --headless --path . --quit-after 3
+      - name: Launch main-scene smoke test
+        run: godot --headless --path . --script res://tests/headless_smoke.gd

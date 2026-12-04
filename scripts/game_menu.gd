@@ -1,7 +1,9 @@
 extends CanvasLayer
 class_name RoadOfPersiaMenu
+
+const MODEL_LOADER = preload("res://scripts/runtime_model_loader.gd")
 var game: Node
-var player: Node
+var player: PlayerCar
 var rig: Node3D
 var camera: Camera3D
 var sun: DirectionalLight3D
@@ -14,6 +16,16 @@ var camera_mode := "Chase"
 var weather := "Clear"
 var config := ConfigFile.new()
 var page: VBoxContainer
+var garage_entries: Array[Dictionary] = []
+var garage_index := 0
+var garage_preview_model: Node3D
+var garage_preview_root: Node3D
+var garage_preview_viewport: SubViewport
+var garage_status_label: Label
+var garage_paint_index := 0
+var garage_paint_colors: Array[Color] = [Color(0.72, 0.045, 0.025), Color(0.035, 0.12, 0.28), Color(0.72, 0.72, 0.68), Color(0.08, 0.085, 0.09), Color(0.68, 0.42, 0.06)]
+var garage_paint_names: Array[String] = ["Racing Red", "Midnight Blue", "Pearl Silver", "Graphite", "Desert Gold"]
+var garage_tuning := {"power": 100.0, "brakes": 100.0, "handling": 100.0, "top_speed": 100.0}
 
 func _ready() -> void:
 	layer = 10
@@ -24,7 +36,7 @@ func _ready() -> void:
 	camera_mode=str(config.get_value("camera","mode","Chase"))
 	weather=str(config.get_value("world","weather","Clear"))
 
-func setup(g: Node,car: Node,camera_rig: Node3D,active_camera: Camera3D,light: DirectionalLight3D,env: Environment,audio: Node) -> void:
+func setup(g: Node,car: PlayerCar,camera_rig: Node3D,active_camera: Camera3D,light: DirectionalLight3D,env: Environment,audio: Node) -> void:
 	game=g
 	player=car
 	rig=camera_rig
@@ -42,6 +54,10 @@ func setup(g: Node,car: Node,camera_rig: Node3D,active_camera: Camera3D,light: D
 	_apply_weather()
 	_apply_audio()
 	_build_main_menu()
+
+func _process(delta: float) -> void:
+	if visible and is_instance_valid(garage_preview_model):
+		garage_preview_model.rotate_y(delta * 0.42)
 
 func _clear() -> void:
 	for child in get_children():
@@ -61,7 +77,7 @@ func _build_main_menu() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size=Vector2(500,0)
+	panel.custom_minimum_size=Vector2(minf(560.0, get_viewport().get_visible_rect().size.x * 0.92),0)
 	center.add_child(panel)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation",9)
@@ -89,10 +105,10 @@ func _page(title_text: String) -> VBoxContainer:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size=Vector2(650,0)
+	panel.custom_minimum_size=Vector2(minf(700.0, get_viewport().get_visible_rect().size.x * 0.94),0)
 	center.add_child(panel)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size=Vector2(650,590)
+	scroll.custom_minimum_size=Vector2(minf(700.0, get_viewport().get_visible_rect().size.x * 0.94), minf(680.0, get_viewport().get_visible_rect().size.y * 0.82))
 	panel.add_child(scroll)
 	page=VBoxContainer.new()
 	page.add_theme_constant_override("separation",9)
@@ -107,7 +123,8 @@ func _page(title_text: String) -> VBoxContainer:
 func _button(parent: Node,label: String,action: Callable) -> void:
 	var b := Button.new()
 	b.text=label
-	b.custom_minimum_size=Vector2(0,50)
+	b.custom_minimum_size=Vector2(0,64)
+	b.add_theme_font_size_override("font_size", 22)
 	b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	b.pressed.connect(action)
 	parent.add_child(b)
@@ -123,8 +140,11 @@ func _option(parent: Node,label: String,choices: Array,selected: String,callback
 	for choice in choices:
 		o.add_item(str(choice))
 	o.select(maxi(0,choices.find(selected)))
-	o.item_selected.connect(func(i: int): callback(o.get_item_text(i)))
+	o.item_selected.connect(_on_option_selected.bind(o, callback))
 	row.add_child(o)
+
+func _on_option_selected(index: int, option: OptionButton, callback: Callable) -> void:
+	callback.call(option.get_item_text(index))
 
 func _slider(parent: Node,label: String,initial: float,callback: Callable) -> void:
 	var l := Label.new()
@@ -183,20 +203,313 @@ func _settings() -> void:
 	_apply_audio()
 
 func _garage() -> void:
-	var root := _page("GARAGE / گاراژ")
+	_load_vehicle_manifest()
+	var root := _page("VEHICLE COLLECTION / فهرست خودروها")
 	var intro := Label.new()
-	intro.text="انتخاب خودرو از مدل‌های موجود در مخزن. در صورت خطای فایل، مدل آزمایشی باقی می‌ماند."
-	intro.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	intro.text = "نام، کلاس و مشخصات عملکردی خودروها. برای نمایش مدل سه‌بعدی، خودرو را انتخاب کن."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(intro)
-	var cars := [["R-01 YUZ SPORT","res://yuz.js"],["R-01 YUZ TUNING","res://yuzT.js"],["R-02 PALANG","res://palang.js"],["R-03 AGHRAB","res://aghrab.js"],["R-04 AHU","res://ahu.js"],["R-05 ZANBOUR","res://zanbour.js"],["R-06 KHERS","res://khers.js"],["R-07 GORG","res://gorg.js"],["R-08 MORCHE","res://morche.js"],["R-09 NAHANG","res://nahang.js"],["R-10 SNOWP","res://snowp.js"]]
-	for item in cars:
-		var label: String=item[0]
-		var path: String=item[1]
-		_button(root,label,func():
-			var ok: bool=player.set_vehicle_model(path) if player else false
-			_notice(label,"مدل بارگذاری شد." if ok else "بارگذاری ناموفق؛ مدل جایگزین فعال است.")
-			)
-	_button(root,"BACK TO MAIN MENU",_build_main_menu)
+	if garage_entries.is_empty():
+		var empty := Label.new()
+		empty.text = "هیچ مدل GLB پیدا نشد. فایل‌های خودرو را در ریشه پروژه قرار بده."
+		root.add_child(empty)
+	for i in range(garage_entries.size()):
+		var item: Dictionary = garage_entries[i]
+		var card := PanelContainer.new()
+		root.add_child(card)
+		var stack := VBoxContainer.new()
+		card.add_child(stack)
+		var name_label := Label.new()
+		name_label.text = str(item.get("name", "VEHICLE"))
+		name_label.add_theme_font_size_override("font_size", 23)
+		stack.add_child(name_label)
+		var class_label := Label.new()
+		class_label.text = "CLASS  •  " + str(item.get("class", "Unclassified"))
+		stack.add_child(class_label)
+		var specs := Label.new()
+		specs.text = "قدرت: %s hp | سرعت: %s km/h | ۰ تا ۱۰۰: %s s | وزن: %s kg | انتقال نیرو: %s" % [str(item.get("horsepower", "—")), str(item.get("max_speed_kmh", "—")), str(item.get("acceleration_0_100", "—")), str(item.get("weight_kg", "—")), str(item.get("drivetrain", "—"))]
+		specs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		stack.add_child(specs)
+		_button(stack, "مشاهده در گاراژ سه‌بعدی", _open_vehicle_showroom.bind(i))
+	_button(root, "بازگشت به فهرست خودروها", _garage)
+
+func _open_vehicle_showroom(index: int) -> void:
+	garage_index = clampi(index, 0, maxi(0, garage_entries.size() - 1))
+	_showroom()
+
+func _showroom() -> void:
+	var root := _page("3D SHOWROOM / شخصی‌سازی و تیونینگ")
+	var selected_item: Dictionary = garage_entries[garage_index]
+	var showroom_title := Label.new()
+	showroom_title.text = "%s  |  %s" % [str(selected_item.get("name", "VEHICLE")), str(selected_item.get("class", "Vehicle"))]
+	showroom_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	showroom_title.add_theme_font_size_override("font_size", 22)
+	root.add_child(showroom_title)
+
+	var viewport_container := SubViewportContainer.new()
+	viewport_container.custom_minimum_size = Vector2(0, 300)
+	viewport_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	viewport_container.stretch = true
+	root.add_child(viewport_container)
+
+	garage_preview_viewport = SubViewport.new()
+	garage_preview_viewport.size = Vector2i(960, 480)
+	garage_preview_viewport.own_world_3d = true
+	garage_preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport_container.add_child(garage_preview_viewport)
+
+	var preview_world := Node3D.new()
+	garage_preview_viewport.add_child(preview_world)
+	var preview_environment := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.025, 0.04, 0.065)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.72, 0.78, 0.9)
+	env.ambient_light_energy = 1.0
+	preview_environment.environment = env
+	preview_world.add_child(preview_environment)
+
+	var preview_camera := Camera3D.new()
+	preview_camera.position = Vector3(0, 2.25, 6.8)
+	preview_camera.current = true
+	preview_camera.fov = 48.0
+	preview_camera.look_at(Vector3(0, 0.85, 0), Vector3.UP)
+	preview_world.add_child(preview_camera)
+
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-42, -28, 0)
+	key_light.light_energy = 1.8
+	key_light.shadow_enabled = true
+	preview_world.add_child(key_light)
+	var fill_light := OmniLight3D.new()
+	fill_light.position = Vector3(-3.0, 2.5, 2.0)
+	fill_light.light_color = Color(0.42, 0.62, 1.0)
+	fill_light.light_energy = 1.1
+	fill_light.omni_range = 10.0
+	preview_world.add_child(fill_light)
+
+	var floor := MeshInstance3D.new()
+	var floor_mesh := PlaneMesh.new()
+	floor_mesh.size = Vector2(16, 16)
+	floor.mesh = floor_mesh
+	floor.position.y = -0.045
+	var floor_mat := StandardMaterial3D.new()
+	floor_mat.albedo_color = Color(0.075, 0.09, 0.12)
+	floor_mat.roughness = 0.32
+	floor_mat.metallic = 0.25
+	floor.material_override = floor_mat
+	preview_world.add_child(floor)
+
+	garage_preview_root = Node3D.new()
+	preview_world.add_child(garage_preview_root)
+
+	garage_status_label = Label.new()
+	garage_status_label.text = "در حال خواندن فهرست مدل‌های سه‌بعدی..."
+	garage_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	root.add_child(garage_status_label)
+
+	_load_vehicle_manifest()
+	if garage_entries.is_empty():
+		garage_status_label.text = "هیچ مدل GLB قابل شناسایی پیدا نشد."
+	else:
+		_load_garage_preview()
+
+	var paint_title := Label.new()
+	paint_title.text = "رنگ بدنه"
+	root.add_child(paint_title)
+	var paint_row := HBoxContainer.new()
+	root.add_child(paint_row)
+	for i in range(garage_paint_colors.size()):
+		var paint_button := Button.new()
+		paint_button.text = garage_paint_names[i]
+		paint_button.custom_minimum_size = Vector2(0, 46)
+		paint_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		paint_button.modulate = garage_paint_colors[i]
+		paint_button.pressed.connect(_set_garage_paint.bind(i))
+		paint_row.add_child(paint_button)
+	var tune_title := Label.new()
+	tune_title.text = "تیونینگ عملکردی"
+	root.add_child(tune_title)
+	_add_tuning_slider(root, "قدرت موتور", "power")
+	_add_tuning_slider(root, "قدرت ترمز", "brakes")
+	_add_tuning_slider(root, "فرمان‌پذیری", "handling")
+	_add_tuning_slider(root, "حداکثر سرعت", "top_speed")
+	var actions := HBoxContainer.new()
+	root.add_child(actions)
+	_button(actions, "قبلی", func(): _step_garage(-1))
+	_button(actions, "بعدی", func(): _step_garage(1))
+	_button(actions, "انتخاب برای رانندگی", _select_garage_vehicle)
+	_button(root, "بازگشت به فهرست خودروها", _garage)
+
+func _load_vehicle_manifest() -> void:
+	if not garage_entries.is_empty():
+		return
+	var seen_sources: Dictionary = {}
+	var manifest_path := "res://assets/vehicles/vehicle_manifest.json"
+	if FileAccess.file_exists(manifest_path):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(manifest_path))
+		if parsed is Dictionary:
+			for raw_item in parsed.get("models", []):
+				if not raw_item is Dictionary:
+					continue
+				var item: Dictionary = raw_item.duplicate(true)
+				var source := str(item.get("source", ""))
+				var backup := str(item.get("backup", ""))
+				# Never show a catalogue entry whose model file is not actually in this build.
+				if source == "" or not FileAccess.file_exists(source):
+					if backup != "" and FileAccess.file_exists(backup):
+						source = backup
+					else:
+						continue
+				if seen_sources.has(source):
+					continue
+				item["source"] = source
+				garage_entries.append(item)
+				seen_sources[source] = true
+
+	# Recover additional models placed in the project root, including JS wrappers
+	# that contain an embedded GLB payload.
+	var dir := DirAccess.open("res://")
+	if dir:
+		dir.list_dir_begin()
+		var filename := dir.get_next()
+		while filename != "":
+			var lower := filename.to_lower()
+			var supported := lower.ends_with(".glb") or lower.ends_with(".gltf") or lower.ends_with(".js")
+			if not dir.current_is_dir() and supported:
+				var source_path := "res://" + filename
+				if not seen_sources.has(source_path):
+					var clean_name := filename.get_basename().strip_edges()
+					garage_entries.append({
+						"id": filename.get_basename(),
+						"name": clean_name,
+						"class": "Unclassified",
+						"source": source_path
+					})
+					seen_sources[source_path] = true
+			filename = dir.get_next()
+		dir.list_dir_end()
+
+	garage_entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return str(a.get("name", "")).to_lower() < str(b.get("name", "")).to_lower()
+	)
+func _step_garage(direction: int) -> void:
+	if garage_entries.is_empty():
+		return
+	garage_index = posmod(garage_index + direction, garage_entries.size())
+	_load_garage_preview()
+
+func _add_tuning_slider(parent: Node, title: String, key: String) -> void:
+	var label := Label.new()
+	label.text = title + " / " + str(int(garage_tuning[key])) + "%"
+	parent.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = 75
+	slider.max_value = 150
+	slider.step = 1
+	slider.value = float(garage_tuning[key])
+	slider.custom_minimum_size = Vector2(0, 34)
+	slider.value_changed.connect(func(value: float):
+		garage_tuning[key] = value
+		label.text = title + " / " + str(int(value)) + "%"
+		_apply_garage_tuning()
+	)
+	parent.add_child(slider)
+
+func _apply_garage_tuning() -> void:
+	if player:
+		player.apply_tuning(float(garage_tuning["power"]) / 100.0, float(garage_tuning["brakes"]) / 100.0, float(garage_tuning["handling"]) / 100.0, float(garage_tuning["top_speed"]) / 100.0)
+
+func _set_garage_paint(index: int) -> void:
+	garage_paint_index = clampi(index, 0, garage_paint_colors.size() - 1)
+	if is_instance_valid(garage_preview_model):
+		_apply_preview_paint(garage_preview_model, garage_paint_colors[garage_paint_index])
+	if player and not garage_entries.is_empty() and player.selected_model_path == str(garage_entries[garage_index].get("source", "")):
+		player.apply_paint(garage_paint_colors[garage_paint_index])
+
+func _apply_preview_paint(node: Node, color: Color) -> void:
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		var node_name := node.name.to_lower()
+		var protected_part := (
+			"glass" in node_name or "window" in node_name or "wheel" in node_name
+			or "tire" in node_name or "rubber" in node_name or "light" in node_name
+			or "lamp" in node_name or "interior" in node_name or "seat" in node_name
+			or "carbon" in node_name or "chrome" in node_name or "trim" in node_name
+		)
+		if not protected_part:
+			if mesh_instance.mesh:
+				for surface in range(mesh_instance.mesh.get_surface_count()):
+					var source_material := mesh_instance.get_active_material(surface)
+					if source_material is StandardMaterial3D:
+						var material := (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
+						material.albedo_color = color
+						mesh_instance.set_surface_override_material(surface, material)
+	for child in node.get_children():
+		_apply_preview_paint(child, color)
+
+func _strip_preview_brand_marks(root: Node) -> void:
+	for child in root.get_children():
+		var child_name := child.name.to_lower().replace("-", "_").replace(" ", "_")
+		var is_brand_mark := (
+			"logo" in child_name or "emblem" in child_name or "badge" in child_name
+			or "brand_mark" in child_name or child_name == "r" or child_name == "rop_mark"
+		)
+		if is_brand_mark:
+			child.queue_free()
+		else:
+			_strip_preview_brand_marks(child)
+
+func _load_garage_preview() -> void:
+	if garage_entries.is_empty() or not is_instance_valid(garage_preview_root):
+		return
+	if is_instance_valid(garage_preview_model):
+		garage_preview_model.queue_free()
+		garage_preview_model = null
+
+	var item: Dictionary = garage_entries[garage_index]
+	var path := str(item.get("source", ""))
+	var model := MODEL_LOADER.load_module_model(path, "garage_" + str(item.get("id", garage_index)))
+	if model == null:
+		var backup := str(item.get("backup", ""))
+		if backup != "" and FileAccess.file_exists(backup):
+			model = MODEL_LOADER.load_module_model(backup, "garage_backup_" + str(garage_index))
+	if model == null:
+		garage_status_label.text = str(item.get("name", path)) + " — خطا در بارگذاری مدل؛ فایل و Import را بررسی کنید."
+		return
+
+	MODEL_LOADER.fit_model_to_length(model, 5.0)
+	model.position.y += 0.025
+	_strip_preview_brand_marks(model)
+	garage_preview_root.add_child(model)
+	garage_preview_model = model
+	_apply_preview_paint(model, garage_paint_colors[garage_paint_index])
+	garage_status_label.text = "%s  |  %s  |  %d / %d" % [
+		str(item.get("name", path)),
+		str(item.get("class", "Vehicle")),
+		garage_index + 1,
+		garage_entries.size()
+	]
+
+func _select_garage_vehicle() -> void:
+	if garage_entries.is_empty() or player == null:
+		return
+	var item: Dictionary = garage_entries[garage_index]
+	var path := str(item.get("source", ""))
+	var loaded := player.set_vehicle_model(path)
+	if loaded:
+		player.set_vehicle_specs(float(item.get("horsepower", 300)), float(item.get("weight_kg", 1500)), float(item.get("max_speed_kmh", 180)), float(item.get("acceleration_0_100", 7.5)))
+	if not loaded:
+		var backup := str(item.get("backup", ""))
+		if backup != "":
+			loaded = player.set_vehicle_model(backup)
+	if loaded:
+		player.apply_paint(garage_paint_colors[garage_paint_index])
+		_apply_garage_tuning()
+		_notice(str(item.get("name", "Vehicle")), "خودرو و تنظیمات انتخاب شدند.")
+	else:
+		_notice("خطای مدل", "این مدل بارگذاری نشد. پیام‌های Import و خطایابی Godot را بررسی کنید.")
 
 func _story() -> void:
 	var root := _page("SEASON 1 — THE BIRTH OF A DRIVER")
