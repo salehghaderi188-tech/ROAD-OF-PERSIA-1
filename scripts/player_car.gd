@@ -69,7 +69,7 @@ func set_vehicle_model(path: String) -> bool:
 	visual_root.name="VehicleVisual"
 	add_child(visual_root)
 	MODEL_LOADER.fit_model_to_length(model,4.2)
-	model.position.y+=0.2
+	model.position.y+=0.055
 	visual_root.add_child(model)
 	wheel_nodes.clear()
 	_collect_wheels(model)
