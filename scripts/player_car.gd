@@ -84,6 +84,12 @@ func set_vehicle_model(path: String) -> bool:
 	vehicle_model_loaded = true
 	return true
 
+func set_vehicle_specs(horsepower: float, weight_kg: float, max_speed_kmh: float, acceleration_0_100: float) -> void:
+	base_max_speed = maxf(25.0, max_speed_kmh / 3.6)
+	base_acceleration = clampf(27.78 / maxf(acceleration_0_100, 2.5), 5.0, 13.0)
+	base_braking = clampf(40.0 * (1500.0 / maxf(weight_kg, 800.0)), 26.0, 52.0)
+	base_steering = clampf(1.9 + horsepower / 1800.0, 1.7, 2.35)
+	apply_tuning(1.0, 1.0, 1.0, 1.0)
 func apply_tuning(power: float, braking_value: float, handling: float, top_speed: float) -> void:
 	acceleration = base_acceleration * clampf(power, 0.75, 1.6)
 	braking = base_braking * clampf(braking_value, 0.75, 1.6)
