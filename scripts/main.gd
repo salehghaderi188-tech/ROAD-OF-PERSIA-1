@@ -178,7 +178,7 @@ func _build_hud() -> void:
 	nitro_label.text = "NITRO  100%"
 	nitro_label.add_theme_font_size_override("font_size", 18)
 	column.add_child(nitro_label)
-	if OS.has_feature("mobile") or DisplayServer.is_touchscreen_available():
+	if not OS.has_feature("web") and (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()):
 		_build_mobile_controls(layer)
 
 func _build_mobile_controls(layer: CanvasLayer) -> void:
