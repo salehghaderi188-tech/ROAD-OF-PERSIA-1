@@ -245,7 +245,8 @@ func _showroom() -> void:
 					continue
 				var display_name := str(item.get("display_name", item.get("name", "VEHICLE")))
 				var label := "%s    |    %s" % [display_name, str(item.get("class", "Unclassified"))]
-				_button(list, label, func(): _vehicle_details(i))
+				var vehicle_index := i
+				_button(list, label, func(): _vehicle_details(vehicle_index))
 		class_filter.item_selected.connect(func(index: int): rebuild_list.call(class_filter.get_item_text(index)))
 		rebuild_list.call("همه کلاس‌ها")
 	_button(root, "باز کردن گاراژ سه‌بعدی", _garage)
@@ -482,7 +483,8 @@ func _apply_tuning_to_player() -> void:
 	player.max_speed = base_speed * (1.0 + float(tune_levels.engine) * 0.035)
 	player.steering_strength = base_steering * (1.0 + float(tune_levels.handling) * 0.055)
 	player.braking = base_braking * (1.0 + float(tune_levels.brakes) * 0.10)
-	player.nitro_amount = minf(100.0, player.nitro_amount + float(tune_levels.nitro) * 3.0)
+	player.nitro_drain_rate = 22.0 * (1.0 - float(tune_levels.nitro) * 0.055)
+	player.nitro_recharge_rate = 7.5 * (1.0 + float(tune_levels.nitro) * 0.18)
 
 func _select_garage_vehicle() -> void:
 	if garage_entries.is_empty() or player == null:
