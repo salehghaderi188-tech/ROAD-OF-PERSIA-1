@@ -65,10 +65,12 @@ func _build_environment() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.55,0.62,0.72)
-	env.ambient_light_energy = 0.86
+	env.ambient_light_energy = 1.0
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 1.15
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
-	env.fog_density = 0.0012
+	env.fog_density = 0.0010
 	env.fog_light_color = Color(0.55,0.48,0.42)
 	world_env.environment = env
 	add_child(world_env)
@@ -349,7 +351,7 @@ func _build_hud() -> void:
 	layer.add_child(menu_btn)
 
 	# Touch HUD is intentionally hidden on desktop/web builds.
-	if OS.has_feature("mobile") or DisplayServer.is_touchscreen_available():
+	if OS.has_feature("android") or OS.has_feature("ios"):
 		_touch_button(layer, "◀", Vector2(26, -122), "steer_left", false, Vector2(118, 104))
 		_touch_button(layer, "▶", Vector2(158, -122), "steer_right", false, Vector2(118, 104))
 		_touch_button(layer, "DRIFT", Vector2(92, -238), "handbrake", false, Vector2(118, 92))
