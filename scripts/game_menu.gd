@@ -210,6 +210,7 @@ func _garage() -> void:
 
 	garage_preview_viewport = SubViewport.new()
 	garage_preview_viewport.size = Vector2i(960, 480)
+	garage_preview_viewport.own_world_3d = true
 	garage_preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	viewport_container.add_child(garage_preview_viewport)
 
