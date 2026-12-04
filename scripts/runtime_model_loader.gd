@@ -60,23 +60,28 @@ static func load_module_model(path: String, cache_name: String) -> Node3D:
 	return generated
 
 static func fit_model_to_length(model: Node3D, target_length: float) -> void:
+	# Vehicle source files are unit-normalized. Uniform scaling makes the body
+	# nearly square and too wide. Fit to realistic vehicle dimensions instead.
+	fit_model_to_dimensions(model, target_length * 0.45, target_length * 0.30, target_length)
+
+static func fit_model_to_dimensions(model: Node3D, target_width: float, target_height: float, target_length: float) -> void:
 	var bounds := _bounds(model, Transform3D.IDENTITY)
-	var horizontal_span := maxf(bounds.size.x, bounds.size.z)
-	if horizontal_span < 0.0001 or bounds.size.y < 0.0001:
+	if bounds.size.x < 0.0001 or bounds.size.y < 0.0001 or bounds.size.z < 0.0001:
 		push_warning("Vehicle model has no measurable 3D mesh bounds.")
 		return
 
-	# Normalize by the vehicle's horizontal footprint, not by its tallest axis.
-	# This prevents wings/spoilers or tall accessories from making the car tiny.
-	var factor := target_length / horizontal_span
-	model.scale = Vector3.ONE * factor
-
-	# Center the car left/right and front/back, while placing its lowest point
-	# on local ground Y=0 instead of centering the entire model vertically.
+	# Source GLBs use X=width, Y=height, Z=length. Per-axis fitting corrects
+	# the near-cubic unit bounds while keeping the car grounded and centered.
+	var fit_scale := Vector3(
+		target_width / bounds.size.x,
+		target_height / bounds.size.y,
+		target_length / bounds.size.z
+	)
+	model.scale = fit_scale
 	model.position = Vector3(
-		-(bounds.position.x + bounds.size.x * 0.5) * factor,
-		-bounds.position.y * factor,
-		-(bounds.position.z + bounds.size.z * 0.5) * factor
+		-(bounds.position.x + bounds.size.x * 0.5) * fit_scale.x,
+		-bounds.position.y * fit_scale.y,
+		-(bounds.position.z + bounds.size.z * 0.5) * fit_scale.z
 	)
 
 static func _bounds(node: Node, parent_transform: Transform3D) -> AABB:
