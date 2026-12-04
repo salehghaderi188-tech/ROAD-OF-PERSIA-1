@@ -237,9 +237,13 @@ func _open_vehicle_showroom(index: int) -> void:
 	_showroom()
 
 func _showroom() -> void:
-	var root := _page("GARAGE / گاراژ سه‌بعدی")
-	garage_entries.clear()
-	garage_index = 0
+	var root := _page("3D SHOWROOM / شخصی‌سازی و تیونینگ")
+	var selected_item: Dictionary = garage_entries[garage_index]
+	var showroom_title := Label.new()
+	showroom_title.text = "%s  |  %s" % [str(selected_item.get("name", "VEHICLE")), str(selected_item.get("class", "Vehicle"))]
+	showroom_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	showroom_title.add_theme_font_size_override("font_size", 22)
+	root.add_child(showroom_title)
 
 	var viewport_container := SubViewportContainer.new()
 	viewport_container.custom_minimum_size = Vector2(0, 300)
