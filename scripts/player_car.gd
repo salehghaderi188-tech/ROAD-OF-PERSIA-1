@@ -14,6 +14,7 @@ var nitro_amount := 100.0
 var _visual_root: Node3D
 
 func _ready() -> void:
+	_load_saved_tuning()
 	_build_vehicle_visual()
 	_create_collision()
 
@@ -61,7 +62,7 @@ func _build_vehicle_visual() -> void:
 	if ResourceLoader.exists(vehicle_model_path):
 		var resource = load(vehicle_model_path)
 		if resource is PackedScene:
-			model = resource.instantiate()
+			model = resource.instantiate() as Node3D
 	if model:
 		_visual_root.add_child(model)
 		_fit_model_to_vehicle(model)
@@ -124,3 +125,10 @@ func _add_box(label: String, pos: Vector3, dimensions: Vector3, tint: Color) -> 
 	mesh_instance.material_override = material
 	mesh_instance.position = pos
 	_visual_root.add_child(mesh_instance)
+
+func _load_saved_tuning() -> void:
+	var config := ConfigFile.new()
+	if config.load("user://vehicle_tuning.cfg") == OK:
+		var level := int(config.get_value("tuning", vehicle_model_path, 0))
+		acceleration *= 1.0 + float(level) * 0.045
+		max_speed *= 1.0 + float(level) * 0.035
