@@ -1,11 +1,11 @@
 {
-  "schema_version": 1,
-  "units": "meters (target normalization applied at runtime)",
+  "schema_version": 2,
+  "units": "meters; models are normalized from horizontal mesh bounds and grounded at runtime",
   "models": [
-    {"id":"yuz_sport","name":"YUZ SPORT","class":"Sport","source":"res://یوز اسپرت .glb","backup":"res://yuz.js"},
-    {"id":"yuz_tuning","name":"YUZ TUNING","class":"Sport / Tuning","source":"res://یوز تیونینگ .glb","backup":"res://yuzT.js"},
+    {"id":"yuz_sport","name":"YUZ SPORT","class":"Sport","source":"res:// یوز اسپرت .glb","backup":"res://yuz.js"},
+    {"id":"yuz_tuning","name":"YUZ TUNING","class":"Sport / Tuning","source":"res:// یوز تیونینگ .glb","backup":"res://yuzT.js"},
     {"id":"zanbour","name":"ZANBOUR","class":"City / Sport","source":"res:// زنبور  (1).glb","backup":"res://zanbour.js"},
-    {"id":"shahin","name":"SHAHIN","class":"Sport","source":"res:// شاهین .glb"},
+    {"id":"shahin","name":"SHAHIN","class":"Sport","source":"res:// شاهین .glb","backup":"res://palang.js"},
     {"id":"golden_eagle","name":"GOLDEN EAGLE","class":"Sport","source":"res:// عقاب طلایی .glb"},
     {"id":"turtle","name":"TURTLE","class":"Off-road","source":"res:// لاک پشت .glb"},
     {"id":"fly","name":"FLY","class":"City","source":"res:// مگس .glb"},
@@ -14,5 +14,5 @@
     {"id":"mountain","name":"KOOH","class":"Off-road","source":"res:// کوه .glb"},
     {"id":"boar","name":"BOAR","class":"Off-road","source":"res:// گراز .glb"}
   ],
-  "notes": "Source files are present in the repository tree. Each asset still requires import and visual validation in the target Godot editor before being marked approved."
+  "notes": "Paths intentionally preserve the leading spaces present in the source filenames. All assets require visual review and per-model orientation/material validation in Godot."
 }
