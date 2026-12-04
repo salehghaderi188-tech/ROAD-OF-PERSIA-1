@@ -182,7 +182,7 @@ func _build_city_building(side: float, z: float, index: int) -> void:
 	var balcony_material := StandardMaterial3D.new()
 	balcony_material.albedo_color = Color(0.67, 0.64, 0.57)
 	balcony_material.roughness = 0.8
-	var front_x := side * (16.0 + width)
+	var front_x := side * 16.0
 	for floor_index in range(floors):
 		var y := 1.35 + float(floor_index) * 3.15
 		for window_index in range(2):
