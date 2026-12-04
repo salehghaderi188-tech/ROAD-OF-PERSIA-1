@@ -8,7 +8,7 @@
 - Added AI-agent safety and project-editing rules.
 - Added GitHub Actions workflow for headless Godot import and launch.
 - Added a dedicated 3D garage scene and script.
-- Added garage class filtering, catalog selection, specification display, and saved prototype tuning levels.
+- Added garage class filtering, catalog selection, specification display, automatic GLB preview fitting, and saved prototype tuning levels.
 - Added main menu scene and navigation to driving and garage.
 - Set the project startup scene to the main menu.
 - Added persistent master-volume setting.
