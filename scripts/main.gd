@@ -6,7 +6,7 @@ var player: PlayerCar
 var speed_label: Label
 var nitro_label: Label
 var day_light: DirectionalLight3D
-var time_of_day := 0.28
+var time_of_day := 0.28\nvar camera_mode_label: Label
 
 func _ready() -> void:
 	_setup_input()
@@ -161,3 +161,18 @@ func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, act
 	button.button_down.connect(func(): Input.action_press(action))
 	button.button_up.connect(func(): Input.action_release(action))
 	layer.add_child(button)
+
+func _cycle_camera() -> void:
+	if player == null:
+		return
+	var cameras: Array = player.get_meta("camera_nodes", [])
+	if cameras.is_empty():
+		return
+	var current_index := 0
+	for i in range(cameras.size()):
+		if (cameras[i] as Camera3D).current:
+			current_index = i
+			break
+	var next_index := (current_index + 1) % cameras.size()
+	for i in range(cameras.size()):
+		(cameras[i] as Camera3D).current = i == next_index
