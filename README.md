@@ -2,7 +2,7 @@
 
 Godot 4.7.2 target | Android/iOS landscape controls | GL Compatibility
 
-This is a repair branch for the existing v0.10 project, not a new game restart. Earlier release branches remain unchanged.
+This is a repair branch for the existing v0.10 project, not a new game restart. Earlier release branches remain unchanged. This commit repairs the actual garage inventory path and model brand-mark removal; it does not claim a finished photorealistic world or physical-phone validation.
 
 ## What changed in this repair pass
 
@@ -10,8 +10,8 @@ This is a repair branch for the existing v0.10 project, not a new game restart. 
 - The vehicle collection is a separate catalogue page showing only the vehicle name, class and game-performance specifications.
 - The 3D showroom is a separate page with a rotating SubViewport model preview.
 - The showroom includes body-paint presets and live tuning sliders for engine power, brakes, handling and top speed.
-- The model list is populated from the manifest and also scans root-level GLB files as a recovery path.
-- R badge/logo nodes are removed when their imported node names identify them; the fallback vehicle no longer adds an R emblem.
+- The model list validates every manifest path before displaying it, uses a valid backup when the primary GLB is absent, and scans root-level GLB/GLTF/JS files for additional vehicles.
+- Vehicle logo, emblem, badge and standalone R-mark nodes are removed from the imported model hierarchy and showroom preview.
 - Vehicle statistics in the catalogue are game-balancing values, not certified real-world specifications.
 
 ### Driving controls
