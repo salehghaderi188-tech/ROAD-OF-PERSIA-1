@@ -3,7 +3,8 @@
 config_version=5
 
 [application]
-config/name="ROAD OF PERSIA-1"
+config/name="ROAD OF PERSIA | جاده‌های پارس"
+config/version="0.10.0"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
