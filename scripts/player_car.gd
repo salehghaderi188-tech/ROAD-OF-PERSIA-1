@@ -14,6 +14,7 @@ var gyro_sensitivity := 0.55
 var steering_mode := "Touch"
 var selected_model_path := "res:// یوز اسپرت .glb"
 var visual_root: Node3D
+var vehicle_model_loaded := false
 var wheel_nodes: Array[Node3D] = []
 var steer_smoothed := 0.0
 
@@ -26,6 +27,7 @@ func _ready() -> void:
 	add_child(collision)
 	if not set_vehicle_model(selected_model_path):
 		_build_fallback()
+		vehicle_model_loaded = false
 
 func _physics_process(delta: float) -> void:
 	var throttle := Input.get_action_strength("accelerate")
@@ -72,6 +74,7 @@ func set_vehicle_model(path: String) -> bool:
 	wheel_nodes.clear()
 	_collect_wheels(model)
 	selected_model_path=path
+	vehicle_model_loaded = true
 	return true
 
 func _collect_wheels(root: Node) -> void:
