@@ -80,7 +80,7 @@ func set_vehicle_model(path: String) -> bool:
 	visual_root = Node3D.new()
 	visual_root.name = "VehicleVisual"
 	add_child(visual_root)
-	MODEL_LOADER.fit_model_to_length(model, 4.4)
+	MODEL_LOADER.fit_model_to_dimensions(model, 1.95, 1.32, 4.4)
 	model.position.y += 0.025
 	visual_root.add_child(model)
 	wheel_nodes.clear()
