@@ -38,7 +38,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 
-	var player := instance.get_node_or_null("R01_CHEETAH") as PlayerCar
+	var player := instance.get_node_or_null("PLAYER_VEHICLE") as PlayerCar
 	if player == null:
 		push_error("Smoke test failed: player car node was not created.")
 		instance.queue_free()
