@@ -12,7 +12,7 @@ var nitro_amount := 100.0
 var gyro_enabled := false
 var gyro_sensitivity := 0.55
 var steering_mode := "Touch"
-var selected_model_path := "res:// یوز اسپرت .glb"
+var selected_model_path := "res://yuz.js"
 var visual_root: Node3D
 var vehicle_model_loaded := false
 var wheel_nodes: Array[Node3D] = []
@@ -118,8 +118,12 @@ func _apply_paint_to_model(node: Node, color: Color) -> void:
 
 func _strip_brand_marks(root: Node) -> void:
 	for child in root.get_children():
-		var child_name := child.name.to_lower()
-		if "rbadge" in child_name or "r_logo" in child_name or "rop_mark" in child_name or "r_emblem" in child_name:
+		var child_name := child.name.to_lower().replace("-", "_").replace(" ", "_")
+		var is_brand_mark := (
+			"logo" in child_name or "emblem" in child_name or "badge" in child_name
+			or "brand_mark" in child_name or child_name == "r" or child_name == "rop_mark"
+		)
+		if is_brand_mark:
 			child.queue_free()
 		else:
 			_strip_brand_marks(child)
