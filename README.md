@@ -1,38 +1,43 @@
-# ROAD OF PERSIA — v0.10 repair and audit build
+# ROAD OF PERSIA — v0.10 functional garage and world repair
 
-Godot 4.x | Target editor: Godot 4.7.2 | Android landscape | GL Compatibility
+Godot 4.7.2 target | Android/iOS landscape controls | GL Compatibility
 
-This branch continues the existing v0.10 project. It does not replace or delete the earlier v0.9 or v0.10 release branches.
+This is a repair branch for the existing v0.10 project, not a new game restart. Earlier release branches remain unchanged.
 
-## Open the correct project root
-Import the repository folder that contains this `project.godot` file. Do not open a nested asset folder or a second copy of `road_of_persia_010`.
+## What changed in this repair pass
 
-## Toolkit locations
-- `addons/rop_devtools/`: Godot editor plugin (enabled in `project.godot`).
-- `agents/`: seven role prompts and development contracts.
-- `skills/`: repeatable checklists for Godot, vehicles, world chunks and mobile release.
-- `tools/`: audit scripts and project helper tools.
-- `docs/PROJECT_STRUCTURE_FA.md`: Persian explanation of the project tree.
-- `assets/vehicles/vehicle_manifest.json`: exact model source paths.
+### Vehicle collection and showroom
+- The vehicle collection is a separate catalogue page showing only the vehicle name, class and game-performance specifications.
+- The 3D showroom is a separate page with a rotating SubViewport model preview.
+- The showroom includes body-paint presets and live tuning sliders for engine power, brakes, handling and top speed.
+- The model list is populated from the manifest and also scans root-level GLB files as a recovery path.
+- R badge/logo nodes are removed when their imported node names identify them; the fallback vehicle no longer adds an R emblem.
+- Vehicle statistics in the catalogue are game-balancing values, not certified real-world specifications.
 
-There is no `project_settings/` directory. Godot project settings are stored in `project.godot` and edited through Project → Project Settings.
+### Driving controls
+- Native Android/iOS builds show the touch HUD; desktop and web builds do not.
+- Left/right steering, gas, brake/reverse, nitro and drift/handbrake have larger touch targets and labels.
+- Keyboard actions remain available for desktop testing.
 
-## Run the editor audits
-1. Open Project → Project Settings → Plugins and confirm **ROAD OF PERSIA DevTools** is enabled.
-2. Use Project → Tools → **ROAD OF PERSIA: Audit Project**.
-3. Use Project → Tools → **ROAD OF PERSIA: Audit Vehicle Assets**.
-4. Read the Output panel for missing files and script errors.
+### Environment
+- Replaced the blank blockout street with a more detailed procedural Tehran-style street: asphalt surface variation, lane markings, curbs, sidewalks, building facades, windows, shopfronts, trees, streetlights and distant Alborz silhouettes.
+- The scene is still a procedural visual-development environment. It is not yet a photogrammetry/PBR-quality reproduction of Tehran.
+- Final realism depends on the quality, orientation, materials and topology of each imported GLB model and on visual review on the target phone.
 
-The files in `agents/` and `skills/` are prompt/checklist resources for assisted development, not autonomous agents running inside Godot.
+## Open the correct project
+Open the repository root containing `project.godot`. Do not open a nested assets folder.
 
-## v0.10 repair work in this branch
-- Default player model now points to the exact YUZ Sport GLB filename in the repository.
-- Manifest paths preserve leading spaces in the source filenames.
-- Vehicle normalization uses horizontal footprint bounds and grounds the model instead of scaling by the tallest dimension.
-- Camera distance, field of view and vehicle starting height have been adjusted for a larger, grounded on-screen car.
-- Garage has a 3D SubViewport preview, model rotation, previous/next navigation and selection for driving.
-- Vehicle asset audit checks manifest entries, source existence and GLB file headers.
-- Headless smoke test checks the manifest paths and whether the default YUZ GLB actually loaded.
+## Toolkit folders
+- `addons/rop_devtools/`: Godot editor plugin.
+- `agents/`: role prompts and development contracts.
+- `skills/`: repeatable development checklists.
+- `tools/`: project and asset audit helpers.
+- `assets/vehicles/vehicle_manifest.json`: model paths and game specifications.
+- `scripts/`: runtime code.
+- `scenes/`: main scene.
+- `tests/`: headless smoke test.
 
-## Validation status
-The GitHub Actions workflow runs editor import and the expanded headless smoke test. A passing CI result still does not certify visual quality on the Android phone. Each model needs visual review for orientation, wheels, materials and scale; the environment remains a procedural test world, not a finished photorealistic Tehran map.
+There is no `project_settings/` folder. Project settings are stored in `project.godot` and edited through Project → Project Settings.
+
+## Validation
+GitHub Actions is configured to use the Godot 4.7.2 CI image to avoid the previous 4.3 editor crash. A successful headless import/smoke test does not replace visual validation on Android. The showroom, paint material matching, model orientation and mobile frame rate must still be checked in the actual Godot Android run.
