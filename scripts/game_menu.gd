@@ -322,6 +322,8 @@ func _showroom() -> void:
 	_button(root, "بازگشت به منوی اصلی", _build_main_menu)
 
 func _load_vehicle_manifest() -> void:
+	if not garage_entries.is_empty():
+		return
 	var manifest_path := "res://assets/vehicles/vehicle_manifest.json"
 	if FileAccess.file_exists(manifest_path):
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(manifest_path))
@@ -377,10 +379,12 @@ func _load_garage_preview() -> void:
 		garage_status_label.text = str(item.get("name", path)) + " — خطا در بارگذاری مدل؛ فایل و Import را بررسی کنید."
 		return
 
-	MODEL_LOADER.fit_model_to_length(model, 4.3)
+	MODEL_LOADER.fit_model_to_length(model, 5.0)
 	model.position.y += 0.025
+	_strip_preview_brand_marks(model)
 	garage_preview_root.add_child(model)
 	garage_preview_model = model
+	_apply_preview_paint(model, garage_paint_colors[garage_paint_index])
 	garage_status_label.text = "%s  |  %s  |  %d / %d" % [
 		str(item.get("name", path)),
 		str(item.get("class", "Vehicle")),
@@ -399,7 +403,9 @@ func _select_garage_vehicle() -> void:
 		if backup != "":
 			loaded = player.set_vehicle_model(backup)
 	if loaded:
-		_notice(str(item.get("name", "Vehicle")), "مدل انتخاب شد و برای رانندگی فعال شد.")
+		player.apply_paint(garage_paint_colors[garage_paint_index])
+		_apply_garage_tuning()
+		_notice(str(item.get("name", "Vehicle")), "خودرو و تنظیمات انتخاب شدند.")
 	else:
 		_notice("خطای مدل", "این مدل بارگذاری نشد. پیام‌های Import و خطایابی Godot را بررسی کنید.")
 
