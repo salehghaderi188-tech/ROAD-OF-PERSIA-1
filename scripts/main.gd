@@ -65,6 +65,7 @@ func _clear_ui() -> void:
 	garage_viewport = null
 
 func _show_main_menu() -> void:
+	_remove_world()
 	current_screen = "menu"
 	_clear_ui()
 	var background := ColorRect.new()
@@ -100,6 +101,7 @@ func _show_main_menu() -> void:
 	_add_menu_button(column, "راهنمای کنترل", func(): _show_controls_help())
 
 func _show_car_list() -> void:
+	_remove_world()
 	current_screen = "cars"
 	_clear_ui()
 	var panel := _screen_panel("انتخاب خودرو و مشخصات")
@@ -137,6 +139,7 @@ func _show_car_list() -> void:
 	panel.add_child(back)
 
 func _show_garage() -> void:
+	_remove_world()
 	current_screen = "garage"
 	_clear_ui()
 	var panel := _screen_panel("گاراژ | نمایش سه‌بعدی و شخصی‌سازی")
@@ -262,6 +265,7 @@ func _apply_color_recursive(node: Node, color: Color) -> void:
 		_apply_color_recursive(child, color)
 
 func _show_controls_help() -> void:
+	_remove_world()
 	current_screen = "help"
 	_clear_ui()
 	var panel := _screen_panel("راهنمای کنترل")
@@ -311,9 +315,7 @@ func _add_menu_button(parent: VBoxContainer, caption: String, callback: Callable
 func _start_race() -> void:
 	current_screen = "race"
 	_clear_ui()
-	for child in get_children():
-		if child != ui_layer:
-			child.queue_free()
+	_remove_world()
 	_build_environment()
 	_build_road_and_scenery()
 	_spawn_player()
@@ -349,7 +351,6 @@ func _build_road_and_scenery() -> void:
 	var road_mesh := PlaneMesh.new()
 	road_mesh.size = Vector2(18, 260)
 	road.mesh = road_mesh
-	road.rotation.x = -PI / 2.0
 	road.position = Vector3(0, 0.0, -115)
 	var asphalt := StandardMaterial3D.new()
 	asphalt.albedo_color = Color(0.105, 0.115, 0.125)
@@ -368,7 +369,6 @@ func _build_road_and_scenery() -> void:
 	var ground_mesh := PlaneMesh.new()
 	ground_mesh.size = Vector2(500, 500)
 	ground.mesh = ground_mesh
-	ground.rotation.x = -PI / 2.0
 	ground.position = Vector3(0, -0.24, -110)
 	var ground_mat := StandardMaterial3D.new()
 	ground_mat.albedo_color = Color(0.24, 0.22, 0.18)
@@ -430,7 +430,6 @@ func _spawn_player() -> void:
 	player.steering_strength *= tuning_handling
 	add_child(player)
 	player.position = Vector3(0, 0.7, 0)
-	player.set_body_color(body_color)
 
 	var rig := Node3D.new()
 	rig.name = "ChaseCameraRig"
@@ -505,3 +504,9 @@ func _show_pause_menu() -> void:
 	var home := _button("منوی اصلی", 20, Vector2(210, 64))
 	home.pressed.connect(_show_main_menu)
 	panel.add_child(home)
+
+func _remove_world() -> void:
+	for child in get_children():
+		if child != ui_layer:
+			child.queue_free()
+	player = null
