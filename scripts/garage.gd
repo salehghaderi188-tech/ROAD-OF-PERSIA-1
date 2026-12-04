@@ -16,7 +16,7 @@ var car_list: VBoxContainer
 var torque_level := 0
 var handling_level := 0
 var suspension_level := 0
-var base_stats: Dictionary = {}
+var base_stats: Dictionary = {}\nconst SELECTION_PATH := "user://garage_selection.cfg"
 
 func _ready() -> void:
 	_load_tuning()
@@ -184,7 +184,7 @@ func _on_class_selected(index: int) -> void:
 	_refresh_car_list()
 
 func _select_car(index: int) -> void:
-	selected_index = clampi(index, 0, CarCatalog.CARS.size() - 1)
+	selected_index = clampi(index, 0, CarCatalog.CARS.size() - 1)\n\tvar selection := ConfigFile.new()\n\tselection.set_value("garage", "selected_index", selected_index)\n\tselection.save(SELECTION_PATH)
 	var car: Dictionary = CarCatalog.get_car(selected_index)
 	title_label.text = str(car["name"])
 	if car_model:
