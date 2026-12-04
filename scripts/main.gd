@@ -188,7 +188,7 @@ func _show_garage() -> void:
 	var packed := load(str(car.path)) as PackedScene
 	if packed != null:
 		garage_model = packed.instantiate()
-		garage_model.scale = Vector3.ONE * float(car.scale)
+		garage_model.scale = Vector3.ONE * _model_fit_scale(garage_model, float(car.scale))
 		garage_model.position.y = 0.0
 		garage_world.add_child(garage_model)
 		_apply_color_recursive(garage_model, body_color)
@@ -515,3 +515,22 @@ func _remove_world() -> void:
 		if child != ui_layer:
 			child.queue_free()
 	player = null
+
+func _model_fit_scale(root: Node, base_scale: float) -> float:
+	var mesh_node := _find_first_mesh(root)
+	if mesh_node == null or mesh_node.mesh == null:
+		return base_scale
+	var bounds := mesh_node.get_aabb()
+	var horizontal_length := maxf(bounds.size.x, bounds.size.z)
+	if horizontal_length <= 0.001:
+		return base_scale
+	return base_scale * clampf(4.2 / horizontal_length, 0.03, 80.0)
+
+func _find_first_mesh(node: Node) -> MeshInstance3D:
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		return node as MeshInstance3D
+	for child in node.get_children():
+		var found := _find_first_mesh(child)
+		if found != null:
+			return found
+	return null
