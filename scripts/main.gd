@@ -63,6 +63,8 @@ func _clear_ui() -> void:
 		child.queue_free()
 	garage_model = null
 	garage_viewport = null
+	speed_label = null
+	nitro_label = null
 
 func _show_main_menu() -> void:
 	_remove_world()
