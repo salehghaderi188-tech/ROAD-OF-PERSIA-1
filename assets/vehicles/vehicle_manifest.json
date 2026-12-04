@@ -19,7 +19,7 @@
       "drivetrain": "AWD",
       "handling": 94,
       "base_acceleration": 28,
-      "base_max_speed_kmh": 58,
+      "base_max_speed_kmh": 320,
       "base_braking": 42,
       "base_steering": 1.9
     },
@@ -38,7 +38,7 @@
       "drivetrain": "AWD",
       "handling": 96,
       "base_acceleration": 32,
-      "base_max_speed_kmh": 64,
+      "base_max_speed_kmh": 350,
       "base_braking": 45,
       "base_steering": 2
     },
@@ -57,7 +57,7 @@
       "drivetrain": "RWD",
       "handling": 86,
       "base_acceleration": 22,
-      "base_max_speed_kmh": 44,
+      "base_max_speed_kmh": 245,
       "base_braking": 38,
       "base_steering": 1.8
     },
@@ -75,7 +75,7 @@
       "drivetrain": "AWD",
       "handling": 91,
       "base_acceleration": 26,
-      "base_max_speed_kmh": 56,
+      "base_max_speed_kmh": 310,
       "base_braking": 41,
       "base_steering": 1.9
     },
@@ -93,7 +93,7 @@
       "drivetrain": "AWD",
       "handling": 90,
       "base_acceleration": 29,
-      "base_max_speed_kmh": 61,
+      "base_max_speed_kmh": 340,
       "base_braking": 43,
       "base_steering": 1.85
     },
@@ -111,7 +111,7 @@
       "drivetrain": "4WD",
       "handling": 82,
       "base_acceleration": 19,
-      "base_max_speed_kmh": 42,
+      "base_max_speed_kmh": 190,
       "base_braking": 48,
       "base_steering": 1.5
     },
@@ -129,7 +129,7 @@
       "drivetrain": "FWD",
       "handling": 88,
       "base_acceleration": 21,
-      "base_max_speed_kmh": 46,
+      "base_max_speed_kmh": 225,
       "base_braking": 39,
       "base_steering": 1.8
     },
@@ -147,7 +147,7 @@
       "drivetrain": "FWD",
       "handling": 90,
       "base_acceleration": 20,
-      "base_max_speed_kmh": 44,
+      "base_max_speed_kmh": 210,
       "base_braking": 38,
       "base_steering": 1.9
     },
@@ -165,7 +165,7 @@
       "drivetrain": "RWD",
       "handling": 92,
       "base_acceleration": 27,
-      "base_max_speed_kmh": 58,
+      "base_max_speed_kmh": 315,
       "base_braking": 42,
       "base_steering": 1.95
     },
@@ -183,7 +183,7 @@
       "drivetrain": "4WD",
       "handling": 84,
       "base_acceleration": 19.5,
-      "base_max_speed_kmh": 44,
+      "base_max_speed_kmh": 205,
       "base_braking": 49,
       "base_steering": 1.55
     },
@@ -201,7 +201,7 @@
       "drivetrain": "4WD",
       "handling": 86,
       "base_acceleration": 21,
-      "base_max_speed_kmh": 47,
+      "base_max_speed_kmh": 220,
       "base_braking": 47,
       "base_steering": 1.6
     }
