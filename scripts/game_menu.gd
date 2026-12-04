@@ -401,6 +401,8 @@ func _set_garage_paint(index: int) -> void:
 	garage_paint_index = clampi(index, 0, garage_paint_colors.size() - 1)
 	if is_instance_valid(garage_preview_model):
 		_apply_preview_paint(garage_preview_model, garage_paint_colors[garage_paint_index])
+	if player and not garage_entries.is_empty() and player.selected_model_path == str(garage_entries[garage_index].get("source", "")):
+		player.apply_paint(garage_paint_colors[garage_paint_index])
 
 func _apply_preview_paint(node: Node, color: Color) -> void:
 	if node is MeshInstance3D:
@@ -462,6 +464,8 @@ func _select_garage_vehicle() -> void:
 	var item: Dictionary = garage_entries[garage_index]
 	var path := str(item.get("source", ""))
 	var loaded := player.set_vehicle_model(path)
+	if loaded:
+		player.set_vehicle_specs(float(item.get("horsepower", 300)), float(item.get("weight_kg", 1500)), float(item.get("max_speed_kmh", 180)), float(item.get("acceleration_0_100", 7.5)))
 	if not loaded:
 		var backup := str(item.get("backup", ""))
 		if backup != "":
