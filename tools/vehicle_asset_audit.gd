@@ -10,13 +10,13 @@ func run_audit() -> Dictionary:
 		return report
 
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(manifest_path))
-	if not parsed is Dictionary or not parsed.has("models"):
+	if not (parsed is Dictionary) or not parsed.has("models"):
 		report.missing = 1
 		report.issues.append("ERROR: Vehicle manifest JSON is invalid or has no models array.")
 		return report
 
 	for item in parsed.get("models", []):
-		if not item is Dictionary:
+		if not (item is Dictionary):
 			report.missing += 1
 			report.issues.append("ERROR: Invalid vehicle entry in manifest.")
 			continue
