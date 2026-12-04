@@ -202,6 +202,41 @@ func _settings() -> void:
 	_apply_audio()
 
 func _garage() -> void:
+	_load_vehicle_manifest()
+	var root := _page("VEHICLE COLLECTION / فهرست خودروها")
+	var intro := Label.new()
+	intro.text = "نام، کلاس و مشخصات عملکردی خودروها. برای نمایش مدل سه‌بعدی، خودرو را انتخاب کن."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	root.add_child(intro)
+	if garage_entries.is_empty():
+		var empty := Label.new()
+		empty.text = "هیچ مدل GLB پیدا نشد. فایل‌های خودرو را در ریشه پروژه قرار بده."
+		root.add_child(empty)
+	for i in range(garage_entries.size()):
+		var item: Dictionary = garage_entries[i]
+		var card := PanelContainer.new()
+		root.add_child(card)
+		var stack := VBoxContainer.new()
+		card.add_child(stack)
+		var name_label := Label.new()
+		name_label.text = str(item.get("name", "VEHICLE"))
+		name_label.add_theme_font_size_override("font_size", 23)
+		stack.add_child(name_label)
+		var class_label := Label.new()
+		class_label.text = "CLASS  •  " + str(item.get("class", "Unclassified"))
+		stack.add_child(class_label)
+		var specs := Label.new()
+		specs.text = "قدرت: %s hp | سرعت: %s km/h | ۰ تا ۱۰۰: %s s | وزن: %s kg | انتقال نیرو: %s" % [str(item.get("horsepower", "—")), str(item.get("max_speed_kmh", "—")), str(item.get("acceleration_0_100", "—")), str(item.get("weight_kg", "—")), str(item.get("drivetrain", "—"))]
+		specs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		stack.add_child(specs)
+		_button(stack, "مشاهده در گاراژ سه‌بعدی", _open_vehicle_showroom.bind(i))
+	_button(root, "بازگشت به منوی اصلی", _build_main_menu)
+
+func _open_vehicle_showroom(index: int) -> void:
+	garage_index = clampi(index, 0, maxi(0, garage_entries.size() - 1))
+	_showroom()
+
+func _showroom() -> void:
 	var root := _page("GARAGE / گاراژ سه‌بعدی")
 	garage_entries.clear()
 	garage_index = 0
