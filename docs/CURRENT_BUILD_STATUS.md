@@ -11,7 +11,7 @@
 - Added garage class filtering, catalog selection, specification display, automatic GLB preview fitting, and saved prototype tuning levels.
 - Added main menu scene and navigation to driving and garage.
 - Set the project startup scene to the main menu.
-- Added persistent master-volume setting.
+- Added persistent master-volume setting.\n- Connected the selected garage GLB model to the driving player when its resource loads.\n- Connected saved engine and handling upgrade levels to the driving controller's acceleration and steering parameters.\n- Added chase, hood and cockpit camera choices with an in-game camera-cycle button.
 - Documented the source asset inventory and current quality gates.
 
 ## Not yet verified
@@ -19,13 +19,13 @@
 - No successful GitHub Actions workflow run has been observed yet.
 - No physical Android device test has been performed.
 - GLB model appearance, scale, orientation, imported materials and performance remain unverified.
-- Tuning levels are persisted and reflected in garage statistics but are not yet applied to vehicle physics.
+- Engine and handling tuning levels now affect the prototype driving controller; suspension tuning is saved but is not yet connected to a suspension simulation.
 - The current driving scene remains a blockout with placeholder geometry.
 
 ## Next implementation sequence
 1. Obtain a clean Godot headless import and startup result.
 2. Inspect each GLB model and fix import/scale/material issues.
-3. Connect selected vehicle models and per-car tuning data to the driving controller.
+3. Validate imported vehicle model orientation, fit, collision and visual quality on device; finish suspension and per-car physics tuning.
 4. Build the Tehran–Alborz road/environment slice.
 5. Add camera modes, gyro steering, robust touch controls and audio buses.
 6. Add race events, traffic/rival AI, progression and Android export.
