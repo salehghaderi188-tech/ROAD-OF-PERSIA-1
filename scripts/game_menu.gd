@@ -345,31 +345,55 @@ func _showroom() -> void:
 func _load_vehicle_manifest() -> void:
 	if not garage_entries.is_empty():
 		return
+	var seen_sources: Dictionary = {}
 	var manifest_path := "res://assets/vehicles/vehicle_manifest.json"
 	if FileAccess.file_exists(manifest_path):
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(manifest_path))
 		if parsed is Dictionary:
-			for item in parsed.get("models", []):
-				if item is Dictionary:
-					var source := str(item.get("source", ""))
-					if source != "":
-						garage_entries.append(item.duplicate(true))
+			for raw_item in parsed.get("models", []):
+				if not raw_item is Dictionary:
+					continue
+				var item: Dictionary = raw_item.duplicate(true)
+				var source := str(item.get("source", ""))
+				var backup := str(item.get("backup", ""))
+				# Never show a catalogue entry whose model file is not actually in this build.
+				if source == "" or not FileAccess.file_exists(source):
+					if backup != "" and FileAccess.file_exists(backup):
+						source = backup
+					else:
+						continue
+				if seen_sources.has(source):
+					continue
+				item["source"] = source
+				garage_entries.append(item)
+				seen_sources[source] = true
+
+	# Recover additional models placed in the project root, including JS wrappers
+	# that contain an embedded GLB payload.
 	var dir := DirAccess.open("res://")
 	if dir:
 		dir.list_dir_begin()
 		var filename := dir.get_next()
 		while filename != "":
-			if not dir.current_is_dir() and filename.to_lower().ends_with(".glb"):
+			var lower := filename.to_lower()
+			var supported := lower.ends_with(".glb") or lower.ends_with(".gltf") or lower.ends_with(".js")
+			if not dir.current_is_dir() and supported:
 				var source_path := "res://" + filename
-				var found := false
-				for entry in garage_entries:
-					if str(entry.get("source", "")) == source_path:
-						found = true
-						break
-				if not found:
-					garage_entries.append({"id": filename.get_basename(), "name": filename.get_basename().strip_edges(), "class": "Unclassified", "source": source_path})
+				if not seen_sources.has(source_path):
+					var clean_name := filename.get_basename().strip_edges()
+					garage_entries.append({
+						"id": filename.get_basename(),
+						"name": clean_name,
+						"class": "Unclassified",
+						"source": source_path
+					})
+					seen_sources[source_path] = true
 			filename = dir.get_next()
 		dir.list_dir_end()
+
+	garage_entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return str(a.get("name", "")).to_lower() < str(b.get("name", "")).to_lower()
+	)
 func _step_garage(direction: int) -> void:
 	if garage_entries.is_empty():
 		return
@@ -421,8 +445,12 @@ func _apply_preview_paint(node: Node, color: Color) -> void:
 
 func _strip_preview_brand_marks(root: Node) -> void:
 	for child in root.get_children():
-		var child_name := child.name.to_lower()
-		if "rbadge" in child_name or "r_logo" in child_name or "rop_mark" in child_name or "r_emblem" in child_name:
+		var child_name := child.name.to_lower().replace("-", "_").replace(" ", "_")
+		var is_brand_mark := (
+			"logo" in child_name or "emblem" in child_name or "badge" in child_name
+			or "brand_mark" in child_name or child_name == "r" or child_name == "rop_mark"
+		)
+		if is_brand_mark:
 			child.queue_free()
 		else:
 			_strip_preview_brand_marks(child)
