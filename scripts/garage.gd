@@ -153,9 +153,9 @@ func _build_interface() -> void:
 	_add_tune_button(panel, "ارتقای تعلیق +۳٪", "suspension")
 
 	var back := Button.new()
-	back.text = "بازگشت به رانندگی"
+	back.text = "بازگشت به منو"
 	back.custom_minimum_size.y = 48
-	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
+	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/menu.tscn"))
 	panel.add_child(back)
 
 func _add_tune_button(parent: VBoxContainer, caption: String, kind: String) -> void:
@@ -200,7 +200,7 @@ func _select_car(index: int) -> void:
 				car_model.name = "SelectedVehicle"
 				preview_root.add_child(car_model)
 				car_model.position = Vector3.ZERO
-				car_model.scale = Vector3.ONE * float(car.get("scale", 1.0))
+				car_model.scale = Vector3.ONE * float(car.get("scale", 1.0))\n\t\t\t\t_fit_model_to_preview(car_model)
 		else:
 			info_label.text = "مدل خودرو قابل بارگذاری نیست:\n" + path
 	else:
@@ -243,3 +243,26 @@ func _load_tuning() -> void:
 		torque_level = int(config.get_value("tuning", "engine", 0))
 		handling_level = int(config.get_value("tuning", "handling", 0))
 		suspension_level = int(config.get_value("tuning", "suspension", 0))
+
+func _fit_model_to_preview(root: Node3D) -> void:
+	var bounds := AABB()
+	var has_bounds := false
+	var meshes := root.find_children("*", "MeshInstance3D", true, false)
+	for item in meshes:
+		var mesh_instance := item as MeshInstance3D
+		if mesh_instance == null or mesh_instance.mesh == null:
+			continue
+		var mesh_bounds: AABB = mesh_instance.global_transform * mesh_instance.get_aabb()
+		if not has_bounds:
+			bounds = mesh_bounds
+			has_bounds = true
+		else:
+			bounds = bounds.merge(mesh_bounds)
+	if not has_bounds:
+		return
+	var largest := maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
+	if largest <= 0.001:
+		return
+	var fit_scale := 4.6 / largest
+	root.scale *= fit_scale
+	root.position = Vector3(-bounds.get_center().x, -bounds.position.y, -bounds.get_center().z) * fit_scale
