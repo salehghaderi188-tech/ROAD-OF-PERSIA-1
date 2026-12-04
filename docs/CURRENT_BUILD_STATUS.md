@@ -18,7 +18,7 @@
 
 ## Not yet verified
 - No Godot executable was run in this editing environment.
-- No successful GitHub Actions workflow run has been observed yet.
+- GitHub Actions run #26 completed successfully for the three-environment commit: Godot 4.3 resource import and headless main-scene launch both passed. This validates project import/startup in CI, not visual rendering, vehicle handling or Android device performance.
 - No physical Android device test has been performed.
 - GLB model appearance, scale, orientation, imported materials and performance remain unverified.
 - Engine and handling tuning levels now affect the prototype driving controller; suspension tuning is saved but is not yet connected to a suspension simulation.
