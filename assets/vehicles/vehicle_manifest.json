@@ -5,7 +5,7 @@
     {"id":"yuz_sport","name":"YUZ SPORT","class":"Sport","source":"res:// یوز اسپرت .glb","backup":"res://yuz.js"},
     {"id":"yuz_tuning","name":"YUZ TUNING","class":"Sport / Tuning","source":"res:// یوز تیونینگ .glb","backup":"res://yuzT.js"},
     {"id":"zanbour","name":"ZANBOUR","class":"City / Sport","source":"res:// زنبور  (1).glb","backup":"res://zanbour.js"},
-    {"id":"shahin","name":"SHAHIN","class":"Sport","source":"res:// شاهین .glb","backup":"res://palang.js"},
+    {"id":"shahin","name":"SHAHIN","class":"Sport","source":"res:// شاهین .glb"},
     {"id":"golden_eagle","name":"GOLDEN EAGLE","class":"Sport","source":"res:// عقاب طلایی .glb"},
     {"id":"turtle","name":"TURTLE","class":"Off-road","source":"res:// لاک پشت .glb"},
     {"id":"fly","name":"FLY","class":"City","source":"res:// مگس .glb"},
