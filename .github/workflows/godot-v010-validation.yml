@@ -3,7 +3,6 @@ on:
   push:
     branches:
       - release/v0.10-test-build
-      - upgrade/v0.10-audit-vehicle-garage
       - development/ai-toolkit-v1
       - upgrade/v0.10-audit-vehicle-garage
   pull_request:
