@@ -97,10 +97,15 @@ func set_body_color(color: Color) -> void:
 func _apply_color_recursive(node: Node, color: Color) -> void:
 	if node is MeshInstance3D:
 		var mesh_node := node as MeshInstance3D
-		var material := StandardMaterial3D.new()
-		material.albedo_color = color
-		material.metallic = 0.62
-		material.roughness = 0.3
-		mesh_node.material_override = material
+		if mesh_node.mesh != null:
+			for surface in range(mesh_node.mesh.get_surface_count()):
+				var source := mesh_node.get_active_material(surface)
+				if source is StandardMaterial3D:
+					var material := (source as StandardMaterial3D).duplicate() as StandardMaterial3D
+					var base := material.albedo_color
+					var brightness := (base.r + base.g + base.b) / 3.0
+					if brightness > 0.22 and base.a > 0.5:
+						material.albedo_color = Color(color.r, color.g, color.b, base.a)
+						mesh_node.set_surface_override_material(surface, material)
 	for child in node.get_children():
 		_apply_color_recursive(child, color)
