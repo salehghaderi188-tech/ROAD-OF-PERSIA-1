@@ -19,6 +19,7 @@ var info_label: Label
 var title_label: Label
 var tune_label: Label
 var tune_level := 0
+var tuning_config := ConfigFile.new()
 
 func _ready() -> void:
 	_build_preview_world()
@@ -136,6 +137,10 @@ func _build_interface() -> void:
 
 func _show_vehicle(index: int) -> void:
 	selected = clampi(index, 0, VEHICLES.size() - 1)
+	if tuning_config.load("user://vehicle_tuning.cfg") == OK:
+		tune_level = int(tuning_config.get_value("tuning", VEHICLES[selected]["path"], 0))
+	else:
+		tune_level = 0
 	for child in preview_root.get_children():
 		child.queue_free()
 	var item: Dictionary = VEHICLES[selected]
@@ -186,4 +191,6 @@ func _bounds(node: Node) -> AABB:
 
 func _upgrade_tuning() -> void:
 	tune_level = mini(tune_level + 1, 5)
-	tune_label.text = "مرحله %d  |  افزایش آزمایشی توان" % tune_level
+	tuning_config.set_value("tuning", VEHICLES[selected]["path"], tune_level)
+	tuning_config.save("user://vehicle_tuning.cfg")
+	tune_label.text = "مرحله %d  |  ارتقای ذخیره‌شده موتور و سرعت" % tune_level
