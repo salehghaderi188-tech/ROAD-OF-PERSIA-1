@@ -230,7 +230,7 @@ func _garage() -> void:
 		specs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		stack.add_child(specs)
 		_button(stack, "مشاهده در گاراژ سه‌بعدی", _open_vehicle_showroom.bind(i))
-	_button(root, "بازگشت به منوی اصلی", _build_main_menu)
+	_button(root, "بازگشت به فهرست خودروها", _garage)
 
 func _open_vehicle_showroom(index: int) -> void:
 	garage_index = clampi(index, 0, maxi(0, garage_entries.size() - 1))
@@ -314,6 +314,26 @@ func _showroom() -> void:
 	else:
 		_load_garage_preview()
 
+	var paint_title := Label.new()
+	paint_title.text = "رنگ بدنه"
+	root.add_child(paint_title)
+	var paint_row := HBoxContainer.new()
+	root.add_child(paint_row)
+	for i in range(garage_paint_colors.size()):
+		var paint_button := Button.new()
+		paint_button.text = garage_paint_names[i]
+		paint_button.custom_minimum_size = Vector2(0, 46)
+		paint_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		paint_button.modulate = garage_paint_colors[i]
+		paint_button.pressed.connect(_set_garage_paint.bind(i))
+		paint_row.add_child(paint_button)
+	var tune_title := Label.new()
+	tune_title.text = "تیونینگ عملکردی"
+	root.add_child(tune_title)
+	_add_tuning_slider(root, "قدرت موتور", "power")
+	_add_tuning_slider(root, "قدرت ترمز", "brakes")
+	_add_tuning_slider(root, "فرمان‌پذیری", "handling")
+	_add_tuning_slider(root, "حداکثر سرعت", "top_speed")
 	var actions := HBoxContainer.new()
 	root.add_child(actions)
 	_button(actions, "قبلی", func(): _step_garage(-1))
