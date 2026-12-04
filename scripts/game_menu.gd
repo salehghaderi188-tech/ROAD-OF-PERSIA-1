@@ -361,6 +361,55 @@ func _step_garage(direction: int) -> void:
 	garage_index = posmod(garage_index + direction, garage_entries.size())
 	_load_garage_preview()
 
+func _add_tuning_slider(parent: Node, title: String, key: String) -> void:
+	var label := Label.new()
+	label.text = title + " / " + str(int(garage_tuning[key])) + "%"
+	parent.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = 75
+	slider.max_value = 150
+	slider.step = 1
+	slider.value = float(garage_tuning[key])
+	slider.custom_minimum_size = Vector2(0, 34)
+	slider.value_changed.connect(func(value: float):
+		garage_tuning[key] = value
+		label.text = title + " / " + str(int(value)) + "%"
+		_apply_garage_tuning()
+	)
+	parent.add_child(slider)
+
+func _apply_garage_tuning() -> void:
+	if player:
+		player.apply_tuning(float(garage_tuning["power"]) / 100.0, float(garage_tuning["brakes"]) / 100.0, float(garage_tuning["handling"]) / 100.0, float(garage_tuning["top_speed"]) / 100.0)
+
+func _set_garage_paint(index: int) -> void:
+	garage_paint_index = clampi(index, 0, garage_paint_colors.size() - 1)
+	if is_instance_valid(garage_preview_model):
+		_apply_preview_paint(garage_preview_model, garage_paint_colors[garage_paint_index])
+
+func _apply_preview_paint(node: Node, color: Color) -> void:
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		var node_name := node.name.to_lower()
+		if "body" in node_name or "paint" in node_name or "car_shell" in node_name or "chassis" in node_name:
+			if mesh_instance.mesh:
+				for surface in range(mesh_instance.mesh.get_surface_count()):
+					var source_material := mesh_instance.get_active_material(surface)
+					if source_material is StandardMaterial3D:
+						var material := (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
+						material.albedo_color = color
+						mesh_instance.set_surface_override_material(surface, material)
+	for child in node.get_children():
+		_apply_preview_paint(child, color)
+
+func _strip_preview_brand_marks(root: Node) -> void:
+	for child in root.get_children():
+		var child_name := child.name.to_lower()
+		if "rbadge" in child_name or "r_logo" in child_name or "rop_mark" in child_name or "r_emblem" in child_name:
+			child.queue_free()
+		else:
+			_strip_preview_brand_marks(child)
+
 func _load_garage_preview() -> void:
 	if garage_entries.is_empty() or not is_instance_valid(garage_preview_root):
 		return
