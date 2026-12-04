@@ -1,5 +1,7 @@
 extends CanvasLayer
 class_name RoadOfPersiaMenu
+
+const MODEL_LOADER = preload("res://scripts/runtime_model_loader.gd")
 var game: Node
 var player: PlayerCar
 var rig: Node3D
@@ -14,6 +16,12 @@ var camera_mode := "Chase"
 var weather := "Clear"
 var config := ConfigFile.new()
 var page: VBoxContainer
+var garage_entries: Array[Dictionary] = []
+var garage_index := 0
+var garage_preview_model: Node3D
+var garage_preview_root: Node3D
+var garage_preview_viewport: SubViewport
+var garage_status_label: Label
 
 func _ready() -> void:
 	layer = 10
@@ -42,6 +50,10 @@ func setup(g: Node,car: PlayerCar,camera_rig: Node3D,active_camera: Camera3D,lig
 	_apply_weather()
 	_apply_audio()
 	_build_main_menu()
+
+func _process(delta: float) -> void:
+	if visible and is_instance_valid(garage_preview_model):
+		garage_preview_model.rotate_y(delta * 0.42)
 
 func _clear() -> void:
 	for child in get_children():
@@ -186,20 +198,166 @@ func _settings() -> void:
 	_apply_audio()
 
 func _garage() -> void:
-	var root := _page("GARAGE / گاراژ")
-	var intro := Label.new()
-	intro.text="انتخاب خودرو از مدل‌های موجود در مخزن. در صورت خطای فایل، مدل آزمایشی باقی می‌ماند."
-	intro.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	root.add_child(intro)
-	var cars := [["R-01 YUZ SPORT","res://یوز اسپرت .glb"],["R-01 YUZ TUNING","res://یوز تیونینگ .glb"],["R-02 ZANBOUR","res:// زنبور  (1).glb"],["R-03 SHAHIN","res:// شاهین .glb"],["R-04 GOLDEN EAGLE","res:// عقاب طلایی .glb"],["R-05 TURTLE","res:// لاک پشت .glb"],["R-06 MAGAS","res:// مگس .glb"],["R-07 MOSQUITO","res:// پشه .glb"],["R-08 VULTURE","res:// کرکس .glb"],["R-09 KOoh","res:// کوه .glb"],["R-10 BOAR","res:// گراز .glb"],["R-11 YUZ JS BACKUP","res://yuz.js"],["R-12 PALANG JS","res://palang.js"],["R-13 AGHRAB JS","res://aghrab.js"],["R-14 AHU JS","res://ahu.js"],["R-15 GORG JS","res://gorg.js"],["R-16 KHERS JS","res://khers.js"],["R-17 MORCHE JS","res://morche.js"],["R-18 NAHANG JS","res://nahang.js"],["R-19 SNOWP JS","res://snowp.js"],["R-20 ZANBOUR JS","res://zanbour.js"],["R-21 YUZ TUNING JS","res://yuzT.js"]]
-	for item in cars:
-		var label: String=item[0]
-		var path: String=item[1]
-		_button(root,label,func():
-			var ok: bool=player.set_vehicle_model(path) if player else false
-			_notice(label,"مدل بارگذاری شد." if ok else "بارگذاری ناموفق؛ مدل جایگزین فعال است.")
-			)
-	_button(root,"BACK TO MAIN MENU",_build_main_menu)
+	var root := _page("GARAGE / گاراژ سه‌بعدی")
+	garage_entries.clear()
+	garage_index = 0
+
+	var viewport_container := SubViewportContainer.new()
+	viewport_container.custom_minimum_size = Vector2(0, 300)
+	viewport_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	viewport_container.stretch = true
+	root.add_child(viewport_container)
+
+	garage_preview_viewport = SubViewport.new()
+	garage_preview_viewport.size = Vector2i(960, 480)
+	garage_preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport_container.add_child(garage_preview_viewport)
+
+	var preview_world := Node3D.new()
+	garage_preview_viewport.add_child(preview_world)
+	var preview_environment := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.025, 0.04, 0.065)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.72, 0.78, 0.9)
+	env.ambient_light_energy = 1.0
+	preview_environment.environment = env
+	preview_world.add_child(preview_environment)
+
+	var preview_camera := Camera3D.new()
+	preview_camera.position = Vector3(0, 2.25, 6.8)
+	preview_camera.current = true
+	preview_camera.fov = 48.0
+	preview_camera.look_at(Vector3(0, 0.85, 0), Vector3.UP)
+	preview_world.add_child(preview_camera)
+
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-42, -28, 0)
+	key_light.light_energy = 1.8
+	key_light.shadow_enabled = true
+	preview_world.add_child(key_light)
+	var fill_light := OmniLight3D.new()
+	fill_light.position = Vector3(-3.0, 2.5, 2.0)
+	fill_light.light_color = Color(0.42, 0.62, 1.0)
+	fill_light.light_energy = 1.1
+	fill_light.omni_range = 10.0
+	preview_world.add_child(fill_light)
+
+	var floor := MeshInstance3D.new()
+	var floor_mesh := PlaneMesh.new()
+	floor_mesh.size = Vector2(16, 16)
+	floor.mesh = floor_mesh
+	floor.position.y = -0.045
+	var floor_mat := StandardMaterial3D.new()
+	floor_mat.albedo_color = Color(0.075, 0.09, 0.12)
+	floor_mat.roughness = 0.32
+	floor_mat.metallic = 0.25
+	floor.material_override = floor_mat
+	preview_world.add_child(floor)
+
+	garage_preview_root = Node3D.new()
+	preview_world.add_child(garage_preview_root)
+
+	garage_status_label = Label.new()
+	garage_status_label.text = "در حال خواندن فهرست مدل‌های سه‌بعدی..."
+	garage_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	root.add_child(garage_status_label)
+
+	_load_vehicle_manifest()
+	if garage_entries.is_empty():
+		garage_status_label.text = "هیچ مدل GLB قابل شناسایی پیدا نشد."
+	else:
+		_load_garage_preview()
+
+	var actions := HBoxContainer.new()
+	root.add_child(actions)
+	_button(actions, "قبلی", func(): _step_garage(-1))
+	_button(actions, "بعدی", func(): _step_garage(1))
+	_button(actions, "انتخاب برای رانندگی", _select_garage_vehicle)
+	_button(root, "بازگشت به منوی اصلی", _build_main_menu)
+
+func _load_vehicle_manifest() -> void:
+	var manifest_path := "res://assets/vehicles/vehicle_manifest.json"
+	if FileAccess.file_exists(manifest_path):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(manifest_path))
+		if parsed is Dictionary:
+			for item in parsed.get("models", []):
+				if item is Dictionary:
+					var source := str(item.get("source", ""))
+					var backup := str(item.get("backup", ""))
+					if source != "" and FileAccess.file_exists(source):
+						garage_entries.append(item)
+					elif backup != "" and FileAccess.file_exists(backup):
+						var backup_item := item.duplicate(true)
+						backup_item["source"] = backup
+						backup_item["name"] = str(item.get("name", "VEHICLE")) + " (JS backup)"
+						garage_entries.append(backup_item)
+
+	if garage_entries.is_empty():
+		var dir := DirAccess.open("res://")
+		if dir:
+			dir.list_dir_begin()
+			var filename := dir.get_next()
+			while filename != "":
+				if not dir.current_is_dir() and filename.to_lower().ends_with(".glb"):
+					garage_entries.append({
+						"name": filename.get_basename(),
+						"class": "Unclassified",
+						"source": "res://" + filename
+					})
+				filename = dir.get_next()
+			dir.list_dir_end()
+
+func _step_garage(direction: int) -> void:
+	if garage_entries.is_empty():
+		return
+	garage_index = posmod(garage_index + direction, garage_entries.size())
+	_load_garage_preview()
+
+func _load_garage_preview() -> void:
+	if garage_entries.is_empty() or not is_instance_valid(garage_preview_root):
+		return
+	if is_instance_valid(garage_preview_model):
+		garage_preview_model.queue_free()
+		garage_preview_model = null
+
+	var item: Dictionary = garage_entries[garage_index]
+	var path := str(item.get("source", ""))
+	var model := MODEL_LOADER.load_module_model(path, "garage_" + str(item.get("id", garage_index)))
+	if model == null:
+		var backup := str(item.get("backup", ""))
+		if backup != "" and FileAccess.file_exists(backup):
+			model = MODEL_LOADER.load_module_model(backup, "garage_backup_" + str(garage_index))
+	if model == null:
+		garage_status_label.text = str(item.get("name", path)) + " — خطا در بارگذاری مدل؛ فایل و Import را بررسی کنید."
+		return
+
+	MODEL_LOADER.fit_model_to_length(model, 4.3)
+	model.position.y += 0.025
+	garage_preview_root.add_child(model)
+	garage_preview_model = model
+	garage_status_label.text = "%s  |  %s  |  %d / %d" % [
+		str(item.get("name", path)),
+		str(item.get("class", "Vehicle")),
+		garage_index + 1,
+		garage_entries.size()
+	]
+
+func _select_garage_vehicle() -> void:
+	if garage_entries.is_empty() or player == null:
+		return
+	var item: Dictionary = garage_entries[garage_index]
+	var path := str(item.get("source", ""))
+	var loaded := player.set_vehicle_model(path)
+	if not loaded:
+		var backup := str(item.get("backup", ""))
+		if backup != "":
+			loaded = player.set_vehicle_model(backup)
+	if loaded:
+		_notice(str(item.get("name", "Vehicle")), "مدل انتخاب شد و برای رانندگی فعال شد.")
+	else:
+		_notice("خطای مدل", "این مدل بارگذاری نشد. پیام‌های Import و خطایابی Godot را بررسی کنید.")
 
 func _story() -> void:
 	var root := _page("SEASON 1 — THE BIRTH OF A DRIVER")
