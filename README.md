@@ -1,36 +1,52 @@
-# ROAD OF PERSIA-1 — The Birth of a Driver
+# ROAD OF PERSIA | جاده‌های پارس — نبض آسفالت
 
-**A 3D open-world mobile racing game set in Iran.** Season 1 begins in Tehran and Alborz and introduces the connected six-season world of Road of Persia.
+**Different Roads. One Destination.**
 
-## Technology
-- Godot 4
-- GDScript
-- Mobile-first landscape layout
-- GL Compatibility renderer for broad device support
+A Godot 4, Android-landscape 3D racing game project inspired by Iran's roads, landscapes and wildlife-themed original vehicle concepts.
 
 ## Open the project
-1. Install Godot 4.
-2. Download or clone this repository.
-3. Import the folder containing `project.godot`.
-4. Run `scenes/main.tscn`.
 
-Desktop test controls: W / Up = accelerate, S / Down = brake/reverse, A / Left = steer left, D / Right = steer right, Space = nitro. On-screen touch controls are included in the current blockout.
+1. Install Godot 4.3 or a compatible Godot 4 release.
+2. Download this branch or clone the repository.
+3. In Godot Project Manager, import the folder containing `project.godot`.
+4. Run the project. The main menu opens first.
+5. Choose **Garage** to inspect the GLB vehicle catalog or **Start Driving** to enter the current driving blockout.
 
-## Project structure
-- `scenes/` — game scenes
-- `scripts/` — gameplay scripts
-- `docs/GAME_DESIGN.md` — six-season vision and Season 1 story
-- `assets/` — production art, audio and environment assets (to be added)
+## Current rebuild branch
 
-## Current milestone: 0.1 foundation
-This first repository milestone contains a procedural 3D driving blockout, basic vehicle movement, chase camera, HUD, touch buttons and a simple day/night lighting cycle. The car and scenery are temporary geometry placeholders. This is **not yet** a finished realistic car model, finished Tehran environment, or Android release. The project has not yet been validated on a physical phone.
+This branch is an incremental rebuild, not a finished commercial game.
 
-## Production roadmap
-1. Replace the vehicle blockout with a production-quality R-01 CHEETAH model.
-2. Build the Tehran–Alborz road network and detailed regional environment.
-3. Add robust vehicle physics, traffic, rival AI and race events.
-4. Add garage, tuning, story missions and progression.
-5. Add weather, audio, radio, VFX and mobile optimization.
-6. Test and package an installable Android build.
+Implemented in this branch:
+- Main menu scene with working navigation to driving and garage.
+- Dedicated 3D garage scene that loads the catalog's GLB files when available.
+- Vehicle name, class and specification display.
+- Persistent prototype tuning levels for engine, handling and suspension.
+- Persistent master-volume setting.
+- FreeLLMAPI developer-tooling guide and safe AI-agent rules.
+- GitHub Actions workflow for headless Godot import and launch validation.
 
-See [the full game design](docs/GAME_DESIGN.md).
+Still in development:
+- The driving scene still uses a procedural placeholder vehicle and blockout road.
+- The Tehran/Alborz environment is not yet a detailed production map.
+- Vehicle GLBs have not yet been visually inspected and calibrated for scale, orientation, materials or performance in Godot.
+- Tuning currently updates saved garage specification values; it is not yet connected to the driving physics.
+- Cockpit camera, gyro steering, full audio mix, traffic, rival AI, missions, save progression and Android export are not complete.
+- No successful physical Android device test or CI pass is claimed yet.
+
+## Source assets
+
+The root folder contains original GLB vehicle files and texture/import sidecars. Preserve source assets. Do not delete generated-looking PNGs or large JavaScript-named files until their role has been confirmed.
+
+See:
+- `docs/GAME_DESIGN.md`
+- `docs/ASSET_INVENTORY.md`
+- `docs/DEVELOPMENT_CHECKLIST.md`
+- `docs/AI_TOOLING_FREELLMAPI.md`
+- `docs/AI_AGENT_RULES.md`
+
+## Validation
+
+The GitHub Actions workflow runs a headless Godot import and a short headless launch. A workflow file is not proof of a successful run: check the Actions tab for the latest result.
+
+Official Godot command-line reference:
+https://docs.godotengine.org/en/4.3/tutorials/editor/command_line_tutorial.html
