@@ -1,4 +1,4 @@
-name: Godot project validation
+name: Godot project validation and test package
 
 on:
   push:
@@ -11,23 +11,35 @@ on:
       - "rebuild/**"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           lfs: true
 
-      - name: Validate project with Godot 4.3
-        uses: chickensoft-games/setup-godot@v1
-        with:
-          version: 4.3.0
-          use-dotnet: false
+      - name: Install Godot 4.3 stable (without cache action)
+        shell: bash
+        run: |
+          set -euo pipefail
+          wget -q https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install -m 0755 /tmp/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          godot --version
 
-      - name: Import project resources
-        run: godot --headless --path . --import
+      - name: Import resources and parse project scripts
+        run: godot --headless --editor --path . --quit
 
-      - name: Run main scene headlessly
-        run: godot --headless --path . --quit-after 5
+      - name: Run main menu scene
+        run: godot --headless --path . res://scenes/menu.tscn --quit-after 3
+
+      - name: Run driving test scene
+        run: godot --headless --path . res://scenes/main.tscn --quit-after 5
+
+      - name: Run garage scene
+        run: godot --headless --path . res://scenes/garage.tscn --quit-after 3
