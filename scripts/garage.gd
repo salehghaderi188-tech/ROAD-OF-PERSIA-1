@@ -240,7 +240,7 @@ func _select_car(index: int) -> void:
         car_model.queue_free()
     car_model = null
 
-    var path := str(car["path"]).strip_edges()
+    var path := str(car["path"])
     if ResourceLoader.exists(path):
         var resource = load(path)
         if resource is PackedScene:
@@ -249,7 +249,7 @@ func _select_car(index: int) -> void:
                 car_model.name = "SelectedVehicle"
                 preview_root.add_child(car_model)
                 _fit_model_to_preview(car_model)
-        elif resource is not null:
+        elif resource != null:
             info_label.text = _tr("منبع مدل، صحنه سه‌بعدی نیست: ", "Model resource is not a 3D scene: ") + path
     else:
         info_label.text = _tr("فایل مدل پیدا نشد: ", "Model file not found: ") + path
@@ -276,10 +276,16 @@ func _update_stats() -> void:
     var handling := int(base_stats["handling"] + handling_level * 3)
     var accel := float(base_stats["accel"]) * (1.0 - torque_level * 0.025)
     if language == "fa":
-        info_label.text = "کلاس: %s\nقدرت: %d اسب‌بخار | سرعت: %d km/h\nشتاب ۰ تا ۱۰۰: %.2f ثانیه | فرمان‌پذیری: %d/100\nتعلیق: سطح %d" % [base_stats["class"], hp, top_speed, accel, mini(handling, 100), suspension_level]
+        info_label.text = "کلاس: %s
+قدرت: %d اسب‌بخار | سرعت: %d km/h
+شتاب ۰ تا ۱۰۰: %.2f ثانیه | فرمان‌پذیری: %d/100
+تعلیق: سطح %d" % [base_stats["class"], hp, top_speed, accel, mini(handling, 100), suspension_level]
         tune_label.text = "موتور %d/5 | فرمان %d/5 | تعلیق %d/5" % [torque_level, handling_level, suspension_level]
     else:
-        info_label.text = "Class: %s\nPower: %d HP | Top speed: %d km/h\n0-100 km/h: %.2f s | Handling: %d/100\nSuspension level: %d" % [_class_english(str(base_stats["class"])), hp, top_speed, accel, mini(handling, 100), suspension_level]
+        info_label.text = "Class: %s
+Power: %d HP | Top speed: %d km/h
+0-100 km/h: %.2f s | Handling: %d/100
+Suspension level: %d" % [_class_english(str(base_stats["class"])), hp, top_speed, accel, mini(handling, 100), suspension_level]
         tune_label.text = "ENGINE %d/5 | HANDLING %d/5 | SUSPENSION %d/5" % [torque_level, handling_level, suspension_level]
 
 func _save_tuning() -> void:
