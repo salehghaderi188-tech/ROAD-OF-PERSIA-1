@@ -38,6 +38,19 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 
+	var regional_world := instance.get_node_or_null("Season01_Tehran_Alborz")
+	if regional_world == null or regional_world.get_child_count() < 7:
+		push_error("Smoke test failed: seven-zone Tehran-Alborz world was not generated.")
+		instance.queue_free()
+		quit(1)
+		return
+	var region_signs := regional_world.find_children("RegionSignText", "Label3D", true, false)
+	if region_signs.size() < 7:
+		push_error("Smoke test failed: regional road signs are missing.")
+		instance.queue_free()
+		quit(1)
+		return
+
 	var player := instance.get_node_or_null("R01_CHEETAH") as PlayerCar
 	if player == null:
 		push_error("Smoke test failed: player car node was not created.")
