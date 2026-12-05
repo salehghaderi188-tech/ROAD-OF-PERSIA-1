@@ -16,7 +16,8 @@ var car_list: VBoxContainer
 var torque_level := 0
 var handling_level := 0
 var suspension_level := 0
-var base_stats: Dictionary = {}\nconst SELECTION_PATH := "user://garage_selection.cfg"
+var base_stats: Dictionary = {}
+const SELECTION_PATH := "user://garage_selection.cfg"
 
 func _ready() -> void:
 	_load_tuning()
@@ -184,7 +185,10 @@ func _on_class_selected(index: int) -> void:
 	_refresh_car_list()
 
 func _select_car(index: int) -> void:
-	selected_index = clampi(index, 0, CarCatalog.CARS.size() - 1)\n\tvar selection := ConfigFile.new()\n\tselection.set_value("garage", "selected_index", selected_index)\n\tselection.save(SELECTION_PATH)
+	selected_index = clampi(index, 0, CarCatalog.CARS.size() - 1)
+\tvar selection := ConfigFile.new()
+\tselection.set_value("garage", "selected_index", selected_index)
+\tselection.save(SELECTION_PATH)
 	var car: Dictionary = CarCatalog.get_car(selected_index)
 	title_label.text = str(car["name"])
 	if car_model:
@@ -200,11 +204,14 @@ func _select_car(index: int) -> void:
 				car_model.name = "SelectedVehicle"
 				preview_root.add_child(car_model)
 				car_model.position = Vector3.ZERO
-				car_model.scale = Vector3.ONE * float(car.get("scale", 1.0))\n\t\t\t\t_fit_model_to_preview(car_model)
+				car_model.scale = Vector3.ONE * float(car.get("scale", 1.0))
+\t\t\t\t_fit_model_to_preview(car_model)
 		else:
-			info_label.text = "مدل خودرو قابل بارگذاری نیست:\n" + path
+			info_label.text = "مدل خودرو قابل بارگذاری نیست:
+" + path
 	else:
-		info_label.text = "فایل مدل پیدا نشد:\n" + path
+		info_label.text = "فایل مدل پیدا نشد:
+" + path
 
 	base_stats = car.duplicate(true)
 	_update_stats()
@@ -227,7 +234,10 @@ func _update_stats() -> void:
 	var top_speed := int(base_stats["top_speed"] * (1.0 + torque_level * 0.012))
 	var handling := int(base_stats["handling"] + handling_level * 3)
 	var accel := float(base_stats["accel"]) * (1.0 - torque_level * 0.025)
-	info_label.text = "کلاس: %s\nقدرت: %d HP   |   سرعت نهایی: %d km/h\nشتاب ۰ تا ۱۰۰: %.2f s   |   فرمان‌پذیری: %d/100\nتعلیق: سطح %d" % [base_stats["class"], hp, top_speed, accel, mini(handling, 100), suspension_level]
+	info_label.text = "کلاس: %s
+قدرت: %d HP   |   سرعت نهایی: %d km/h
+شتاب ۰ تا ۱۰۰: %.2f s   |   فرمان‌پذیری: %d/100
+تعلیق: سطح %d" % [base_stats["class"], hp, top_speed, accel, mini(handling, 100), suspension_level]
 	tune_label.text = "موتور %d/5  |  فرمان %d/5  |  تعلیق %d/5" % [torque_level, handling_level, suspension_level]
 
 func _save_tuning() -> void:
