@@ -33,11 +33,29 @@ func _build_zone(zone: Dictionary, index: int) -> void:
 	var length := delta.length()
 	var angle := atan2(-delta.x, -delta.z)
 	var width := float(zone.width)
-	_build_road(center, length, width, angle, str(zone.id))
+	if str(zone.kind) == "mountain":
+		var pass_points := [
+			Vector3(float(zone.start_x), 0.0, float(zone.start_z)),
+			Vector3(-25.0, 0.0, float(zone.start_z) - 105.0),
+			Vector3(20.0, 0.0, float(zone.start_z) - 210.0),
+			Vector3(-18.0, 0.0, float(zone.start_z) - 315.0),
+			Vector3(float(zone.end_x), 0.0, float(zone.start_z) - ZONE_LENGTH)
+		]
+		for segment_index in range(pass_points.size() - 1):
+			_build_road_between(pass_points[segment_index], pass_points[segment_index + 1], width, str(zone.id) + "_switchback_" + str(segment_index))
+	else:
+		_build_road(center, length, width, angle, str(zone.id))
 	_build_road_details(center, length, width, angle, index)
 	_build_sign(center, width, angle, str(zone.title), index)
 	_build_environment_props(center, length, width, angle, str(zone.kind), index)
 	_build_zone_landmarks(center, length, angle, str(zone.kind), index)
+
+func _build_road_between(start: Vector3, finish: Vector3, width: float, road_id: String) -> void:
+	var center := (start + finish) * 0.5
+	var delta := finish - start
+	var angle := atan2(-delta.x, -delta.z)
+	_build_road(center, delta.length(), width, angle, road_id)
+	_build_road_details(center, delta.length(), width, angle, 6)
 
 func _local_point(center: Vector3, angle: float, x: float, z: float, y: float = 0.0) -> Vector3:
 	var right := Vector3(cos(angle), 0.0, -sin(angle))
