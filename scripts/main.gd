@@ -90,8 +90,11 @@ func _build_road() -> void:
 		_add_box("LaneDash", Vector3(0,0.012,float(z)), Vector3(0.16,0.025,6.0), Color(0.86,0.82,0.68), false)
 	for side in [-1.0,1.0]:
 		_add_box("RoadBarrier", Vector3(side*9.65,0.5,-ROAD_LENGTH*0.5), Vector3(0.22,0.9,ROAD_LENGTH), Color(0.38,0.41,0.42), true)
+		_add_box("EdgeLine", Vector3(side*8.75,0.025,-ROAD_LENGTH*0.5), Vector3(0.16,0.035,ROAD_LENGTH), Color(0.92,0.88,0.72), false)
 		for z in range(-490, 0, 28):
 			_add_box("Reflector", Vector3(side*9.48,0.82,float(z)), Vector3(0.035,0.12,0.18), Color(0.9,0.72,0.35), false)
+	for z in range(-470, -20, 90):
+		_add_sign(Vector3(11.0,0.0,float(z)))
 
 func _build_alborz() -> void:
 	for side in [-1.0,1.0]:
@@ -229,7 +232,38 @@ func _add_desert_shrub(pos: Vector3) -> void:
 
 func _add_sign(pos: Vector3) -> void:
 	_add_box("RoadSignPost",pos+Vector3(0,2.0,0),Vector3(0.14,4.0,0.14),Color(0.55,0.56,0.54),false)
-	_add_box("RoadSignBoard",pos+Vector3(0,3.5,0),Vector3(2.0,1.0,0.18),Color(0.08,0.25,0.16),false)
+	_add_box("RoadSignBoard",pos+Vector3(0,3.5,0),Vector3(2.8,1.35,0.18),Color(0.055,0.25,0.16),false)
+	var sign_text := Label3D.new()
+	sign_text.name = "BilingualRoadSign"
+	sign_text.text = "تهران | کرج\nTEHRAN | KARAJ"
+	sign_text.font_size = 30
+	sign_text.pixel_size = 0.012
+	sign_text.position = pos + Vector3(0,3.5,0.105)
+	sign_text.modulate = Color(0.96,0.97,0.88)
+	sign_text.outline_size = 6
+	environment_root.add_child(sign_text)
+	_add_box("SpeedLimitPost",pos+Vector3(3.2,1.45,0),Vector3(0.1,2.8,0.1),Color(0.55,0.56,0.54),false)
+	var speed_sign := MeshInstance3D.new()
+	var speed_mesh := CylinderMesh.new()
+	speed_mesh.top_radius = 0.72
+	speed_mesh.bottom_radius = 0.72
+	speed_mesh.height = 0.12
+	speed_mesh.radial_segments = 32
+	speed_sign.mesh = speed_mesh
+	speed_sign.rotation_degrees = Vector3(90,0,0)
+	speed_sign.position = pos + Vector3(3.2,2.75,0)
+	var speed_mat := StandardMaterial3D.new()
+	speed_mat.albedo_color = Color(0.9,0.9,0.86)
+	speed_mat.roughness = 0.6
+	speed_sign.material_override = speed_mat
+	environment_root.add_child(speed_sign)
+	var speed_text := Label3D.new()
+	speed_text.text = "60"
+	speed_text.font_size = 48
+	speed_text.pixel_size = 0.012
+	speed_text.position = pos + Vector3(3.2,2.75,0.08)
+	speed_text.modulate = Color(0.8,0.05,0.04)
+	environment_root.add_child(speed_text)
 
 func _build_lamp_rows(energy: float, spacing: float) -> void:
 	for side in [-1.0,1.0]:
