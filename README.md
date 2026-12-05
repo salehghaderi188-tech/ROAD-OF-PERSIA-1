@@ -4,13 +4,15 @@
 
 A Godot 4, Android-landscape 3D racing game project inspired by Iran's roads, landscapes and wildlife-themed original vehicle concepts.
 
-## Open the project
+## Download and open the Android test project
 
-1. Install Godot 4.3 or a compatible Godot 4 release.
-2. Download this branch or clone the repository.
-3. In Godot Project Manager, import the folder containing `project.godot`.
-4. Run the project. The main menu opens first.
-5. Choose **Garage** to inspect the GLB vehicle catalog or **Start Driving** to enter the current driving blockout.
+1. Download the ZIP from the branch link: https://github.com/salehghaderi188-tech/ROAD-OF-PERSIA-1/archive/refs/heads/rebuild/godot-clean-foundation.zip
+2. Extract the ZIP on your phone.
+3. In Godot 4.3, import the extracted folder that contains `project.godot`.
+4. Open and run the project. The main menu is the startup scene.
+5. Choose Garage to inspect the vehicle catalog, or Start Driving to test the three procedural environments.
+
+Use the same Godot major/minor version (4.3) for this test build. This is a source-project ZIP, not an APK.
 
 ## Current rebuild branch
 
@@ -26,12 +28,11 @@ Implemented in this branch:
 - GitHub Actions workflow for headless Godot import and launch validation.
 
 Still in development:
-- The driving scene still uses a procedural placeholder vehicle and blockout road.
-- The Tehran/Alborz environment is not yet a detailed production map.
-- Vehicle GLBs have not yet been visually inspected and calibrated for scale, orientation, materials or performance in Godot.
-- Tuning currently updates saved garage specification values; it is not yet connected to the driving physics.
-- Cockpit camera, gyro steering, full audio mix, traffic, rival AI, missions, save progression and Android export are not complete.
-- No successful physical Android device test or CI pass is claimed yet.
+- Three selectable procedural driving blockouts are present: Alborz mountain pass, Tehran ring road and Dasht-e Kavir desert highway.
+- Vehicle GLBs are listed in the catalog, but their file paths and import results still need a complete asset-by-asset audit.
+- Engine and handling tuning affect the prototype controller; suspension remains a saved level without a suspension simulation.
+- Camera modes include chase, hood and cockpit; mobile gyro, traffic, rival AI, missions, progression and Android APK export are not complete.
+- CI validation is automated; physical Android device rendering, controls and performance still require user-device testing.
 
 ## Source assets
 
@@ -46,7 +47,7 @@ See:
 
 ## Validation
 
-The GitHub Actions workflow runs a headless Godot import and a short headless launch. A workflow file is not proof of a successful run: check the Actions tab for the latest result.
+The GitHub Actions workflow imports/parses project resources and launches the menu, driving and garage scenes headlessly. Check the Actions tab for the latest run. This does not replace a visual test on the target Android phone.
 
 Official Godot command-line reference:
 https://docs.godotengine.org/en/4.3/tutorials/editor/command_line_tutorial.html
