@@ -18,6 +18,10 @@ func _ready() -> void:
 	_setup_input()
 	_build_environment()
 	_build_world()
+	var regional_world: Node3D = preload("res://world/tehran_alborz/tehran_alborz_world.gd").new()
+	regional_world.name = "Season01_Tehran_Alborz"
+	add_child(regional_world)
+	regional_world.call("build_world")
 	_spawn_car()
 	_build_hud()
 	audio = AUDIO.new()
