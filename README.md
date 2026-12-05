@@ -41,3 +41,10 @@ There is no `project_settings/` folder. Project settings are stored in `project.
 
 ## Validation
 GitHub Actions is configured to use the Godot 4.7.2 CI image to avoid the previous 4.3 editor crash. A successful headless import/smoke test does not replace visual validation on Android. The showroom, paint material matching, model orientation and mobile frame rate must still be checked in the actual Godot Android run.
+
+
+## Tehran–Alborz environment work branch
+
+The branch `upgrade/v0.10-tehran-alborz-world` adds a connected seven-zone procedural Season 1 blockout: Central Tehran, North Tehran, East Tehran, West Tehran, the Tehran–Karaj corridor, Alborz foothills and an Alborz pass with switchback road segments. It adds road collision, lane markings, shoulders, reflective markers, guardrails, regional direction boards, an overpass, tunnel portal, viewpoint props, urban facades, streetlights, trees and mountain rock formations.
+
+This is a playable environment-development blockout, not a finished photorealistic or survey-accurate recreation. Traffic AI, complete intersection networks, surveyed OSM alignment, final PBR art, and Android-device visual/performance validation remain release gates. The original repair branch is unchanged.
