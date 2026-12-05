@@ -1,163 +1,65 @@
 extends Node3D
-
-const PLAYER_CAR = preload("res://scripts/player_car.gd")
-
-var player: PlayerCar
-var speed_label: Label
-var nitro_label: Label
-var day_light: DirectionalLight3D
-var time_of_day := 0.28
-
-func _ready() -> void:
-	_setup_input()
-	_build_environment()
-	_build_test_road()
-	_spawn_player()
-	_build_hud()
-
-func _process(delta: float) -> void:
-	time_of_day = fposmod(time_of_day + delta * 0.002, 1.0)
-	if day_light:
-		var sun_angle := time_of_day * TAU
-		day_light.rotation.x = sun_angle
-		day_light.light_energy = clampf(0.18 + maxf(0.0, sin(sun_angle)) * 1.25, 0.12, 1.4)
-	if player and speed_label:
-		speed_label.text = "%03d KM/H" % int(absf(player.speed_value) * 3.6)
-		nitro_label.text = "NITRO  %d%%" % int(player.nitro_amount)
-
-func _setup_input() -> void:
-	_add_key_action("accelerate", KEY_W)
-	_add_key_action("accelerate", KEY_UP)
-	_add_key_action("brake", KEY_S)
-	_add_key_action("brake", KEY_DOWN)
-	_add_key_action("steer_left", KEY_A)
-	_add_key_action("steer_left", KEY_LEFT)
-	_add_key_action("steer_right", KEY_D)
-	_add_key_action("steer_right", KEY_RIGHT)
-	_add_key_action("nitro", KEY_SPACE)
-
-func _add_key_action(action_name: String, keycode: Key) -> void:
-	if not InputMap.has_action(action_name):
-		InputMap.add_action(action_name)
-	var event := InputEventKey.new()
-	event.physical_keycode = keycode
-	InputMap.action_add_event(action_name, event)
-
-func _build_environment() -> void:
-	var world := WorldEnvironment.new()
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_SKY
-	var sky := Sky.new()
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.055, 0.12, 0.22)
-	sky_material.sky_horizon_color = Color(0.72, 0.42, 0.25)
-	sky.sky_material = sky_material
-	environment.sky = sky
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.55, 0.62, 0.72)
-	environment.ambient_light_energy = 0.65
-	world.environment = environment
-	add_child(world)
-
-	day_light = DirectionalLight3D.new()
-	day_light.rotation_degrees = Vector3(-35, -25, 0)
-	day_light.light_color = Color(1.0, 0.82, 0.65)
-	day_light.shadow_enabled = true
-	add_child(day_light)
-
-func _build_test_road() -> void:
-	_add_static_box("Road_Surface", Vector3(0, -0.18, -65), Vector3(18, 0.35, 220), Color(0.075, 0.085, 0.095))
-	_add_static_box("Left_Shoulder", Vector3(-10, -0.1, -65), Vector3(2, 0.5, 220), Color(0.28, 0.25, 0.2))
-	_add_static_box("Right_Shoulder", Vector3(10, -0.1, -65), Vector3(2, 0.5, 220), Color(0.28, 0.25, 0.2))
-	for z in range(-165, 35, 12):
-		_add_visual_box("Lane_Mark", Vector3(0, 0.015, z), Vector3(0.18, 0.025, 5.5), Color(0.85, 0.82, 0.68))
-	for side in [-1.0, 1.0]:
-		for i in range(12):
-			var z_pos := -i * 18.0
-			var height := 12.0 + float((i * 7) % 17)
-			_add_visual_box("Alborz_Ridge", Vector3(side * (22.0 + float(i % 3) * 7.0), height * 0.5 - 1.0, z_pos), Vector3(18, height, 24), Color(0.16, 0.2, 0.22))
-
-func _add_static_box(label: String, pos: Vector3, dimensions: Vector3, tint: Color) -> void:
-	var body := StaticBody3D.new()
-	body.name = label
-	var mesh_instance := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = dimensions
-	mesh_instance.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = tint
-	mesh_instance.material_override = mat
-	body.add_child(mesh_instance)
-	var collision := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = dimensions
-	collision.shape = shape
-	body.add_child(collision)
-	body.position = pos
-	add_child(body)
-
-func _add_visual_box(label: String, pos: Vector3, dimensions: Vector3, tint: Color) -> void:
-	var mesh_instance := MeshInstance3D.new()
-	mesh_instance.name = label
-	var mesh := BoxMesh.new()
-	mesh.size = dimensions
-	mesh_instance.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = tint
-	mesh_instance.material_override = mat
-	mesh_instance.position = pos
-	add_child(mesh_instance)
-
-func _spawn_player() -> void:
-	player = PlayerCar.new()
-	player.name = "R01_CHEETAH"
-	player.position = Vector3(0, 1.2, 0)
-	add_child(player)
-
-	var camera_rig := Node3D.new()
-	camera_rig.name = "ChaseCameraRig"
-	player.add_child(camera_rig)
-	camera_rig.position = Vector3(0, 3.5, 8.5)
-	var camera := Camera3D.new()
-	camera.position = Vector3(0, 0.4, 0)
-	camera.rotation_degrees = Vector3(-12, 0, 0)
-	camera.current = true
-	camera.fov = 72
-	camera_rig.add_child(camera)
-
-func _build_hud() -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	var panel := PanelContainer.new()
-	panel.position = Vector2(24, 20)
-	panel.custom_minimum_size = Vector2(230, 84)
-	layer.add_child(panel)
-	var column := VBoxContainer.new()
-	panel.add_child(column)
-	speed_label = Label.new()
-	speed_label.text = "000 KM/H"
-	speed_label.add_theme_font_size_override("font_size", 28)
-	column.add_child(speed_label)
-	nitro_label = Label.new()
-	nitro_label.text = "NITRO  100%"
-	column.add_child(nitro_label)
-
-	_add_touch_button(layer, "◀", Vector2(28, -110), "steer_left")
-	_add_touch_button(layer, "▶", Vector2(118, -110), "steer_right")
-	_add_touch_button(layer, "BRAKE", Vector2(-218, -110), "brake")
-	_add_touch_button(layer, "GAS", Vector2(-118, -110), "accelerate")
-	_add_touch_button(layer, "NITRO", Vector2(-118, -205), "nitro")
-
-func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, action: String) -> void:
-	var button := Button.new()
-	button.text = caption
-	button.custom_minimum_size = Vector2(82, 72)
-	button.anchor_left = 0.0 if offset.x >= 0 else 1.0
-	button.anchor_right = button.anchor_left
-	button.anchor_top = 1.0
-	button.anchor_bottom = 1.0
-	button.position = offset
-	button.modulate = Color(1, 1, 1, 0.82)
-	button.button_down.connect(func(): Input.action_press(action))
-	button.button_up.connect(func(): Input.action_release(action))
-	layer.add_child(button)
+var car:CharacterBody3D
+var hud:Label
+var speed:Label
+var lang="fa"
+func _ready():
+ var cfg=ConfigFile.new()
+ if cfg.load("user://rop.cfg")==OK: lang=str(cfg.get_value("ui","lang","fa"))
+ input_setup(); world_setup(); car_setup(); hud_setup()
+func t(fa,en): return fa if lang=="fa" else en
+func input_setup():
+ for a in ["accelerate","brake","left","right"]:
+  if not InputMap.has_action(a): InputMap.add_action(a)
+ for pair in [["accelerate",KEY_W],["brake",KEY_S],["left",KEY_A],["right",KEY_D]]:
+  var e=InputEventKey.new(); e.physical_keycode=pair[1]; InputMap.action_add_event(pair[0],e)
+func box(n,p,s,col):
+ var m=MeshInstance3D.new(); m.name=n; var mesh=BoxMesh.new(); mesh.size=s; m.mesh=mesh; var mat=StandardMaterial3D.new(); mat.albedo_color=col; mat.roughness=0.9; m.material_override=mat; m.position=p; add_child(m); return m
+func world_setup():
+ var env=WorldEnvironment.new(); var e=Environment.new(); e.background_mode=Environment.BG_SKY; e.sky=Sky.new(); e.sky.sky_material=ProceduralSkyMaterial.new(); e.ambient_light_source=Environment.AMBIENT_SOURCE_SKY; env.environment=e; add_child(env)
+ var sun=DirectionalLight3D.new(); sun.rotation_degrees=Vector3(-42,-25,0); add_child(sun)
+ box("Terrain",Vector3(0,-1,-220),Vector3(240,1,600),Color(0.32,0.29,0.23))
+ box("Asphalt",Vector3(0,-0.35,-220),Vector3(14,0.25,600),Color(0.07,0.075,0.08))
+ for z in range(-500,80,12): box("LaneMark",Vector3(0,-0.19,z),Vector3(0.16,0.04,5),Color(0.94,0.9,0.78))
+ for side in [-1,1]:
+  for z in range(-500,50,20):
+   box("Barrier",Vector3(side*8,0.35,z),Vector3(0.18,0.7,18),Color(0.52,0.55,0.57))
+  for i in range(14):
+   var z=-i*38.0-20
+   if side<0: box("RockSlope",Vector3(side*27,12,z),Vector3(26,26,42),Color(0.34,0.32,0.29))
+   else:
+    box("Building",Vector3(side*24,8,z),Vector3(12,16,16),Color(0.42,0.43,0.44))
+ sign(Vector3(-10,0,-70),t("تهران ←   کرج →","TEHRAN ←   KARAJ →"),t("پیچ خطرناک","DANGEROUS CURVE"))
+ sign(Vector3(10,0,-230),t("خروجی بعدی","NEXT EXIT"),t("محدودیت سرعت ۸۰","SPEED LIMIT 80"))
+func sign(p,top,bottom):
+ box("SignPost",p+Vector3(0,2,0),Vector3(0.15,4,0.15),Color(0.5,0.5,0.5))
+ box("SignBoard",p+Vector3(0,3.5,0),Vector3(5,1.6,0.2),Color(0.02,0.28,0.16))
+ var l=Label3D.new(); l.text=top+"\n"+bottom; l.font_size=26; l.pixel_size=0.012; l.position=p+Vector3(-2.3,3.3,0.12); add_child(l)
+func car_setup():
+ car=CharacterBody3D.new(); car.position=Vector3(0,1,0); add_child(car)
+ var shape=CollisionShape3D.new(); var boxshape=BoxShape3D.new(); boxshape.size=Vector3(2,1,4); shape.shape=boxshape; car.add_child(shape)
+ var packed=load(CarCatalog.car(0).path)
+ if packed is PackedScene:
+  var model=packed.instantiate(); model.scale=Vector3.ONE*2.0; car.add_child(model)
+ else:
+  var body=MeshInstance3D.new(); body.mesh=BoxMesh.new(); car.add_child(body)
+ var cam=Camera3D.new(); cam.position=Vector3(0,5,10); cam.rotation_degrees=Vector3(-18,0,0); car.add_child(cam); cam.current=true
+func hud_setup():
+ var layer=CanvasLayer.new(); add_child(layer)
+ hud=Label.new(); hud.position=Vector2(24,18); hud.add_theme_font_size_override("font_size",22); hud.text=t("گردنه البرز — مسیر آزمایشی","ALBORZ PASS — TEST ROUTE"); layer.add_child(hud)
+ speed=Label.new(); speed.position=Vector2(24,52); layer.add_child(speed)
+ var row=HBoxContainer.new(); row.anchor_top=1; row.anchor_bottom=1; row.offset_top=-92; row.offset_bottom=-18; row.anchor_left=0.1; row.anchor_right=0.9; row.alignment=BoxContainer.ALIGNMENT_CENTER; layer.add_child(row)
+ for item in [["◀","left"],["▶","right"],["BRAKE","brake"],["GAS","accelerate"]]:
+  var b=Button.new(); b.text=item[0]; b.custom_minimum_size=Vector2(110,64); var action=item[1]; b.button_down.connect(func():Input.action_press(action)); b.button_up.connect(func():Input.action_release(action)); row.add_child(b)
+ var menu=Button.new(); menu.text="MENU"; menu.position=Vector2(1120,18); menu.pressed.connect(func():get_tree().change_scene_to_file("res://scenes/menu.tscn")); layer.add_child(menu)
+func _physics_process(delta):
+ if car==null:return
+ var throttle=Input.get_action_strength("accelerate")-Input.get_action_strength("brake")
+ var steer=Input.get_action_strength("right")-Input.get_action_strength("left")
+ car.rotate_y(-steer*1.5*delta)
+ var forward=-car.global_transform.basis.z
+ car.velocity.x=move_toward(car.velocity.x,forward.x*throttle*24,20*delta)
+ car.velocity.z=move_toward(car.velocity.z,forward.z*throttle*24,20*delta)
+ car.velocity.y-=22*delta
+ car.move_and_slide()
+ speed.text=t("سرعت: ","SPEED: ")+str(int(Vector2(car.velocity.x,car.velocity.z).length()*3.6))+" km/h"
