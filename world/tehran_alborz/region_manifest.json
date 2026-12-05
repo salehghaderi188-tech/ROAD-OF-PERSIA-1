@@ -12,15 +12,143 @@
   },
   "initial_chunk_size_meters": 400,
   "areas": [
-    {"id":"central_tehran","name":"Central Tehran","type":"dense_urban","features":["street_grid","commercial_blocks","urban_race_loop","night_lighting"]},
-    {"id":"north_tehran","name":"North Tehran","type":"urban_hillside","features":["steep_streets","residential_blocks","city_overlooks","curving_arterials"]},
-    {"id":"west_tehran","name":"West Tehran","type":"urban_highway","features":["highway_interchange","wide_arterials","industrial_edges","race_checkpoints"]},
-    {"id":"east_tehran","name":"East Tehran","type":"urban_transition","features":["arterial_roads","mixed_density_blocks","hidden_shortcuts"]},
-    {"id":"karaj_corridor","name":"Tehran–Karaj Corridor","type":"highway","features":["multi_lane_highway","interchanges","tunnels","service_areas"]},
-    {"id":"alborz_foothills","name":"Alborz Foothills","type":"mountain_transition","features":["climbing_road","rocky_slopes","villages","viewpoints"]},
-    {"id":"alborz_pass","name":"Alborz Mountain Pass","type":"mountain_road","features":["switchbacks","tunnel","guardrails","cliffside_views","hidden_route"]}
+    {
+      "id": "central_tehran",
+      "name": "Central Tehran",
+      "type": "dense_urban",
+      "features": [
+        "street_grid",
+        "commercial_blocks",
+        "urban_race_loop",
+        "night_lighting"
+      ]
+    },
+    {
+      "id": "north_tehran",
+      "name": "North Tehran",
+      "type": "urban_hillside",
+      "features": [
+        "steep_streets",
+        "residential_blocks",
+        "city_overlooks",
+        "curving_arterials"
+      ]
+    },
+    {
+      "id": "west_tehran",
+      "name": "West Tehran",
+      "type": "urban_highway",
+      "features": [
+        "highway_interchange",
+        "wide_arterials",
+        "industrial_edges",
+        "race_checkpoints"
+      ]
+    },
+    {
+      "id": "east_tehran",
+      "name": "East Tehran",
+      "type": "urban_transition",
+      "features": [
+        "arterial_roads",
+        "mixed_density_blocks",
+        "hidden_shortcuts"
+      ]
+    },
+    {
+      "id": "karaj_corridor",
+      "name": "Tehran–Karaj Corridor",
+      "type": "highway",
+      "features": [
+        "multi_lane_highway",
+        "interchanges",
+        "tunnels",
+        "service_areas"
+      ]
+    },
+    {
+      "id": "alborz_foothills",
+      "name": "Alborz Foothills",
+      "type": "mountain_transition",
+      "features": [
+        "climbing_road",
+        "rocky_slopes",
+        "villages",
+        "viewpoints"
+      ]
+    },
+    {
+      "id": "alborz_pass",
+      "name": "Alborz Mountain Pass",
+      "type": "mountain_road",
+      "features": [
+        "switchbacks",
+        "tunnel",
+        "guardrails",
+        "cliffside_views",
+        "hidden_route"
+      ]
+    }
   ],
-  "gameplay_layers": ["roads","terrain","buildings","vegetation","street_props","lighting","traffic_splines","race_checkpoints","pursuit_zones","hidden_routes"],
-  "release_gates": ["continuous_drivable_route","collision_coverage","checkpoint_validation","night_lighting_review","mobile_lod_profile","geographic_reference_review"],
-  "source_note": "No real-world coordinates or surveyed road geometry are claimed by this planning manifest."
+  "gameplay_layers": [
+    "roads",
+    "terrain",
+    "buildings",
+    "vegetation",
+    "street_props",
+    "lighting",
+    "traffic_splines",
+    "race_checkpoints",
+    "pursuit_zones",
+    "hidden_routes"
+  ],
+  "release_gates": [
+    "continuous_drivable_route",
+    "collision_coverage",
+    "checkpoint_validation",
+    "night_lighting_review",
+    "mobile_lod_profile",
+    "geographic_reference_review"
+  ],
+  "source_note": "No real-world coordinates or surveyed road geometry are claimed by this planning manifest.",
+  "generated_blockout": {
+    "status": "procedural_playable_blockout",
+    "route_length_meters": 2940,
+    "zones_in_build_order": [
+      "central_tehran",
+      "north_tehran",
+      "east_tehran",
+      "west_tehran",
+      "karaj_corridor",
+      "alborz_foothills",
+      "alborz_pass"
+    ],
+    "road_features": [
+      "collidable_asphalt_segments",
+      "lane_markings",
+      "shoulders",
+      "reflective_markers",
+      "guardrails",
+      "region_signs",
+      "highway_overpass",
+      "mountain_tunnel_portal",
+      "mountain_viewpoint",
+      "switchback_pass"
+    ],
+    "environment_features": [
+      "midrise_city_blocks",
+      "windows_and_rooflines",
+      "street_lights",
+      "trees",
+      "rocky_foothills",
+      "mountain_boulders",
+      "distant_landmark_props"
+    ],
+    "limitations": [
+      "procedural_geometry_not_photogrammetry",
+      "route_layout_is_not_surveyed_gps_geometry",
+      "traffic_ai_and_real_road_sign_database_not_yet_implemented",
+      "visual_quality_requires_android_device_review"
+    ]
+  }
 }
