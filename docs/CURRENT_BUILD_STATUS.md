@@ -11,10 +11,20 @@
 - Added garage class filtering, catalog selection, specification display, automatic GLB preview fitting, and saved prototype tuning levels.
 - Added main menu scene and navigation to driving and garage.
 - Set the project startup scene to the main menu.
-- Added persistent master-volume setting.\n- Connected the selected garage GLB model to the driving player when its resource loads.\n- Connected saved engine and handling upgrade levels to the driving controller's acceleration and steering parameters.\n- Added chase, hood and cockpit camera choices with an in-game camera-cycle button.\n- Added a first Alborz road blockout dressing pass: safety barriers, roadside light poles and rocky silhouettes.
+- Added persistent master-volume setting.
+- Connected the selected garage GLB model to the driving player when its resource loads.
+- Connected saved engine and handling upgrade levels to the driving controller's acceleration and steering parameters.
+- Added chase, hood and cockpit camera choices with an in-game camera-cycle button.
+- Added a first Alborz road blockout dressing pass: safety barriers, roadside light poles and rocky silhouettes.
 - Replaced the single test road with three selectable procedural 3D test environments: Alborz mountain pass, Tehran ring road and Dasht-e Kavir desert highway.
 - Added environment-specific road dressing, skyline/buildings, mountain silhouettes, pine trees, desert dunes/shrubs, road signs and lighting.
 - Documented the source asset inventory and current quality gates.
+
+## CI and device validation
+- The earlier CI run #26 passed import and default startup, but it did not prove the Garage scene or all scripts were error-free.
+- Garage script newline corruption has been repaired in the current branch.
+- The workflow now avoids the failing setup-godot cache service and explicitly tests menu, driving and garage scenes.
+- A fresh CI run is required to confirm these fixes.
 
 ## Not yet verified
 - No Godot executable was run in this editing environment.
