@@ -4,12 +4,14 @@ on:
     branches:
       - release/v0.10-test-build
       - upgrade/v0.10-audit-vehicle-garage
+      - upgrade/v0.10-tehran-alborz-world
       - repair/v0.10-functional-garage-mobile-world
       - development/ai-toolkit-v1
   pull_request:
     branches:
       - release/v0.10-test-build
       - repair/v0.10-functional-garage-mobile-world
+      - upgrade/v0.10-tehran-alborz-world
   workflow_dispatch:
 
 concurrency:
