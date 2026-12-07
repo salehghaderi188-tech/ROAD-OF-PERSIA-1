@@ -26,6 +26,8 @@ var garage_paint_index := 0
 var garage_paint_colors: Array[Color] = [Color(0.72, 0.045, 0.025), Color(0.035, 0.12, 0.28), Color(0.72, 0.72, 0.68), Color(0.08, 0.085, 0.09), Color(0.68, 0.42, 0.06)]
 var garage_paint_names: Array[String] = ["Racing Red", "Midnight Blue", "Pearl Silver", "Graphite", "Desert Gold"]
 var garage_tuning := {"power": 100.0, "brakes": 100.0, "handling": 100.0, "top_speed": 100.0}
+var intro_sequence_active := false
+var intro_model: Node3D
 
 func _ready() -> void:
 	layer = 10
@@ -53,13 +55,14 @@ func setup(g: Node,car: PlayerCar,camera_rig: Node3D,active_camera: Camera3D,lig
 	_apply_camera()
 	_apply_weather()
 	_apply_audio()
-	_build_main_menu()
+	_build_intro_sequence()
 
 func _process(delta: float) -> void:
 	if visible and is_instance_valid(garage_preview_model):
 		garage_preview_model.rotate_y(delta * 0.42)
 
 func _clear() -> void:
+	intro_sequence_active = false
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -69,6 +72,169 @@ func _backdrop() -> void:
 	bg.color=Color(0.012,0.025,0.045,0.95)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+
+func _build_intro_sequence() -> void:
+	_clear()
+	intro_sequence_active = true
+	_backdrop()
+	var viewport_container := SubViewportContainer.new()
+	viewport_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	viewport_container.stretch = true
+	add_child(viewport_container)
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	viewport.own_world_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport_container.add_child(viewport)
+
+	var world := Node3D.new()
+	viewport.add_child(world)
+	var world_environment := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.12, 0.16, 0.23)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.82, 0.86, 0.96)
+	env.ambient_light_energy = 1.6
+	env.fog_enabled = true
+	env.fog_density = 0.008
+	env.fog_light_color = Color(0.48, 0.39, 0.34)
+	world_environment.environment = env
+	world.add_child(world_environment)
+
+	var road := MeshInstance3D.new()
+	var road_mesh := BoxMesh.new()
+	road_mesh.size = Vector3(15.0, 0.24, 110.0)
+	road.mesh = road_mesh
+	road.position = Vector3(0.0, -0.13, -36.0)
+	var road_material := StandardMaterial3D.new()
+	road_material.albedo_color = Color(0.055, 0.065, 0.078)
+	road_material.roughness = 0.94
+	road.material_override = road_material
+	world.add_child(road)
+	for lane_x in [-2.5, 2.5]:
+		for z in range(-82, 12, 12):
+			var stripe := MeshInstance3D.new()
+			var stripe_mesh := BoxMesh.new()
+			stripe_mesh.size = Vector3(0.13, 0.025, 5.0)
+			stripe.mesh = stripe_mesh
+			stripe.position = Vector3(lane_x, 0.01, float(z))
+			var stripe_mat := StandardMaterial3D.new()
+			stripe_mat.albedo_color = Color(0.92, 0.88, 0.76)
+			stripe.material_override = stripe_mat
+			world.add_child(stripe)
+
+	for side in [-1.0, 1.0]:
+		for i in range(5):
+			var z := -float(i) * 19.0 - 12.0
+			var building := MeshInstance3D.new()
+			var building_mesh := BoxMesh.new()
+			building_mesh.size = Vector3(10.0 + float(i % 2) * 2.0, 13.0 + float(i % 3) * 3.0, 13.0)
+			building.mesh = building_mesh
+			building.position = Vector3(side * 12.5, building_mesh.size.y * 0.5 - 0.1, z)
+			var facade := StandardMaterial3D.new()
+			facade.albedo_color = [Color(0.42,0.43,0.44),Color(0.53,0.46,0.38),Color(0.35,0.40,0.45)][i % 3]
+			facade.roughness = 0.9
+			building.material_override = facade
+			world.add_child(building)
+			for floor_index in range(3):
+				for window_index in range(2):
+					var window := MeshInstance3D.new()
+					var window_mesh := BoxMesh.new()
+					window_mesh.size = Vector3(1.5, 1.2, 0.08)
+					window.mesh = window_mesh
+					window.position = building.position + Vector3(-2.2 + float(window_index) * 4.4, -4.0 + float(floor_index) * 3.0, 6.56)
+					var glass := StandardMaterial3D.new()
+					glass.albedo_color = Color(0.055,0.12,0.17)
+					glass.metallic = 0.25
+					glass.roughness = 0.22
+					window.material_override = glass
+					world.add_child(window)
+
+	var mountain_material := StandardMaterial3D.new()
+	mountain_material.albedo_color = Color(0.22, 0.25, 0.30)
+	mountain_material.roughness = 1.0
+	for i in range(7):
+		var mountain := MeshInstance3D.new()
+		var mountain_mesh := SphereMesh.new()
+		mountain_mesh.radius = 1.0
+		mountain_mesh.height = 1.8
+		mountain.mesh = mountain_mesh
+		mountain.scale = Vector3(12.0 + float(i % 3) * 5.0, 9.0 + float(i % 2) * 4.0, 5.0)
+		mountain.position = Vector3(-42.0 + float(i) * 14.0, 3.5, -104.0 - float(i % 2) * 4.0)
+		mountain.material_override = mountain_material
+		world.add_child(mountain)
+
+	var camera := Camera3D.new()
+	camera.position = Vector3(0.0, 2.5, 8.5)
+	camera.fov = 48.0
+	camera.current = true
+	camera.look_at(Vector3(0.0, 0.9, -7.0), Vector3.UP)
+	world.add_child(camera)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-28.0, -24.0, 0.0)
+	sun.light_energy = 2.7
+	sun.light_color = Color(1.0, 0.79, 0.62)
+	sun.shadow_enabled = true
+	world.add_child(sun)
+	var fill := OmniLight3D.new()
+	fill.position = Vector3(-4.0, 4.0, 5.0)
+	fill.light_energy = 2.2
+	fill.omni_range = 24.0
+	fill.light_color = Color(0.55, 0.68, 1.0)
+	world.add_child(fill)
+
+	var source := "res:// یوز اسپرت .glb"
+	if not FileAccess.file_exists(source):
+		source = "res://yuz.js"
+	intro_model = MODEL_LOADER.load_module_model(source, "intro_yuz")
+	if intro_model != null:
+		MODEL_LOADER.repair_missing_materials(intro_model)
+		MODEL_LOADER.fit_model_to_length(intro_model, 4.8)
+		intro_model.position = Vector3(0.0, 0.02, 0.0)
+		world.add_child(intro_model)
+
+	var shade := ColorRect.new()
+	shade.color = Color(0.01, 0.02, 0.035, 0.28)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
+	var studio := Label.new()
+	studio.text = "R-YUZ.game"
+	studio.position = Vector2(34, 28)
+	studio.add_theme_font_size_override("font_size", 30)
+	add_child(studio)
+	var title := Label.new()
+	title.text = "ROAD OF PERSIA"
+	title.anchor_left = 0.0
+	title.anchor_right = 1.0
+	title.anchor_top = 0.72
+	title.anchor_bottom = 0.72
+	title.offset_left = 20
+	title.offset_right = -20
+	title.offset_top = -18
+	title.offset_bottom = 50
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 48)
+	add_child(title)
+	var subtitle := Label.new()
+	subtitle.text = "TEHRAN  →  ALBORZ     •     THE ROAD IS YOURS"
+	subtitle.anchor_left = 0.0
+	subtitle.anchor_right = 1.0
+	subtitle.anchor_top = 0.82
+	subtitle.anchor_bottom = 0.82
+	subtitle.offset_left = 20
+	subtitle.offset_right = -20
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 22)
+	add_child(subtitle)
+
+	var camera_tween := create_tween()
+	camera_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	camera_tween.tween_property(camera, "position", Vector3(2.2, 1.9, 5.2), 2.2)
+	camera_tween.tween_property(camera, "position", Vector3(-1.7, 2.1, 4.4), 2.0)
+	await get_tree().create_timer(4.5).timeout
+	if intro_sequence_active and is_inside_tree():
+		_build_main_menu()
 
 func _build_main_menu() -> void:
 	_clear()
