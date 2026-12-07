@@ -323,7 +323,7 @@ func _build_main_menu() -> void:
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-42, -28, 0)
 	key_light.light_energy = 2.5
-	key_light.shadow_enabled = true
+	key_light.shadow_enabled = false
 	preview_world.add_child(key_light)
 	var fill_light := OmniLight3D.new()
 	fill_light.position = Vector3(-3.0, 3.0, 3.0)
