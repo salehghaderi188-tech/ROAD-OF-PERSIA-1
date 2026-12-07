@@ -366,8 +366,8 @@ func _build_hud() -> void:
 func _touch_button(layer: CanvasLayer, caption: String, offset: Vector2, action: String, right_side: bool, button_size: Vector2) -> void:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = button_size
-	button.add_theme_font_size_override("font_size", 21)
+	button.custom_minimum_size = button_size * 1.12
+	button.add_theme_font_size_override("font_size", 24)
 	button.anchor_left = 1.0 if right_side else 0.0
 	button.anchor_right = button.anchor_left
 	button.anchor_top = 1.0
