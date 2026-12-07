@@ -117,7 +117,7 @@ func _build_sign(center: Vector3, width: float, angle: float, title_text: String
 	var board_color := Color(0.04, 0.28, 0.19) if index < 4 else Color(0.05, 0.22, 0.34)
 	_add_box("RoadSignBoard", sign_position + Vector3(0.0, 4.5, 0.0), Vector3(4.8, 1.65, 0.16), board_color, angle, false)
 	var label := Label3D.new()
-	label.name = "RegionSignText"
+	label.name = "RegionSignText_%02d" % index
 	label.text = title_text
 	label.font_size = 48
 	label.pixel_size = 0.012
@@ -246,7 +246,7 @@ func _build_traffic_sign(center: Vector3, width: float, angle: float, kind: Stri
 	_add_box("SpeedSignRedBorder", board_center, Vector3(1.28, 1.28, 0.16), Color(0.78, 0.055, 0.035), angle, false)
 	_add_box("SpeedSignWhiteFace", board_center + Vector3(0.0, 0.0, 0.095), Vector3(1.08, 1.08, 0.035), Color(0.96, 0.95, 0.88), angle, false)
 	var speed_label := Label3D.new()
-	speed_label.name = "RegionTrafficSpeedLabel"
+	speed_label.name = "RegionTrafficSpeedLabel_%02d" % index
 	speed_label.text = str(speed_limit)
 	speed_label.font_size = 72
 	speed_label.pixel_size = 0.012
