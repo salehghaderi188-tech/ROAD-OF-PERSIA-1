@@ -104,13 +104,17 @@ static func fit_model_to_length(model: Node3D, target_length: float) -> void:
 	# Normalize by the vehicle's horizontal footprint, not by its tallest axis.
 	# This prevents wings/spoilers or tall accessories from making the car tiny.
 	var factor := target_length / horizontal_span
-	model.scale = Vector3.ONE * factor
+	# Some uploaded GLBs have a vertical span almost as large as their length.
+	# Compress only excessive height to a believable vehicle silhouette while
+	# preserving the original horizontal footprint and texture coordinates.
+	var source_height_ratio := bounds.size.y / horizontal_span
+	var vertical_factor := minf(1.0, 0.44 / maxf(source_height_ratio, 0.001))
+	model.scale = Vector3(factor, factor * vertical_factor, factor)
 
-	# Center the car left/right and front/back, while placing its lowest point
-	# on local ground Y=0 instead of centering the entire model vertically.
+	# Center the car left/right and front/back, and ground it after vertical fit.
 	model.position = Vector3(
 		-(bounds.position.x + bounds.size.x * 0.5) * factor,
-		-bounds.position.y * factor,
+		-bounds.position.y * factor * vertical_factor,
 		-(bounds.position.z + bounds.size.z * 0.5) * factor
 	)
 
