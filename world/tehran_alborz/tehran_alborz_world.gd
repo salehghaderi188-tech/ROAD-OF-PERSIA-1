@@ -173,10 +173,18 @@ func _build_building(position: Vector3, floors: float, depth: float, seed_value:
 	_add_box("FacadeBuilding", position + Vector3(0.0, height * 0.5, 0.0), Vector3(width, height, depth), color, 0.0, true)
 	var window_material := Color(0.055, 0.10, 0.14)
 	for floor_index in range(int(floors)):
-		for window_index in range(2):
-			var wx := -width * 0.25 + float(window_index) * width * 0.5
-			_add_box("FacadeWindow", position + Vector3(wx, 1.35 + float(floor_index) * 3.1, depth * 0.5 + 0.06), Vector3(1.5, 1.25, 0.10), window_material, 0.0, false)
+		for window_index in range(4):
+			var wx := -width * 0.36 + float(window_index) * width * 0.24
+			var wy := 1.35 + float(floor_index) * 3.1
+			_add_box("FacadeWindow", position + Vector3(wx, wy, depth * 0.5 + 0.06), Vector3(1.55, 1.25, 0.10), window_material, 0.0, false)
+			_add_box("WindowSill", position + Vector3(wx, wy - 0.68, depth * 0.5 + 0.09), Vector3(1.72, 0.10, 0.16), color.lightened(0.12), 0.0, false)
+		if floor_index % 2 == 1 and floor_index < int(floors) - 1:
+			_add_box("BalconySlab", position + Vector3(0.0, 0.55 + float(floor_index) * 3.1, depth * 0.5 + 0.42), Vector3(width * 0.82, 0.14, 0.72), color.darkened(0.12), 0.0, false)
+			_add_box("BalconyRail", position + Vector3(0.0, 1.05 + float(floor_index) * 3.1, depth * 0.5 + 0.72), Vector3(width * 0.82, 0.10, 0.10), METAL, 0.0, false)
+	_add_box("GroundFloorShopfront", position + Vector3(0.0, 1.25, depth * 0.5 + 0.08), Vector3(width * 0.72, 2.35, 0.12), Color(0.035, 0.075, 0.09), 0.0, false)
+	_add_box("GroundFloorSignboard", position + Vector3(0.0, 2.85, depth * 0.5 + 0.16), Vector3(width * 0.68, 0.42, 0.12), Color(0.12, 0.30, 0.24), 0.0, false)
 	_add_box("RoofRim", position + Vector3(0.0, height + 0.2, 0.0), Vector3(width + 0.3, 0.4, depth + 0.3), color.darkened(0.18), 0.0, false)
+	_add_cylinder("RoofWaterTank", position + Vector3(width * 0.24, height + 1.0, -depth * 0.18), 0.65, 0.65, 1.4, Color(0.28,0.32,0.34))
 
 func _build_tree(position: Vector3, scale_value: float) -> void:
 	_add_cylinder("TreeTrunk", position + Vector3(0.0, 1.25 * scale_value, 0.0), 0.16 * scale_value, 0.22 * scale_value, 2.5 * scale_value, Color(0.24,0.16,0.11))
