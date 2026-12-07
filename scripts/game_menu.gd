@@ -152,7 +152,7 @@ func _build_main_menu() -> void:
 	preview_camera.position = Vector3(0, 2.0, 7.0)
 	preview_camera.current = true
 	preview_camera.fov = 43.0
-	preview_camera.look_at(Vector3(0, 0.9, 0), Vector3.UP)
+	preview_camera.look_at(Vector3(0, 0.78, 0), Vector3.UP)
 	preview_world.add_child(preview_camera)
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-42, -28, 0)
@@ -321,15 +321,7 @@ func _garage() -> void:
 		var stack := VBoxContainer.new()
 		stack.add_theme_constant_override("separation", 7)
 		card.add_child(stack)
-		var visual := PanelContainer.new()
-		visual.custom_minimum_size = Vector2(0, 112)
-		stack.add_child(visual)
-		var visual_label := Label.new()
-		visual_label.text = "3D  •  " + str(item.get("class", "VEHICLE")).to_upper()
-		visual_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		visual_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		visual_label.add_theme_font_size_override("font_size", 20)
-		visual.add_child(visual_label)
+		_add_vehicle_thumbnail(stack, item, i)
 		var name_label := Label.new()
 		name_label.text = str(item.get("name", "VEHICLE"))
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -348,6 +340,76 @@ func _garage() -> void:
 		stack.add_child(specs)
 		_button(stack, "نمایش در گاراژ سه‌بعدی", _open_vehicle_showroom.bind(i))
 	_button(root, "بازگشت به منوی اصلی", _build_main_menu)
+
+func _add_vehicle_thumbnail(parent: Node, item: Dictionary, index: int) -> void:
+	var container := SubViewportContainer.new()
+	container.custom_minimum_size = Vector2(0, 148)
+	container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	container.stretch = true
+	parent.add_child(container)
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(480, 270)
+	viewport.own_world_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	container.add_child(viewport)
+
+	var world := Node3D.new()
+	viewport.add_child(world)
+	var world_environment := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.035, 0.05, 0.075)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.86, 0.89, 1.0)
+	env.ambient_light_energy = 2.2
+	world_environment.environment = env
+	world.add_child(world_environment)
+
+	var camera := Camera3D.new()
+	camera.position = Vector3(0.0, 1.15, 4.0)
+	camera.fov = 48.0
+	camera.current = true
+	camera.look_at(Vector3(0.0, 0.55, 0.0), Vector3.UP)
+	world.add_child(camera)
+	var key := DirectionalLight3D.new()
+	key.rotation_degrees = Vector3(-42.0, -28.0, 0.0)
+	key.light_energy = 3.4
+	key.shadow_enabled = true
+	world.add_child(key)
+	var fill := OmniLight3D.new()
+	fill.position = Vector3(-2.2, 2.6, 2.8)
+	fill.light_energy = 2.8
+	fill.omni_range = 9.0
+	fill.light_color = Color(0.62, 0.76, 1.0)
+	world.add_child(fill)
+
+	var floor := MeshInstance3D.new()
+	var floor_mesh := PlaneMesh.new()
+	floor_mesh.size = Vector2(10.0, 10.0)
+	floor.mesh = floor_mesh
+	floor.position.y = -0.025
+	var floor_material := StandardMaterial3D.new()
+	floor_material.albedo_color = Color(0.09, 0.11, 0.14)
+	floor_material.roughness = 0.38
+	floor.material_override = floor_material
+	world.add_child(floor)
+
+	var path := str(item.get("source", ""))
+	var model := MODEL_LOADER.load_module_model(path, "catalogue_%02d" % index)
+	if model == null:
+		var backup := str(item.get("backup", ""))
+		if backup != "" and FileAccess.file_exists(backup):
+			model = MODEL_LOADER.load_module_model(backup, "catalogue_backup_%02d" % index)
+	if model != null:
+		MODEL_LOADER.repair_missing_materials(model)
+		MODEL_LOADER.fit_model_to_length(model, 2.65)
+		model.position.y += 0.02
+		world.add_child(model)
+	else:
+		var missing := Label.new()
+		missing.text = "MODEL UNAVAILABLE"
+		missing.position = Vector3(-0.8, 0.6, 0.0)
+		world.add_child(missing)
 
 func _open_vehicle_showroom(index: int) -> void:
 	garage_index = clampi(index, 0, maxi(0, garage_entries.size() - 1))
@@ -421,28 +483,28 @@ func _showroom() -> void:
 	env.background_color = Color(0.045, 0.065, 0.09)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.82, 0.87, 1.0)
-	env.ambient_light_energy = 2.0
+	env.ambient_light_energy = 2.8
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
 	preview_environment.environment = env
 	preview_world.add_child(preview_environment)
 
 	var preview_camera := Camera3D.new()
-	preview_camera.position = Vector3(0, 2.0, 6.2)
+	preview_camera.position = Vector3(0, 1.85, 4.9)
 	preview_camera.current = true
-	preview_camera.fov = 42.0
+	preview_camera.fov = 38.0
 	preview_camera.look_at(Vector3(0, 0.9, 0), Vector3.UP)
 	preview_world.add_child(preview_camera)
 
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-48, -32, 0)
-	key_light.light_energy = 2.8
+	key_light.light_energy = 3.6
 	key_light.light_color = Color(1.0, 0.91, 0.78)
 	key_light.shadow_enabled = true
 	preview_world.add_child(key_light)
 	var fill_light := OmniLight3D.new()
 	fill_light.position = Vector3(-3.5, 3.2, 3.5)
 	fill_light.light_color = Color(0.48, 0.68, 1.0)
-	fill_light.light_energy = 2.4
+	fill_light.light_energy = 3.0
 	fill_light.omni_range = 14.0
 	preview_world.add_child(fill_light)
 	var rim_light := OmniLight3D.new()
@@ -584,7 +646,7 @@ func _step_garage(direction: int) -> void:
 	if garage_entries.is_empty():
 		return
 	garage_index = posmod(garage_index + direction, garage_entries.size())
-	_load_garage_preview()
+	_showroom()
 
 func _add_tuning_slider(parent: Node, title: String, key: String) -> void:
 	var label := Label.new()
