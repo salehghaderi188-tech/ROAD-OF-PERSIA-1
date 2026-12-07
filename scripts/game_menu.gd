@@ -238,22 +238,60 @@ func _open_vehicle_showroom(index: int) -> void:
 	_showroom()
 
 func _showroom() -> void:
-	var root := _page("3D SHOWROOM / شخصی‌سازی و تیونینگ")
-	var selected_item: Dictionary = garage_entries[garage_index]
+	_clear()
+	_backdrop()
+	var frame := MarginContainer.new()
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.add_theme_constant_override("margin_left", 22)
+	frame.add_theme_constant_override("margin_right", 22)
+	frame.add_theme_constant_override("margin_top", 16)
+	frame.add_theme_constant_override("margin_bottom", 16)
+	add_child(frame)
+
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 12)
+	frame.add_child(layout)
+	var header := HBoxContainer.new()
+	layout.add_child(header)
+	var title := Label.new()
+	title.text = "3D SHOWROOM  /  گاراژ و شخصی‌سازی"
+	title.add_theme_font_size_override("font_size", 30)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	_button(header, "بازگشت", _garage)
+
+	var split := HBoxContainer.new()
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split.add_theme_constant_override("separation", 16)
+	layout.add_child(split)
+
+	var display_panel := PanelContainer.new()
+	display_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	display_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	display_panel.size_flags_stretch_ratio = 2.15
+	split.add_child(display_panel)
+	var display_stack := VBoxContainer.new()
+	display_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	display_panel.add_child(display_stack)
+
 	var showroom_title := Label.new()
+	var selected_item: Dictionary = garage_entries[garage_index]
 	showroom_title.text = "%s  |  %s" % [str(selected_item.get("name", "VEHICLE")), str(selected_item.get("class", "Vehicle"))]
 	showroom_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	showroom_title.add_theme_font_size_override("font_size", 22)
-	root.add_child(showroom_title)
+	showroom_title.add_theme_font_size_override("font_size", 25)
+	display_stack.add_child(showroom_title)
 
 	var viewport_container := SubViewportContainer.new()
-	viewport_container.custom_minimum_size = Vector2(0, 300)
+	viewport_container.custom_minimum_size = Vector2(0, 560)
 	viewport_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	viewport_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	viewport_container.stretch = true
-	root.add_child(viewport_container)
+	viewport_container.mouse_filter = Control.MOUSE_FILTER_STOP
+	viewport_container.gui_input.connect(_on_showroom_drag)
+	display_stack.add_child(viewport_container)
 
 	garage_preview_viewport = SubViewport.new()
-	garage_preview_viewport.size = Vector2i(960, 480)
+	garage_preview_viewport.size = Vector2i(1280, 800)
 	garage_preview_viewport.own_world_3d = true
 	garage_preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	viewport_container.add_child(garage_preview_viewport)
@@ -263,84 +301,115 @@ func _showroom() -> void:
 	var preview_environment := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.025, 0.04, 0.065)
+	env.background_color = Color(0.045, 0.065, 0.09)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.72, 0.78, 0.9)
-	env.ambient_light_energy = 1.0
+	env.ambient_light_color = Color(0.82, 0.87, 1.0)
+	env.ambient_light_energy = 1.65
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
 	preview_environment.environment = env
 	preview_world.add_child(preview_environment)
 
 	var preview_camera := Camera3D.new()
-	preview_camera.position = Vector3(0, 2.25, 6.8)
+	preview_camera.position = Vector3(0, 2.0, 7.2)
 	preview_camera.current = true
-	preview_camera.fov = 48.0
-	preview_camera.look_at(Vector3(0, 0.85, 0), Vector3.UP)
+	preview_camera.fov = 42.0
+	preview_camera.look_at(Vector3(0, 0.9, 0), Vector3.UP)
 	preview_world.add_child(preview_camera)
 
 	var key_light := DirectionalLight3D.new()
-	key_light.rotation_degrees = Vector3(-42, -28, 0)
-	key_light.light_energy = 1.8
+	key_light.rotation_degrees = Vector3(-48, -32, 0)
+	key_light.light_energy = 2.8
+	key_light.light_color = Color(1.0, 0.91, 0.78)
 	key_light.shadow_enabled = true
 	preview_world.add_child(key_light)
 	var fill_light := OmniLight3D.new()
-	fill_light.position = Vector3(-3.0, 2.5, 2.0)
-	fill_light.light_color = Color(0.42, 0.62, 1.0)
-	fill_light.light_energy = 1.1
-	fill_light.omni_range = 10.0
+	fill_light.position = Vector3(-3.5, 3.2, 3.5)
+	fill_light.light_color = Color(0.48, 0.68, 1.0)
+	fill_light.light_energy = 2.4
+	fill_light.omni_range = 14.0
 	preview_world.add_child(fill_light)
+	var rim_light := OmniLight3D.new()
+	rim_light.position = Vector3(3.0, 2.6, -3.0)
+	rim_light.light_color = Color(1.0, 0.55, 0.28)
+	rim_light.light_energy = 2.0
+	rim_light.omni_range = 12.0
+	preview_world.add_child(rim_light)
 
 	var floor := MeshInstance3D.new()
 	var floor_mesh := PlaneMesh.new()
-	floor_mesh.size = Vector2(16, 16)
+	floor_mesh.size = Vector2(18, 18)
 	floor.mesh = floor_mesh
-	floor.position.y = -0.045
+	floor.position.y = -0.05
 	var floor_mat := StandardMaterial3D.new()
-	floor_mat.albedo_color = Color(0.075, 0.09, 0.12)
-	floor_mat.roughness = 0.32
-	floor_mat.metallic = 0.25
+	floor_mat.albedo_color = Color(0.10, 0.12, 0.15)
+	floor_mat.roughness = 0.28
+	floor_mat.metallic = 0.32
 	floor.material_override = floor_mat
 	preview_world.add_child(floor)
 
 	garage_preview_root = Node3D.new()
 	preview_world.add_child(garage_preview_root)
-
 	garage_status_label = Label.new()
-	garage_status_label.text = "در حال خواندن فهرست مدل‌های سه‌بعدی..."
+	garage_status_label.text = "در حال بارگذاری مدل..."
 	garage_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	root.add_child(garage_status_label)
+	garage_status_label.add_theme_font_size_override("font_size", 19)
+	display_stack.add_child(garage_status_label)
+	_load_garage_preview()
 
-	_load_vehicle_manifest()
-	if garage_entries.is_empty():
-		garage_status_label.text = "هیچ مدل GLB قابل شناسایی پیدا نشد."
-	else:
-		_load_garage_preview()
+	var info_panel := PanelContainer.new()
+	info_panel.custom_minimum_size = Vector2(390, 0)
+	info_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split.add_child(info_panel)
+	var info_scroll := ScrollContainer.new()
+	info_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	info_panel.add_child(info_scroll)
+	var info := VBoxContainer.new()
+	info.add_theme_constant_override("separation", 10)
+	info_scroll.add_child(info)
+
+	var spec_title := Label.new()
+	spec_title.text = "مشخصات خودرو"
+	spec_title.add_theme_font_size_override("font_size", 25)
+	info.add_child(spec_title)
+	var specs := Label.new()
+	specs.text = "کلاس: %s\nقدرت: %s hp\nحداکثر سرعت: %s km/h\nشتاب ۰ تا ۱۰۰: %s ثانیه\nوزن: %s kg\nانتقال نیرو: %s" % [
+		str(selected_item.get("class", "—")), str(selected_item.get("horsepower", "—")),
+		str(selected_item.get("max_speed_kmh", "—")), str(selected_item.get("acceleration_0_100", "—")),
+		str(selected_item.get("weight_kg", "—")), str(selected_item.get("drivetrain", "—"))
+	]
+	specs.add_theme_font_size_override("font_size", 20)
+	specs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_child(specs)
 
 	var paint_title := Label.new()
 	paint_title.text = "رنگ بدنه"
-	root.add_child(paint_title)
-	var paint_row := HBoxContainer.new()
-	root.add_child(paint_row)
+	paint_title.add_theme_font_size_override("font_size", 22)
+	info.add_child(paint_title)
 	for i in range(garage_paint_colors.size()):
-		var paint_button := Button.new()
-		paint_button.text = garage_paint_names[i]
-		paint_button.custom_minimum_size = Vector2(0, 46)
-		paint_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		paint_button.modulate = garage_paint_colors[i]
-		paint_button.pressed.connect(_set_garage_paint.bind(i))
-		paint_row.add_child(paint_button)
+		_button(info, garage_paint_names[i], _set_garage_paint.bind(i))
+
 	var tune_title := Label.new()
 	tune_title.text = "تیونینگ عملکردی"
-	root.add_child(tune_title)
-	_add_tuning_slider(root, "قدرت موتور", "power")
-	_add_tuning_slider(root, "قدرت ترمز", "brakes")
-	_add_tuning_slider(root, "فرمان‌پذیری", "handling")
-	_add_tuning_slider(root, "حداکثر سرعت", "top_speed")
+	tune_title.add_theme_font_size_override("font_size", 23)
+	info.add_child(tune_title)
+	_add_tuning_slider(info, "قدرت موتور", "power")
+	_add_tuning_slider(info, "قدرت ترمز", "brakes")
+	_add_tuning_slider(info, "فرمان‌پذیری", "handling")
+	_add_tuning_slider(info, "حداکثر سرعت", "top_speed")
+
 	var actions := HBoxContainer.new()
-	root.add_child(actions)
-	_button(actions, "قبلی", func(): _step_garage(-1))
-	_button(actions, "بعدی", func(): _step_garage(1))
+	layout.add_child(actions)
+	_button(actions, "خودروی قبلی", func(): _step_garage(-1))
+	_button(actions, "خودروی بعدی", func(): _step_garage(1))
 	_button(actions, "انتخاب برای رانندگی", _select_garage_vehicle)
-	_button(root, "بازگشت به فهرست خودروها", _garage)
+
+func _on_showroom_drag(event: InputEvent) -> void:
+	if not is_instance_valid(garage_preview_model):
+		return
+	if event is InputEventScreenDrag:
+		garage_preview_model.rotate_y(-event.relative.x * 0.008)
+	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		garage_preview_model.rotate_y(-event.relative.x * 0.008)
 
 func _load_vehicle_manifest() -> void:
 	if not garage_entries.is_empty():
