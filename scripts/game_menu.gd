@@ -113,11 +113,15 @@ func _page(title_text: String) -> VBoxContainer:
 	page=VBoxContainer.new()
 	page.add_theme_constant_override("separation",9)
 	scroll.add_child(page)
+	var header := HBoxContainer.new()
+	page.add_child(header)
 	var title := Label.new()
 	title.text=title_text
 	title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size",27)
-	page.add_child(title)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	_button(header, "منوی اصلی", _build_main_menu)
 	return page
 
 func _button(parent: Node,label: String,action: Callable) -> void:
@@ -206,32 +210,56 @@ func _garage() -> void:
 	_load_vehicle_manifest()
 	var root := _page("VEHICLE COLLECTION / فهرست خودروها")
 	var intro := Label.new()
-	intro.text = "نام، کلاس و مشخصات عملکردی خودروها. برای نمایش مدل سه‌بعدی، خودرو را انتخاب کن."
+	intro.text = "انتخاب خودرو بر اساس کلاس و مشخصات | برای مشاهده مدل سه‌بعدی، کارت خودرو را لمس کن"
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.add_theme_font_size_override("font_size", 20)
 	root.add_child(intro)
 	if garage_entries.is_empty():
 		var empty := Label.new()
 		empty.text = "هیچ مدل GLB پیدا نشد. فایل‌های خودرو را در ریشه پروژه قرار بده."
 		root.add_child(empty)
+		return
+	var grid := GridContainer.new()
+	grid.columns = 2 if get_viewport().get_visible_rect().size.x < 1250.0 else 4
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	root.add_child(grid)
 	for i in range(garage_entries.size()):
 		var item: Dictionary = garage_entries[i]
 		var card := PanelContainer.new()
-		root.add_child(card)
+		card.custom_minimum_size = Vector2(230, 270)
+		grid.add_child(card)
 		var stack := VBoxContainer.new()
+		stack.add_theme_constant_override("separation", 7)
 		card.add_child(stack)
+		var visual := PanelContainer.new()
+		visual.custom_minimum_size = Vector2(0, 112)
+		stack.add_child(visual)
+		var visual_label := Label.new()
+		visual_label.text = "3D  •  " + str(item.get("class", "VEHICLE")).to_upper()
+		visual_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		visual_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		visual_label.add_theme_font_size_override("font_size", 20)
+		visual.add_child(visual_label)
 		var name_label := Label.new()
 		name_label.text = str(item.get("name", "VEHICLE"))
-		name_label.add_theme_font_size_override("font_size", 23)
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_label.add_theme_font_size_override("font_size", 24)
 		stack.add_child(name_label)
 		var class_label := Label.new()
 		class_label.text = "CLASS  •  " + str(item.get("class", "Unclassified"))
+		class_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		class_label.add_theme_font_size_override("font_size", 18)
 		stack.add_child(class_label)
 		var specs := Label.new()
-		specs.text = "قدرت: %s hp | سرعت: %s km/h | ۰ تا ۱۰۰: %s s | وزن: %s kg | انتقال نیرو: %s" % [str(item.get("horsepower", "—")), str(item.get("max_speed_kmh", "—")), str(item.get("acceleration_0_100", "—")), str(item.get("weight_kg", "—")), str(item.get("drivetrain", "—"))]
+		specs.text = "%s hp  |  %s km/h\n0–100: %s s  |  %s kg" % [str(item.get("horsepower", "—")), str(item.get("max_speed_kmh", "—")), str(item.get("acceleration_0_100", "—")), str(item.get("weight_kg", "—"))]
+		specs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		specs.add_theme_font_size_override("font_size", 17)
 		specs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		stack.add_child(specs)
-		_button(stack, "مشاهده در گاراژ سه‌بعدی", _open_vehicle_showroom.bind(i))
-	_button(root, "بازگشت به فهرست خودروها", _garage)
+		_button(stack, "نمایش در گاراژ سه‌بعدی", _open_vehicle_showroom.bind(i))
+	_button(root, "بازگشت به منوی اصلی", _build_main_menu)
 
 func _open_vehicle_showroom(index: int) -> void:
 	garage_index = clampi(index, 0, maxi(0, garage_entries.size() - 1))
@@ -258,7 +286,8 @@ func _showroom() -> void:
 	title.add_theme_font_size_override("font_size", 30)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
-	_button(header, "بازگشت", _garage)
+	_button(header, "بازگشت به خودروها", _garage)
+	_button(header, "منوی اصلی", _build_main_menu)
 
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
