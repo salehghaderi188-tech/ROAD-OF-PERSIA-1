@@ -44,9 +44,15 @@ func _run() -> void:
 		instance.queue_free()
 		quit(1)
 		return
-	var region_signs := regional_world.find_children("RegionSignText", "Label3D", true, false)
+	var region_signs := regional_world.find_children("RegionSignText_*", "Label3D", true, false)
 	if region_signs.size() < 7:
 		push_error("Smoke test failed: regional road signs are missing.")
+		instance.queue_free()
+		quit(1)
+		return
+	var speed_signs := regional_world.find_children("RegionTrafficSpeedLabel_*", "Label3D", true, false)
+	if speed_signs.size() < 7:
+		push_error("Smoke test failed: zone speed-limit signs are missing.")
 		instance.queue_free()
 		quit(1)
 		return
@@ -83,6 +89,12 @@ func _run() -> void:
 	var garage_entries = menu.get("garage_entries")
 	if not (garage_entries is Array) or garage_entries.size() < 11:
 		push_error("Smoke test failed: vehicle catalogue does not contain all 11 GLB entries.")
+		instance.free()
+		quit(1)
+		return
+	var thumbnails := menu.find_children("*", "SubViewport", true, false)
+	if thumbnails.size() < 11:
+		push_error("Smoke test failed: vehicle catalogue 3D thumbnails were not created.")
 		instance.free()
 		quit(1)
 		return
