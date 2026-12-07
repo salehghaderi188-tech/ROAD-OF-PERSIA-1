@@ -333,13 +333,13 @@ func _showroom() -> void:
 	env.background_color = Color(0.045, 0.065, 0.09)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.82, 0.87, 1.0)
-	env.ambient_light_energy = 1.65
+	env.ambient_light_energy = 2.0
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
 	preview_environment.environment = env
 	preview_world.add_child(preview_environment)
 
 	var preview_camera := Camera3D.new()
-	preview_camera.position = Vector3(0, 2.0, 7.2)
+	preview_camera.position = Vector3(0, 2.0, 6.2)
 	preview_camera.current = true
 	preview_camera.fov = 42.0
 	preview_camera.look_at(Vector3(0, 0.9, 0), Vector3.UP)
@@ -577,6 +577,7 @@ func _load_garage_preview() -> void:
 		garage_status_label.text = str(item.get("name", path)) + " — خطا در بارگذاری مدل؛ فایل و Import را بررسی کنید."
 		return
 
+	MODEL_LOADER.repair_missing_materials(model)
 	MODEL_LOADER.fit_model_to_length(model, 5.0)
 	model.position.y += 0.025
 	_strip_preview_brand_marks(model)
