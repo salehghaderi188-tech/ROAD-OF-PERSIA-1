@@ -20,7 +20,6 @@ const ZONES := [
 ]
 
 func build_world() -> void:
-	name = "Season01_Tehran_Alborz_ProceduralWorld"
 	for i in range(ZONES.size()):
 		var zone: Dictionary = ZONES[i]
 		_build_zone(zone, i)
