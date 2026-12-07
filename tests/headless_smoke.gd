@@ -50,6 +50,12 @@ func _run() -> void:
 		instance.queue_free()
 		quit(1)
 		return
+	var speed_signs := regional_world.find_children("RegionTrafficSpeedLabel", "Label3D", true, false)
+	if speed_signs.size() < 7:
+		push_error("Smoke test failed: zone speed-limit signs are missing.")
+		instance.queue_free()
+		quit(1)
+		return
 
 	var player := instance.get_node_or_null("R01_CHEETAH") as PlayerCar
 	if player == null:
