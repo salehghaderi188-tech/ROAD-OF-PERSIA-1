@@ -47,6 +47,8 @@ func _build_zone(zone: Dictionary, index: int) -> void:
 	_build_road_details(center, length, width, angle, index)
 	_build_sign(center, width, angle, str(zone.title), index)
 	_build_traffic_sign(center, width, angle, str(zone.kind), index)
+	if str(zone.kind) == "urban":
+		_build_urban_street_furniture(center, width, angle)
 	_build_environment_props(center, length, width, angle, str(zone.kind), index)
 	_build_zone_landmarks(center, length, angle, str(zone.kind), index)
 
@@ -235,6 +237,31 @@ func _build_zone_landmarks(center: Vector3, length: float, angle: float, kind: S
 		_add_box("MountainTunnelPortalRight", _local_point(center, angle, width_for_tunnel(), -length * 0.18, 3.2), Vector3(2.0,6.4,2.0), Color(0.26,0.27,0.27), angle, true)
 		_add_box("TunnelLintel", _local_point(center, angle, 0.0, -length * 0.18, 6.1), Vector3(16.0,1.0,2.0), Color(0.25,0.26,0.27), angle, true)
 		_add_box("MountainViewDeck", _local_point(center, angle, 18.0, length * 0.12, 2.0), Vector3(12.0,0.5,18.0), Color(0.42,0.40,0.36), angle, true)
+
+func _build_urban_street_furniture(center: Vector3, width: float, angle: float) -> void:
+	# Marked pedestrian crossing and stop line at the central Tehran junction.
+	var crossing_z := -54.0
+	for stripe_index in range(9):
+		var stripe_x := -width * 0.43 + float(stripe_index) * width * 0.107
+		_add_box("PedestrianCrosswalkStripe", _local_point(center, angle, stripe_x, crossing_z, 0.045), Vector3(1.55, 0.035, 0.72), Color(0.92,0.91,0.84), angle, false)
+	_add_box("IntersectionStopLine", _local_point(center, angle, 0.0, crossing_z - 4.0, 0.05), Vector3(width - 0.8, 0.035, 0.22), Color(0.94,0.92,0.84), angle, false)
+
+	for side in [-1.0, 1.0]:
+		var signal_position := _local_point(center, angle, side * (width * 0.5 + 2.6), crossing_z - 8.0)
+		_build_traffic_signal(signal_position, angle)
+		var shelter_position := _local_point(center, angle, side * (width * 0.5 + 5.0), 32.0)
+		_add_box("BusStopRoof", shelter_position + Vector3(0.0, 2.65, 0.0), Vector3(3.8,0.18,6.2), Color(0.16,0.20,0.22), angle, false)
+		_add_box("BusStopGlassBack", shelter_position + Vector3(0.0, 1.45, -2.85), Vector3(3.6,2.35,0.10), Color(0.10,0.19,0.23,0.62), angle, false)
+		_add_box("BusStopBench", shelter_position + Vector3(0.0, 0.72, 0.0), Vector3(2.6,0.14,0.48), Color(0.24,0.25,0.24), angle, false)
+		_add_box("BusStopRouteSign", shelter_position + Vector3(0.0, 2.05, 3.25), Vector3(0.72,1.15,0.12), Color(0.04,0.30,0.24), angle, false)
+
+func _build_traffic_signal(position: Vector3, angle: float) -> void:
+	_add_cylinder("TrafficSignalPole", position + Vector3(0.0, 3.4, 0.0), 0.08, 0.10, 6.8, METAL)
+	_add_box("TrafficSignalArm", position + Vector3(0.0, 6.55, -0.75), Vector3(2.2,0.12,0.12), METAL, angle, false)
+	_add_box("TrafficSignalHousing", position + Vector3(0.0, 5.55, -1.75), Vector3(0.55,1.45,0.42), Color(0.045,0.05,0.055), angle, false)
+	for light_index in range(3):
+		var light_color: Color = [Color(0.9,0.06,0.035),Color(0.95,0.58,0.06),Color(0.08,0.68,0.22)][light_index]
+		_add_sphere("TrafficSignalLamp", position + Vector3(0.0, 6.02 - float(light_index) * 0.47, -1.98), Vector3(0.16,0.16,0.10), light_color)
 
 func _build_traffic_sign(center: Vector3, width: float, angle: float, kind: String, index: int) -> void:
 	# Lightweight, collision-free speed and hazard signs for mobile rendering.
