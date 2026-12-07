@@ -138,7 +138,7 @@ func _build_sign(center: Vector3, width: float, angle: float, title_text: String
 func _build_environment_props(center: Vector3, length: float, width: float, angle: float, kind: String, index: int) -> void:
 	for side in [-1.0, 1.0]:
 		for z in range(-int(length * 0.5) + 28, int(length * 0.5) - 12, 58):
-			var x := side * (width * 0.5 + 13.0 + float((z + 900) % 3) * 2.0)
+			var x: float = float(side) * (width * 0.5 + 13.0 + float((z + 900) % 3) * 2.0)
 			var p := _local_point(center, angle, x, float(z))
 			match kind:
 				"urban":
