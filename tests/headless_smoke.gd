@@ -92,6 +92,12 @@ func _run() -> void:
 		instance.free()
 		quit(1)
 		return
+	var thumbnails := menu.find_children("*", "SubViewport", true, false)
+	if thumbnails.size() < 11:
+		push_error("Smoke test failed: vehicle catalogue 3D thumbnails were not created.")
+		instance.free()
+		quit(1)
+		return
 	menu.call("_open_vehicle_showroom", 0)
 	await process_frame
 	await process_frame
