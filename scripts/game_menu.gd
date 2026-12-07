@@ -376,7 +376,7 @@ func _load_vehicle_manifest() -> void:
 		var filename := dir.get_next()
 		while filename != "":
 			var lower := filename.to_lower()
-			var supported := lower.ends_with(".glb") or lower.ends_with(".gltf") or lower.ends_with(".js")
+			var supported := lower.ends_with(".glb") or lower.ends_with(".gltf")
 			if not dir.current_is_dir() and supported:
 				var source_path := "res://" + filename
 				if not seen_sources.has(source_path):
