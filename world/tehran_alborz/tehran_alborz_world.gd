@@ -47,6 +47,7 @@ func _build_zone(zone: Dictionary, index: int) -> void:
 		_build_road(center, length, width, angle, str(zone.id))
 	_build_road_details(center, length, width, angle, index)
 	_build_sign(center, width, angle, str(zone.title), index)
+	_build_traffic_sign(center, width, angle, str(zone.kind), index)
 	_build_environment_props(center, length, width, angle, str(zone.kind), index)
 	_build_zone_landmarks(center, length, angle, str(zone.kind), index)
 
@@ -227,6 +228,47 @@ func _build_zone_landmarks(center: Vector3, length: float, angle: float, kind: S
 		_add_box("MountainTunnelPortalRight", _local_point(center, angle, width_for_tunnel(), -length * 0.18, 3.2), Vector3(2.0,6.4,2.0), Color(0.26,0.27,0.27), angle, true)
 		_add_box("TunnelLintel", _local_point(center, angle, 0.0, -length * 0.18, 6.1), Vector3(16.0,1.0,2.0), Color(0.25,0.26,0.27), angle, true)
 		_add_box("MountainViewDeck", _local_point(center, angle, 18.0, length * 0.12, 2.0), Vector3(12.0,0.5,18.0), Color(0.42,0.40,0.36), angle, true)
+
+func _build_traffic_sign(center: Vector3, width: float, angle: float, kind: String, index: int) -> void:
+	# Lightweight, collision-free speed and hazard signs for mobile rendering.
+	var side: float = 1.0 if index % 2 == 0 else -1.0
+	var sign_position := _local_point(center, angle, side * (width * 0.5 + 3.6), -92.0)
+	_add_cylinder("TrafficSignPost", sign_position + Vector3(0.0, 1.55, 0.0), 0.045, 0.065, 3.1, METAL)
+
+	var speed_limit := 50
+	match kind:
+		"suburban": speed_limit = 60
+		"highway": speed_limit = 100
+		"foothills": speed_limit = 80
+		"mountain": speed_limit = 40
+		"hillside": speed_limit = 50
+
+	var board_center := sign_position + Vector3(0.0, 3.0, 0.0)
+	_add_box("SpeedSignRedBorder", board_center, Vector3(1.28, 1.28, 0.16), Color(0.78, 0.055, 0.035), angle, false)
+	_add_box("SpeedSignWhiteFace", board_center + Vector3(0.0, 0.0, 0.095), Vector3(1.08, 1.08, 0.035), Color(0.96, 0.95, 0.88), angle, false)
+	var speed_label := Label3D.new()
+	speed_label.name = "RegionTrafficSpeedLabel"
+	speed_label.text = str(speed_limit)
+	speed_label.font_size = 72
+	speed_label.pixel_size = 0.012
+	speed_label.modulate = Color(0.08, 0.09, 0.10)
+	speed_label.position = board_center + Vector3(0.0, -0.18, 0.125)
+	speed_label.rotation.y = angle
+	speed_label.outline_size = 4
+	add_child(speed_label)
+
+	var warning_center := sign_position + Vector3(0.0, 1.45, -5.0)
+	_add_box("RoadWarningBoard", warning_center, Vector3(1.8, 0.62, 0.12), Color(0.88, 0.66, 0.12), angle, false)
+	var warning_label := Label3D.new()
+	warning_label.name = "RegionTrafficWarningLabel"
+	warning_label.text = "CURVE AHEAD" if kind == "mountain" or kind == "hillside" else "CHECK ROAD"
+	warning_label.font_size = 25
+	warning_label.pixel_size = 0.012
+	warning_label.modulate = Color(0.08, 0.075, 0.055)
+	warning_label.position = warning_center + Vector3(0.0, -0.11, 0.075)
+	warning_label.rotation.y = angle
+	warning_label.outline_size = 3
+	add_child(warning_label)
 
 func width_for_tunnel() -> float:
 	return 7.0
