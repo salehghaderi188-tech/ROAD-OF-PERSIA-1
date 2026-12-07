@@ -572,7 +572,7 @@ func _add_vehicle_thumbnail(parent: Node, item: Dictionary, index: int) -> void:
 		model.position.y += 0.02
 		world.add_child(model)
 	else:
-		var missing := Label.new()
+		var missing := Label3D.new()
 		missing.text = "MODEL UNAVAILABLE"
 		missing.position = Vector3(-0.8, 0.6, 0.0)
 		world.add_child(missing)
