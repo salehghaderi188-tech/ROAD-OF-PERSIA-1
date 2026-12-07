@@ -73,30 +73,118 @@ func _backdrop() -> void:
 func _build_main_menu() -> void:
 	_clear()
 	_backdrop()
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size=Vector2(minf(560.0, get_viewport().get_visible_rect().size.x * 0.92),0)
-	center.add_child(panel)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_right", 24)
+	margin.add_theme_constant_override("margin_top", 20)
+	margin.add_theme_constant_override("margin_bottom", 20)
+	add_child(margin)
+	var split := HBoxContainer.new()
+	split.add_theme_constant_override("separation", 20)
+	margin.add_child(split)
+
+	var menu_panel := PanelContainer.new()
+	menu_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	menu_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	menu_panel.size_flags_stretch_ratio = 0.92
+	split.add_child(menu_panel)
 	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation",9)
-	panel.add_child(stack)
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_theme_constant_override("separation", 12)
+	menu_panel.add_child(stack)
+	var studio := Label.new()
+	studio.text = "R-YUZ.game"
+	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	studio.add_theme_font_size_override("font_size", 22)
+	stack.add_child(studio)
 	var title := Label.new()
-	title.text="ROAD OF PERSIA"
-	title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size",34)
+	title.text = "ROAD OF PERSIA"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 40)
 	stack.add_child(title)
 	var sub := Label.new()
-	sub.text="THE PULSE OF THE ASPHALT  •  SEASON 1"
-	sub.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	sub.text = "THE PULSE OF THE ASPHALT  •  SEASON 1"
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_font_size_override("font_size", 18)
 	stack.add_child(sub)
-	_button(stack,"START RACE",_start)
-	_button(stack,"GARAGE / VEHICLE SELECT",_garage)
-	_button(stack,"STORY MODE / MAIN MAP",_story)
-	_button(stack,"SETTINGS",_settings)
-	_button(stack,"GAME GUIDE",_guide)
-	_button(stack,"EXIT TEST",func(): get_tree().quit())
+	_button(stack, "شروع مسابقه  /  START RACE", _start)
+	_button(stack, "گاراژ و انتخاب خودرو  /  GARAGE", _garage)
+	_button(stack, "نقشه و داستان  /  STORY MAP", _story)
+	_button(stack, "تنظیمات  /  SETTINGS", _settings)
+	_button(stack, "راهنمای بازی  /  GAME GUIDE", _guide)
+	_button(stack, "خروج از نسخه آزمایشی", func(): get_tree().quit())
+
+	var hero_panel := PanelContainer.new()
+	hero_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hero_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	hero_panel.size_flags_stretch_ratio = 1.08
+	split.add_child(hero_panel)
+	var hero_stack := VBoxContainer.new()
+	hero_panel.add_child(hero_stack)
+	var hero_title := Label.new()
+	hero_title.text = "TEHRAN  →  ALBORZ"
+	hero_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hero_title.add_theme_font_size_override("font_size", 26)
+	hero_stack.add_child(hero_title)
+	var hero_view := SubViewportContainer.new()
+	hero_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hero_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	hero_view.stretch = true
+	hero_stack.add_child(hero_view)
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(960, 720)
+	viewport.own_world_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	hero_view.add_child(viewport)
+	var preview_world := Node3D.new()
+	viewport.add_child(preview_world)
+	var world_env := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.035, 0.055, 0.085)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.78, 0.83, 0.94)
+	env.ambient_light_energy = 1.7
+	world_env.environment = env
+	preview_world.add_child(world_env)
+	var preview_camera := Camera3D.new()
+	preview_camera.position = Vector3(0, 2.0, 7.0)
+	preview_camera.current = true
+	preview_camera.fov = 43.0
+	preview_camera.look_at(Vector3(0, 0.9, 0), Vector3.UP)
+	preview_world.add_child(preview_camera)
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-42, -28, 0)
+	key_light.light_energy = 2.5
+	key_light.shadow_enabled = true
+	preview_world.add_child(key_light)
+	var fill_light := OmniLight3D.new()
+	fill_light.position = Vector3(-3.0, 3.0, 3.0)
+	fill_light.light_energy = 2.1
+	fill_light.omni_range = 14.0
+	fill_light.light_color = Color(0.45, 0.65, 1.0)
+	preview_world.add_child(fill_light)
+	var floor := MeshInstance3D.new()
+	var floor_mesh := PlaneMesh.new()
+	floor_mesh.size = Vector2(16, 16)
+	floor.mesh = floor_mesh
+	floor.position.y = -0.04
+	var floor_material := StandardMaterial3D.new()
+	floor_material.albedo_color = Color(0.09, 0.11, 0.14)
+	floor_material.roughness = 0.32
+	floor.material_override = floor_material
+	preview_world.add_child(floor)
+	var hero_model := MODEL_LOADER.load_module_model("res:// یوز اسپرت .glb", "menu_hero_yuz")
+	if hero_model:
+		MODEL_LOADER.repair_missing_materials(hero_model)
+		MODEL_LOADER.fit_model_to_length(hero_model, 5.0)
+		preview_world.add_child(hero_model)
+	var caption := Label.new()
+	caption.text = "OPEN ROADS  •  REAL CARS  •  PERSIAN LANDSCAPES"
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.add_theme_font_size_override("font_size", 19)
+	hero_stack.add_child(caption)
 
 func _page(title_text: String) -> VBoxContainer:
 	_clear()
