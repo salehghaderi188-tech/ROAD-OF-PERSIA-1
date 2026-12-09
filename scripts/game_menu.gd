@@ -470,8 +470,10 @@ func _garage() -> void:
 	root.add_child(intro)
 	if garage_entries.is_empty():
 		var empty := Label.new()
-		empty.text = "هیچ مدل GLB پیدا نشد. فایل‌های خودرو را در ریشه پروژه قرار بده."
+		empty.text = "هیچ مدل سه‌بعدی قابل بارگذاری پیدا نشد. فایل‌های GLB را بررسی کن."
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		root.add_child(empty)
+		_button(root, "بازگشت به منوی اصلی", _build_main_menu)
 		return
 	var grid := GridContainer.new()
 	grid.columns = 2 if get_viewport().get_visible_rect().size.x < 1250.0 else 4
@@ -605,7 +607,8 @@ func _showroom() -> void:
 	_button(header, "بازگشت به خودروها", _garage)
 	_button(header, "منوی اصلی", _build_main_menu)
 
-	var split := HBoxContainer.new()
+	var is_mobile_layout := OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios") or get_viewport().get_visible_rect().size.x < 900.0
+	var split: BoxContainer = VBoxContainer.new() if is_mobile_layout else HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation", 16)
 	layout.add_child(split)
@@ -627,7 +630,7 @@ func _showroom() -> void:
 	display_stack.add_child(showroom_title)
 
 	var viewport_container := SubViewportContainer.new()
-	viewport_container.custom_minimum_size = Vector2(0, 560)
+	viewport_container.custom_minimum_size = Vector2(0, 340 if is_mobile_layout else 560)
 	viewport_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	viewport_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	viewport_container.stretch = true
@@ -702,7 +705,7 @@ func _showroom() -> void:
 	_load_garage_preview()
 
 	var info_panel := PanelContainer.new()
-	info_panel.custom_minimum_size = Vector2(390, 0)
+	info_panel.custom_minimum_size = Vector2(0, 0) if is_mobile_layout else Vector2(390, 0)
 	info_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.add_child(info_panel)
 	var info_scroll := ScrollContainer.new()
@@ -742,7 +745,7 @@ func _showroom() -> void:
 	_add_tuning_slider(info, "فرمان‌پذیری", "handling")
 	_add_tuning_slider(info, "حداکثر سرعت", "top_speed")
 
-	var actions := HBoxContainer.new()
+	var actions: BoxContainer = HBoxContainer.new() if not is_mobile_layout else VBoxContainer.new()
 	layout.add_child(actions)
 	_button(actions, "خودروی قبلی", func(): _step_garage(-1))
 	_button(actions, "خودروی بعدی", func(): _step_garage(1))
