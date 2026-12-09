@@ -354,20 +354,41 @@ func _build_hud() -> void:
 	menu_btn.pressed.connect(_open_menu)
 	layer.add_child(menu_btn)
 
-	# Touch HUD is intentionally hidden on desktop/web builds.
-	if OS.has_feature("android") or OS.has_feature("ios"):
-		_touch_button(layer, "◀", Vector2(26, -122), "steer_left", false, Vector2(118, 104))
-		_touch_button(layer, "▶", Vector2(158, -122), "steer_right", false, Vector2(118, 104))
-		_touch_button(layer, "DRIFT", Vector2(92, -238), "handbrake", false, Vector2(118, 92))
-		_touch_button(layer, "BRAKE / REV", Vector2(-278, -122), "brake", true, Vector2(126, 104))
-		_touch_button(layer, "GAS", Vector2(-142, -122), "accelerate", true, Vector2(126, 104))
-		_touch_button(layer, "NITRO", Vector2(-142, -238), "nitro", true, Vector2(126, 92))
+	# Mobile-only touch layout: steering and drift on the left, one combined
+	# accelerator / brake-reverse pedal group on the right, nitro above it.
+	if OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios"):
+		_touch_button(layer, "◀", Vector2(24, -128), "steer_left", false, Vector2(126, 108))
+		_touch_button(layer, "▶", Vector2(166, -128), "steer_right", false, Vector2(126, 108))
+		_touch_button(layer, "DRIFT  /  HANDBRAKE", Vector2(24, -250), "handbrake", false, Vector2(268, 88))
+		_touch_pedal_group(layer)
+		_touch_button(layer, "NITRO", Vector2(-184, -354), "nitro", true, Vector2(164, 82))
+
+func _touch_pedal_group(layer: CanvasLayer) -> void:
+	var group := PanelContainer.new()
+	group.anchor_left = 1.0
+	group.anchor_right = 1.0
+	group.anchor_top = 1.0
+	group.anchor_bottom = 1.0
+	group.position = Vector2(-190, -250)
+	group.custom_minimum_size = Vector2(166, 224)
+	layer.add_child(group)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 6)
+	group.add_child(stack)
+	for entry in [{"caption":"GAS","action":"accelerate"},{"caption":"BRAKE / REV","action":"brake"}]:
+		var pedal := Button.new()
+		pedal.text = str(entry.caption)
+		pedal.custom_minimum_size = Vector2(154, 104)
+		pedal.add_theme_font_size_override("font_size", 25)
+		pedal.button_down.connect(Input.action_press.bind(str(entry.action)))
+		pedal.button_up.connect(Input.action_release.bind(str(entry.action)))
+		stack.add_child(pedal)
 
 func _touch_button(layer: CanvasLayer, caption: String, offset: Vector2, action: String, right_side: bool, button_size: Vector2) -> void:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = button_size
-	button.add_theme_font_size_override("font_size", 21)
+	button.custom_minimum_size = button_size * 1.12
+	button.add_theme_font_size_override("font_size", 24)
 	button.anchor_left = 1.0 if right_side else 0.0
 	button.anchor_right = button.anchor_left
 	button.anchor_top = 1.0
