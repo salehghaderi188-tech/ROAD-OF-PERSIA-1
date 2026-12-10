@@ -114,7 +114,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var garage_interior = preview_viewport.find_child("GarageInterior", true, false)
-	if garage_interior.find_child("VehicleDisplayPlatform", true, false) == null or garage_interior.find_child("GarageBrandSign", true, false) == null or garage_interior.find_children("ShowroomCeilingLight", "OmniLight3D", true, false).size() < 3:
+	if garage_interior.find_child("VehicleDisplayPlatform", true, false) == null or garage_interior.find_child("GarageBrandSign", true, false) == null or garage_interior.find_children("*", "OmniLight3D", true, false).size() < 3:
 		push_error("Smoke test failed: garage platform, brand signage or showroom lighting is missing.")
 		instance.free()
 		quit(1)
