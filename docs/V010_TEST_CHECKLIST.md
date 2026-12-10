@@ -13,10 +13,17 @@
 - [ ] Road boundaries collide with car
 - [ ] Speed and nitro HUD update
 
-## Garage
-- [ ] Garage opens from menu
-- [ ] Each available JS module can be selected
-- [ ] Unsupported module shows fallback notice
+## Garage and showroom
+- [ ] Vehicle catalogue shows the available GLB cars in a two-column mobile grid
+- [ ] Each card shows only the vehicle name, class and performance specifications
+- [ ] Every card thumbnail renders its own 3D vehicle model
+- [ ] Showroom opens as a separate page and displays the selected 3D model
+- [ ] Dragging the showroom model rotates it; automatic slow rotation continues
+- [ ] Paint choices update the preview and selected driving vehicle
+- [ ] Power, brakes, handling and top-speed tuning update the selected vehicle
+- [ ] Empty catalogue state still provides a working return-to-menu button
+- [ ] Previous / next vehicle and select-for-driving actions work
+- [ ] Showroom information and tuning controls remain reachable on a landscape phone
 
 ## Settings
 - [ ] Touch, tilt/gyroscope, steering-wheel and hybrid choices
@@ -32,4 +39,6 @@
 - [ ] Original ambient score plays
 - [ ] Physical Android gyroscope is calibrated
 - [ ] Touch layout fits landscape screen
+- [ ] Showroom stacks the vehicle preview above specifications and tuning on narrow screens
+- [ ] Main-menu and showroom back buttons remain reachable on phone
 - [ ] Frame pacing, memory and thermal behavior checked on target phone

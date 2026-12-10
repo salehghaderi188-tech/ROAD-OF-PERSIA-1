@@ -73,6 +73,7 @@ func set_vehicle_model(path: String) -> bool:
 	visual_root=Node3D.new()
 	visual_root.name="VehicleVisual"
 	add_child(visual_root)
+	MODEL_LOADER.repair_missing_materials(model)
 	MODEL_LOADER.fit_model_to_length(model,4.9)
 	model.position.y+=0.035
 	_strip_brand_marks(model)

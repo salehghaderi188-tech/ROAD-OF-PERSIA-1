@@ -44,9 +44,15 @@ func _run() -> void:
 		instance.queue_free()
 		quit(1)
 		return
-	var region_signs := regional_world.find_children("RegionSignText", "Label3D", true, false)
+	var region_signs := regional_world.find_children("RegionSignText_*", "Label3D", true, false)
 	if region_signs.size() < 7:
 		push_error("Smoke test failed: regional road signs are missing.")
+		instance.queue_free()
+		quit(1)
+		return
+	var speed_signs := regional_world.find_children("RegionTrafficSpeedLabel_*", "Label3D", true, false)
+	if speed_signs.size() < 7:
+		push_error("Smoke test failed: zone speed-limit signs are missing.")
 		instance.queue_free()
 		quit(1)
 		return
@@ -86,6 +92,12 @@ func _run() -> void:
 		instance.free()
 		quit(1)
 		return
+	var thumbnails := menu.find_children("*", "SubViewport", true, false)
+	if thumbnails.size() < 11:
+		push_error("Smoke test failed: vehicle catalogue 3D thumbnails were not created.")
+		instance.free()
+		quit(1)
+		return
 	menu.call("_open_vehicle_showroom", 0)
 	await process_frame
 	await process_frame
@@ -95,6 +107,18 @@ func _run() -> void:
 		instance.free()
 		quit(1)
 		return
-	print("ROAD OF PERSIA smoke test: default YUZ GLB, 11-car catalogue and 3D showroom loaded.")
+	var preview_viewport = menu.get("garage_preview_viewport") as SubViewport
+	if preview_viewport == null or preview_viewport.find_child("GarageInterior", true, false) == null:
+		push_error("Smoke test failed: detailed 3D garage interior was not created.")
+		instance.free()
+		quit(1)
+		return
+	var garage_interior = preview_viewport.find_child("GarageInterior", true, false)
+	if garage_interior.find_child("VehicleDisplayPlatform", true, false) == null or garage_interior.find_child("GarageBrandSign", true, false) == null or garage_interior.find_children("*", "OmniLight3D", true, false).size() < 3:
+		push_error("Smoke test failed: garage platform, brand signage or showroom lighting is missing.")
+		instance.free()
+		quit(1)
+		return
+	print("ROAD OF PERSIA smoke test: default YUZ GLB, 11-car catalogue, 3D vehicle preview and detailed garage interior loaded.")
 	instance.queue_free()
 	quit(0)
