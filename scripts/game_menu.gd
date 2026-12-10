@@ -169,8 +169,8 @@ func _build_intro_sequence() -> void:
 	camera.position = Vector3(0.0, 2.5, 8.5)
 	camera.fov = 48.0
 	camera.current = true
-	camera.look_at(Vector3(0.0, 0.9, -7.0), Vector3.UP)
 	world.add_child(camera)
+	camera.look_at(Vector3(0.0, 0.9, -7.0), Vector3.UP)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-28.0, -24.0, 0.0)
 	sun.light_energy = 2.7
@@ -537,8 +537,8 @@ func _add_vehicle_thumbnail(parent: Node, item: Dictionary, index: int) -> void:
 	camera.position = Vector3(0.0, 1.15, 4.0)
 	camera.fov = 48.0
 	camera.current = true
-	camera.look_at(Vector3(0.0, 0.55, 0.0), Vector3.UP)
 	world.add_child(camera)
+	camera.look_at(Vector3(0.0, 0.55, 0.0), Vector3.UP)
 	var key := DirectionalLight3D.new()
 	key.rotation_degrees = Vector3(-42.0, -28.0, 0.0)
 	key.light_energy = 3.4
@@ -662,8 +662,8 @@ func _showroom() -> void:
 	preview_camera.position = Vector3(0, 1.85, 4.9)
 	preview_camera.current = true
 	preview_camera.fov = 38.0
-	preview_camera.look_at(Vector3(0, 0.9, 0), Vector3.UP)
 	preview_world.add_child(preview_camera)
+	preview_camera.look_at(Vector3(0, 0.9, 0), Vector3.UP)
 
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-48, -32, 0)
