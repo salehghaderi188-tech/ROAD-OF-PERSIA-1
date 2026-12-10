@@ -107,6 +107,18 @@ func _run() -> void:
 		instance.free()
 		quit(1)
 		return
-	print("ROAD OF PERSIA smoke test: default YUZ GLB, 11-car catalogue and 3D showroom loaded.")
+	var preview_viewport = menu.get("garage_preview_viewport") as SubViewport
+	if preview_viewport == null or preview_viewport.find_child("GarageInterior", true, false) == null:
+		push_error("Smoke test failed: detailed 3D garage interior was not created.")
+		instance.free()
+		quit(1)
+		return
+	var garage_interior = preview_viewport.find_child("GarageInterior", true, false)
+	if garage_interior.find_child("VehicleDisplayPlatform", true, false) == null or garage_interior.find_child("GarageBrandSign", true, false) == null or garage_interior.find_children("ShowroomCeilingLight", "OmniLight3D", true, false).size() < 3:
+		push_error("Smoke test failed: garage platform, brand signage or showroom lighting is missing.")
+		instance.free()
+		quit(1)
+		return
+	print("ROAD OF PERSIA smoke test: default YUZ GLB, 11-car catalogue, 3D vehicle preview and detailed garage interior loaded.")
 	instance.queue_free()
 	quit(0)
