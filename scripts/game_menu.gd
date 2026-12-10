@@ -684,17 +684,6 @@ func _showroom() -> void:
 	rim_light.omni_range = 12.0
 	preview_world.add_child(rim_light)
 
-	var floor := MeshInstance3D.new()
-	var floor_mesh := PlaneMesh.new()
-	floor_mesh.size = Vector2(18, 18)
-	floor.mesh = floor_mesh
-	floor.position.y = -0.05
-	var floor_mat := StandardMaterial3D.new()
-	floor_mat.albedo_color = Color(0.10, 0.12, 0.15)
-	floor_mat.roughness = 0.28
-	floor_mat.metallic = 0.32
-	floor.material_override = floor_mat
-	preview_world.add_child(floor)
 
 	garage_preview_root = Node3D.new()
 	preview_world.add_child(garage_preview_root)
