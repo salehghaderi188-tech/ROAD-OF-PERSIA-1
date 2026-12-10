@@ -656,6 +656,7 @@ func _showroom() -> void:
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
 	preview_environment.environment = env
 	preview_world.add_child(preview_environment)
+	_build_detailed_garage(preview_world)
 
 	var preview_camera := Camera3D.new()
 	preview_camera.position = Vector3(0, 1.85, 4.9)
@@ -750,6 +751,137 @@ func _showroom() -> void:
 	_button(actions, "خودروی قبلی", func(): _step_garage(-1))
 	_button(actions, "خودروی بعدی", func(): _step_garage(1))
 	_button(actions, "انتخاب برای رانندگی", _select_garage_vehicle)
+
+
+func _build_detailed_garage(world: Node3D) -> void:
+	var interior := Node3D.new()
+	interior.name = "GarageInterior"
+	world.add_child(interior)
+
+	# Polished concrete floor with contrasting service-bay markings.
+	_garage_box(interior, "GarageFloor", Vector3(0, -0.16, 0), Vector3(28, 0.28, 25), Color(0.12, 0.14, 0.17), 0.42, 0.18)
+	for x in [-10.0, -8.0, 8.0, 10.0]:
+		_garage_box(interior, "FloorBayLine", Vector3(x, -0.012, 0), Vector3(0.055, 0.018, 18), Color(0.78, 0.57, 0.22), 0.72)
+	for z in [-8.0, 8.0]:
+		_garage_box(interior, "FloorGuideLine", Vector3(0, -0.01, z), Vector3(18, 0.018, 0.055), Color(0.44, 0.53, 0.62), 0.72)
+
+	# Raised circular vehicle presentation turntable and metallic trim.
+	var plinth := MeshInstance3D.new()
+	plinth.name = "VehicleDisplayPlatform"
+	var plinth_mesh := CylinderMesh.new()
+	plinth_mesh.top_radius = 5.0
+	plinth_mesh.bottom_radius = 5.0
+	plinth_mesh.height = 0.22
+	plinth.mesh = plinth_mesh
+	plinth.position = Vector3(0, 0.02, 0)
+	var plinth_mat := StandardMaterial3D.new()
+	plinth_mat.albedo_color = Color(0.20, 0.23, 0.27)
+	plinth_mat.metallic = 0.52
+	plinth_mat.roughness = 0.27
+	plinth.material_override = plinth_mat
+	interior.add_child(plinth)
+	var rim := MeshInstance3D.new()
+	rim.name = "PlatformMetalRim"
+	var rim_mesh := TorusMesh.new()
+	rim_mesh.inner_radius = 4.91
+	rim_mesh.outer_radius = 5.02
+	rim.mesh = rim_mesh
+	rim.position.y = 0.145
+	var rim_mat := StandardMaterial3D.new()
+	rim_mat.albedo_color = Color(0.72, 0.49, 0.20)
+	rim_mat.metallic = 0.82
+	rim_mat.roughness = 0.22
+	rim.material_override = rim_mat
+	interior.add_child(rim)
+
+	# Rear wall, side walls, upper fascia and structural columns.
+	_garage_box(interior, "RearFeatureWall", Vector3(0, 4.0, -10.8), Vector3(25, 8, 0.42), Color(0.045, 0.065, 0.09), 0.48, 0.32)
+	_garage_box(interior, "LeftGarageWall", Vector3(-13.0, 3.8, 0), Vector3(0.42, 7.6, 22), Color(0.085, 0.105, 0.13), 0.58)
+	_garage_box(interior, "RightGarageWall", Vector3(13.0, 3.8, 0), Vector3(0.42, 7.6, 22), Color(0.085, 0.105, 0.13), 0.58)
+	_garage_box(interior, "CeilingStructure", Vector3(0, 8.0, -0.5), Vector3(26, 0.35, 22), Color(0.055, 0.07, 0.09), 0.62, 0.25)
+	for x in [-11.8, 11.8]:
+		for z in [-8.5, 0.0, 8.5]:
+			_garage_box(interior, "SteelSupportColumn", Vector3(x, 3.8, z), Vector3(0.32, 7.6, 0.32), Color(0.22, 0.26, 0.30), 0.78, 0.3)
+
+	# Backlit brand wall and large readable studio/game signage.
+	_garage_box(interior, "BrandSignPanel", Vector3(0, 5.65, -10.53), Vector3(9.4, 2.4, 0.16), Color(0.018, 0.028, 0.045), 0.55, 0.22)
+	var brand := Label3D.new()
+	brand.name = "GarageBrandSign"
+	brand.text = "R-YUZ.GAME"
+	brand.position = Vector3(0, 6.05, -10.39)
+	brand.font_size = 72
+	brand.modulate = Color(0.92, 0.72, 0.40)
+	brand.outline_size = 10
+	brand.outline_modulate = Color(0.015, 0.025, 0.04)
+	interior.add_child(brand)
+	var subtitle := Label3D.new()
+	subtitle.name = "GarageGameSign"
+	subtitle.text = "ROAD OF PERSIA  •  PERFORMANCE DIVISION"
+	subtitle.position = Vector3(0, 4.95, -10.38)
+	subtitle.font_size = 25
+	subtitle.modulate = Color(0.68, 0.79, 0.91)
+	interior.add_child(subtitle)
+
+	# Glass observation panels and vertical illuminated wall accents.
+	for side in [-1.0, 1.0]:
+		for z in [-6.0, -2.0, 2.0, 6.0]:
+			_garage_box(interior, "WallGlassPanel", Vector3(side * 12.76, 4.2, z), Vector3(0.035, 3.4, 2.8), Color(0.10, 0.23, 0.31, 0.48), 0.38, 0.55)
+			_garage_box(interior, "WallLightStrip", Vector3(side * 12.72, 6.25, z), Vector3(0.07, 0.06, 2.8), Color(0.30, 0.68, 0.95), 0.28, 0.0, true)
+
+	# Ceiling light rails and soft showroom fill lights.
+	for x in [-7.0, -3.5, 0.0, 3.5, 7.0]:
+		_garage_box(interior, "CeilingLightRail", Vector3(x, 7.72, -0.4), Vector3(0.16, 0.08, 15.0), Color(0.52, 0.66, 0.82), 0.25, 0.0, true)
+		var light := OmniLight3D.new()
+		light.name = "ShowroomCeilingLight"
+		light.position = Vector3(x, 7.1, 0.0)
+		light.light_color = Color(0.78, 0.86, 1.0)
+		light.light_energy = 1.15
+		light.omni_range = 13.0
+		light.shadow_enabled = false
+		interior.add_child(light)
+
+	# Workshop equipment: service cabinets, work benches, tool boards and tyres.
+	for side in [-1.0, 1.0]:
+		_garage_box(interior, "ServiceCabinet", Vector3(side * 9.4, 1.15, -6.8), Vector3(2.4, 2.3, 0.9), Color(0.12, 0.16, 0.20), 0.7, 0.3)
+		_garage_box(interior, "Workbench", Vector3(side * 9.4, 1.25, 5.8), Vector3(3.2, 1.2, 1.0), Color(0.20, 0.23, 0.25), 0.66, 0.3)
+		_garage_box(interior, "ToolBoard", Vector3(side * 9.4, 3.0, 6.25), Vector3(3.0, 2.0, 0.12), Color(0.055, 0.075, 0.09), 0.72)
+		for wheel_index in range(3):
+			var tyre := MeshInstance3D.new()
+			tyre.name = "WorkshopTyre"
+			var tyre_mesh := TorusMesh.new()
+			tyre_mesh.inner_radius = 0.27
+			tyre_mesh.outer_radius = 0.43
+			tyre.mesh = tyre_mesh
+			tyre.position = Vector3(side * 10.8, 0.48 + float(wheel_index) * 0.78, 4.0)
+			tyre.rotation_degrees.x = 90
+			var tyre_mat := StandardMaterial3D.new()
+			tyre_mat.albedo_color = Color(0.035, 0.04, 0.045)
+			tyre_mat.roughness = 0.94
+			tyre.material_override = tyre_mat
+			interior.add_child(tyre)
+
+	# Direction arrows and safety markings around the display bay.
+	for side in [-1.0, 1.0]:
+		_garage_box(interior, "SafetyStripe", Vector3(side * 6.0, 0.012, 0), Vector3(0.12, 0.02, 14), Color(0.92, 0.63, 0.16), 0.78)
+		_garage_box(interior, "DisplayFloorAccent", Vector3(side * 5.55, 0.018, 0), Vector3(0.035, 0.02, 13), Color(0.42, 0.61, 0.78), 0.45, 0.0, true)
+
+func _garage_box(parent: Node3D, node_name: String, position_3d: Vector3, dimensions: Vector3, color: Color, roughness: float = 0.55, metallic: float = 0.0, emissive: bool = false) -> MeshInstance3D:
+	var mesh_node := MeshInstance3D.new()
+	mesh_node.name = node_name
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = dimensions
+	mesh_node.mesh = box_mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = roughness
+	material.metallic = metallic
+	if emissive:
+		material.emission_enabled = true
+		material.emission = color
+	mesh_node.material_override = material
+	mesh_node.position = position_3d
+	parent.add_child(mesh_node)
+	return mesh_node
 
 func _on_showroom_drag(event: InputEvent) -> void:
 	if not is_instance_valid(garage_preview_model):
