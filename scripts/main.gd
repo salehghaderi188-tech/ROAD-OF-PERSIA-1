@@ -354,14 +354,15 @@ func _build_hud() -> void:
 	menu_btn.pressed.connect(_open_menu)
 	layer.add_child(menu_btn)
 
-	# Touch HUD is intentionally hidden on desktop/web builds.
-	if OS.has_feature("android") or OS.has_feature("ios"):
-		_touch_button(layer, "◀", Vector2(26, -122), "steer_left", false, Vector2(118, 104))
-		_touch_button(layer, "▶", Vector2(158, -122), "steer_right", false, Vector2(118, 104))
-		_touch_button(layer, "DRIFT", Vector2(92, -238), "handbrake", false, Vector2(118, 92))
-		_touch_button(layer, "BRAKE / REV", Vector2(-278, -122), "brake", true, Vector2(126, 104))
-		_touch_button(layer, "GAS", Vector2(-142, -122), "accelerate", true, Vector2(126, 104))
-		_touch_button(layer, "NITRO", Vector2(-142, -238), "nitro", true, Vector2(126, 92))
+	# ROAD OF PERSIA is mobile-first: always create touch controls.
+	# This also keeps the controls visible when Android feature tags differ
+	# between editor previews and exported APK builds.
+	_touch_button(layer, "◀", Vector2(26, -122), "steer_left", false, Vector2(118, 104))
+	_touch_button(layer, "▶", Vector2(158, -122), "steer_right", false, Vector2(118, 104))
+	_touch_button(layer, "DRIFT / HANDBRAKE", Vector2(92, -238), "handbrake", false, Vector2(150, 92))
+	_touch_button(layer, "BRAKE / REVERSE", Vector2(-278, -122), "brake", true, Vector2(142, 104))
+	_touch_button(layer, "GAS", Vector2(-128, -122), "accelerate", true, Vector2(118, 104))
+	_touch_button(layer, "NITRO", Vector2(-142, -238), "nitro", true, Vector2(126, 92))
 
 func _touch_button(layer: CanvasLayer, caption: String, offset: Vector2, action: String, right_side: bool, button_size: Vector2) -> void:
 	var button := Button.new()
