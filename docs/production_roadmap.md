@@ -7,7 +7,7 @@ A mobile-first, third-person Iranian open-world racing game with original creatu
 ### Phase A — Development foundation
 - [x] Define specialized agent roles and repeatable skills.
 - [x] Add in-editor GDScript audit tool and headless smoke-test script.
-- [ ] Validate tools on the user's exact Godot 4.7.2 Android editor/runtime.
+- [ ] Validate tools on the user's exact Godot 4.8 Android editor/runtime.
 - [ ] Repair current v0.10 parser/runtime errors.
 
 ### Phase B — Vehicle pipeline

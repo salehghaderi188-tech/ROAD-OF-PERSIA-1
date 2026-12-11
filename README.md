@@ -1,6 +1,6 @@
-# ROAD OF PERSIA — v0.10 functional garage and world repair
+# ROAD OF PERSIA — v0.10 functional garage and world rebuild
 
-Godot 4.7.2 target | Android/iOS landscape controls | GL Compatibility
+Godot 4.8 target | Android/iOS landscape controls | GL Compatibility
 
 This is a repair branch for the existing v0.10 project, not a new game restart. Earlier release branches remain unchanged. This commit repairs the actual garage inventory path and model brand-mark removal; it does not claim a finished photorealistic world or physical-phone validation.
 
@@ -40,7 +40,7 @@ Open the repository root containing `project.godot`. Do not open a nested assets
 There is no `project_settings/` folder. Project settings are stored in `project.godot` and edited through Project → Project Settings.
 
 ## Validation
-GitHub Actions is configured to use the Godot 4.7.2 CI image to avoid the previous 4.3 editor crash. A successful headless import/smoke test does not replace visual validation on Android. The showroom, paint material matching, model orientation and mobile frame rate must still be checked in the actual Godot Android run.
+GitHub Actions is configured to use the Godot 4.8 CI image. A successful headless import/smoke test does not replace visual validation on Android. The showroom, paint material matching, model orientation and mobile frame rate must still be checked in the actual Godot Android run.
 
 
 ## Tehran–Alborz environment work branch

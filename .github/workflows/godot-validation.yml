@@ -1,0 +1,22 @@
+name: Godot 4.8 validation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: godot-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  import-and-smoke:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import and parse project
+        run: godot --headless --editor --path . --quit
+      - name: Run regional world and garage smoke test
+        run: godot --headless --path . --script res://tests/headless_smoke.gd

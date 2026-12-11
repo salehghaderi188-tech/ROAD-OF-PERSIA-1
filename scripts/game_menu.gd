@@ -1,9 +1,10 @@
 extends CanvasLayer
 class_name RoadOfPersiaMenu
 
+const PLAYER_CAR = preload("res://scripts/player_car.gd")
 const MODEL_LOADER = preload("res://scripts/runtime_model_loader.gd")
 var game: Node
-var player: PlayerCar
+var player: PLAYER_CAR
 var rig: Node3D
 var camera: Camera3D
 var sun: DirectionalLight3D
@@ -37,7 +38,7 @@ func _ready() -> void:
 	camera_mode=str(config.get_value("camera","mode","Chase"))
 	weather=str(config.get_value("world","weather","Clear"))
 
-func setup(g: Node,car: PlayerCar,camera_rig: Node3D,active_camera: Camera3D,light: DirectionalLight3D,env: Environment,audio: Node) -> void:
+func setup(g: Node,car: PLAYER_CAR,camera_rig: Node3D,active_camera: Camera3D,light: DirectionalLight3D,env: Environment,audio: Node) -> void:
 	game=g
 	player=car
 	rig=camera_rig
@@ -207,7 +208,7 @@ func _garage() -> void:
 	_load_vehicle_manifest()
 	var root := _page("VEHICLE COLLECTION / فهرست خودروها")
 	var intro := Label.new()
-	intro.text = "۱۱ خودرو | نمایش تصویری، کلاس و مشخصات. برای چرخاندن و تیونینگ، گاراژ سه‌بعدی را باز کن."
+	intro.text = "%d خودرو | نمایش تصویری، کلاس و مشخصات. برای چرخاندن و تیونینگ، گاراژ سه‌بعدی را باز کن." % garage_entries.size()
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(intro)
 	if garage_entries.is_empty():
@@ -274,7 +275,7 @@ func _add_vehicle_thumbnail(parent: Node, item: Dictionary, index: int) -> void:
 	var camera_3d := Camera3D.new()
 	camera_3d.position = Vector3(0, 2.0, 6.2)
 	camera_3d.fov = 52.0
-	camera_3d.look_at(Vector3(0, 0.75, 0), Vector3.UP)
+	camera_3d.look_at_from_position(camera_3d.position, Vector3(0, 0.75, 0), Vector3.UP)
 	camera_3d.current = true
 	world.add_child(camera_3d)
 	var key := DirectionalLight3D.new()
@@ -348,7 +349,7 @@ func _showroom() -> void:
 	preview_camera.position = Vector3(0, 2.25, 6.8)
 	preview_camera.current = true
 	preview_camera.fov = 48.0
-	preview_camera.look_at(Vector3(0, 0.85, 0), Vector3.UP)
+	preview_camera.look_at_from_position(preview_camera.position, Vector3(0, 0.85, 0), Vector3.UP)
 	preview_world.add_child(preview_camera)
 
 	var key_light := DirectionalLight3D.new()

@@ -20,10 +20,17 @@ const ZONES := [
 ]
 
 func build_world() -> void:
-	name = "Season01_Tehran_Alborz_ProceduralWorld"
 	for i in range(ZONES.size()):
 		var zone: Dictionary = ZONES[i]
+		var zone_node := Node3D.new()
+		zone_node.name = "Zone_" + str(zone.id)
+		var existing_children := get_children()
+		add_child(zone_node)
 		_build_zone(zone, i)
+		for child in get_children():
+			if not existing_children.has(child) and child != zone_node:
+				remove_child(child)
+				zone_node.add_child(child)
 
 func _build_zone(zone: Dictionary, index: int) -> void:
 	var start := Vector3(float(zone.start_x), 0.0, float(zone.start_z))

@@ -125,6 +125,94 @@
       "acceleration_0_100": 7.8,
       "weight_kg": 2050,
       "drivetrain": "4WD"
+    },
+    {
+      "id": "scorpion",
+      "name": "AGHRAB",
+      "class": "Sport",
+      "source": "res://aghrab.js",
+      "horsepower": 480,
+      "max_speed_kmh": 255,
+      "acceleration_0_100": 4.3,
+      "weight_kg": 1480,
+      "drivetrain": "RWD"
+    },
+    {
+      "id": "deer",
+      "name": "AHU",
+      "class": "Sport",
+      "source": "res://ahu.js",
+      "horsepower": 520,
+      "max_speed_kmh": 265,
+      "acceleration_0_100": 4.0,
+      "weight_kg": 1520,
+      "drivetrain": "AWD"
+    },
+    {
+      "id": "wolf",
+      "name": "GORG",
+      "class": "Sport",
+      "source": "res://gorg.js",
+      "horsepower": 560,
+      "max_speed_kmh": 275,
+      "acceleration_0_100": 3.7,
+      "weight_kg": 1550,
+      "drivetrain": "AWD"
+    },
+    {
+      "id": "bear",
+      "name": "KHERS",
+      "class": "Off-road",
+      "source": "res://khers.js",
+      "horsepower": 390,
+      "max_speed_kmh": 180,
+      "acceleration_0_100": 7.3,
+      "weight_kg": 2100,
+      "drivetrain": "4WD"
+    },
+    {
+      "id": "ant",
+      "name": "MORCHE",
+      "class": "City",
+      "source": "res://morche.js",
+      "horsepower": 220,
+      "max_speed_kmh": 165,
+      "acceleration_0_100": 8.4,
+      "weight_kg": 1050,
+      "drivetrain": "FWD"
+    },
+    {
+      "id": "whale",
+      "name": "NAHANG",
+      "class": "Grand Touring",
+      "source": "res://nahang.js",
+      "horsepower": 610,
+      "max_speed_kmh": 295,
+      "acceleration_0_100": 3.5,
+      "weight_kg": 1720,
+      "drivetrain": "AWD"
+    },
+    {
+      "id": "panther",
+      "name": "PALANG",
+      "class": "Sport",
+      "source": "res://palang.js",
+      "horsepower": 640,
+      "max_speed_kmh": 300,
+      "acceleration_0_100": 3.3,
+      "weight_kg": 1460,
+      "drivetrain": "RWD"
+    },
+    {
+      "id": "snow",
+      "name": "SNOW",
+      "class": "Rally",
+      "source": "res://snowp.js",
+      "horsepower": 430,
+      "max_speed_kmh": 220,
+      "acceleration_0_100": 5.2,
+      "weight_kg": 1680,
+      "drivetrain": "AWD"
     }
   ],
   "notes": "Performance figures are balancing targets for the game, not certified real-world vehicle specifications. Vehicle source paths preserve exact repository filenames."

@@ -2,8 +2,8 @@ extends Node3D
 const CAR = preload("res://scripts/player_car.gd")
 const MENU = preload("res://scripts/game_menu.gd")
 const AUDIO = preload("res://scripts/audio_manager.gd")
-var player: PlayerCar
-var menu: RoadOfPersiaMenu
+var player: CAR
+var menu: MENU
 var audio: Node
 var sun: DirectionalLight3D
 var world_env: WorldEnvironment

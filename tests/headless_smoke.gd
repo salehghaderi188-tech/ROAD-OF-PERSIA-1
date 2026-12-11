@@ -1,5 +1,8 @@
 extends SceneTree
 
+const PlayerCarScript = preload("res://scripts/player_car.gd")
+const MenuScript = preload("res://scripts/game_menu.gd")
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -51,7 +54,7 @@ func _run() -> void:
 		quit(1)
 		return
 
-	var player := instance.get_node_or_null("R01_CHEETAH") as PlayerCar
+	var player := instance.get_node_or_null("R01_CHEETAH") as PlayerCarScript
 	if player == null:
 		push_error("Smoke test failed: player car node was not created.")
 		instance.free()
@@ -68,10 +71,10 @@ func _run() -> void:
 		quit(1)
 		return
 
-	var menu: RoadOfPersiaMenu = null
+	var menu: MenuScript = null
 	for child in instance.get_children():
-		if child is RoadOfPersiaMenu:
-			menu = child as RoadOfPersiaMenu
+		if child is MenuScript:
+			menu = child as MenuScript
 			break
 	if menu == null:
 		push_error("Smoke test failed: game menu was not created.")
@@ -107,13 +110,13 @@ func _run() -> void:
 	menu.call("_garage")
 	await process_frame
 	var garage_entries = menu.get("garage_entries")
-	if not (garage_entries is Array) or garage_entries.size() < 11:
-		push_error("Smoke test failed: vehicle catalogue does not contain all 11 GLB entries.")
+	if not (garage_entries is Array) or garage_entries.size() < 19:
+		push_error("Smoke test failed: vehicle catalogue does not contain all 19 vehicle entries.")
 		instance.free()
 		quit(1)
 		return
 	var thumbnails := menu.find_children("VehicleThumbnail_*", "SubViewport", true, false)
-	if thumbnails.size() < 11:
+	if thumbnails.size() < 19:
 		push_error("Smoke test failed: vehicle catalogue is missing 3D image previews.")
 		instance.free()
 		quit(1)
@@ -127,6 +130,6 @@ func _run() -> void:
 		instance.free()
 		quit(1)
 		return
-	print("ROAD OF PERSIA smoke test: regional map, default YUZ GLB, 11 vehicle thumbnails, showroom, mobile controls and menu music loaded.")
+	print("ROAD OF PERSIA smoke test: regional map, default YUZ GLB, 19 vehicle thumbnails, showroom, mobile controls and menu music loaded.")
 	instance.queue_free()
 	quit(0)
