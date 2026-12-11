@@ -12,7 +12,7 @@ var nitro_amount := 100.0
 var gyro_enabled := false
 var gyro_sensitivity := 0.55
 var steering_mode := "Touch"
-var selected_model_path := "res://yuz.js"
+var selected_model_path := "res:// یوز اسپرت .glb"
 var visual_root: Node3D
 var vehicle_model_loaded := false
 var wheel_nodes: Array[Node3D] = []
