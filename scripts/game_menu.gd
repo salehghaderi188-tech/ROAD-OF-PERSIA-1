@@ -206,32 +206,105 @@ func _garage() -> void:
 	_load_vehicle_manifest()
 	var root := _page("VEHICLE COLLECTION / فهرست خودروها")
 	var intro := Label.new()
-	intro.text = "نام، کلاس و مشخصات عملکردی خودروها. برای نمایش مدل سه‌بعدی، خودرو را انتخاب کن."
+	intro.text = "۱۱ خودرو | نمایش تصویری، کلاس و مشخصات. برای چرخاندن و تیونینگ، گاراژ سه‌بعدی را باز کن."
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(intro)
 	if garage_entries.is_empty():
 		var empty := Label.new()
-		empty.text = "هیچ مدل GLB پیدا نشد. فایل‌های خودرو را در ریشه پروژه قرار بده."
+		empty.text = "هیچ مدل GLB قابل بارگذاری پیدا نشد. مسیر فایل‌ها و گزارش Import را بررسی کن."
 		root.add_child(empty)
-	for i in range(garage_entries.size()):
-		var item: Dictionary = garage_entries[i]
-		var card := PanelContainer.new()
-		root.add_child(card)
-		var stack := VBoxContainer.new()
-		card.add_child(stack)
-		var name_label := Label.new()
-		name_label.text = str(item.get("name", "VEHICLE"))
-		name_label.add_theme_font_size_override("font_size", 23)
-		stack.add_child(name_label)
-		var class_label := Label.new()
-		class_label.text = "CLASS  •  " + str(item.get("class", "Unclassified"))
-		stack.add_child(class_label)
-		var specs := Label.new()
-		specs.text = "قدرت: %s hp | سرعت: %s km/h | ۰ تا ۱۰۰: %s s | وزن: %s kg | انتقال نیرو: %s" % [str(item.get("horsepower", "—")), str(item.get("max_speed_kmh", "—")), str(item.get("acceleration_0_100", "—")), str(item.get("weight_kg", "—")), str(item.get("drivetrain", "—"))]
-		specs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		stack.add_child(specs)
-		_button(stack, "مشاهده در گاراژ سه‌بعدی", _open_vehicle_showroom.bind(i))
-	_button(root, "بازگشت به فهرست خودروها", _garage)
+	else:
+		var grid := GridContainer.new()
+		grid.name = "VehicleCardsGrid"
+		grid.columns = 2
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_theme_constant_override("h_separation", 12)
+		grid.add_theme_constant_override("v_separation", 12)
+		root.add_child(grid)
+		for i in range(garage_entries.size()):
+			var item: Dictionary = garage_entries[i]
+			var card := PanelContainer.new()
+			card.custom_minimum_size = Vector2(280, 0)
+			grid.add_child(card)
+			var stack := VBoxContainer.new()
+			stack.add_theme_constant_override("separation", 6)
+			card.add_child(stack)
+			_add_vehicle_thumbnail(stack, item, i)
+			var name_label := Label.new()
+			name_label.text = str(item.get("name", "VEHICLE"))
+			name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			name_label.add_theme_font_size_override("font_size", 21)
+			stack.add_child(name_label)
+			var class_label := Label.new()
+			class_label.text = "CLASS  •  " + str(item.get("class", "Unclassified"))
+			class_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			stack.add_child(class_label)
+			var specs := Label.new()
+			specs.text = "%s hp  •  %s km/h  •  0–100 %s s\n%s kg  •  %s" % [str(item.get("horsepower", "—")), str(item.get("max_speed_kmh", "—")), str(item.get("acceleration_0_100", "—")), str(item.get("weight_kg", "—")), str(item.get("drivetrain", "—"))]
+			specs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			specs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			stack.add_child(specs)
+			_button(stack, "مشاهده و تیونینگ سه‌بعدی", _open_vehicle_showroom.bind(i))
+	_button(root, "بازگشت به منوی اصلی", _build_main_menu)
+
+func _add_vehicle_thumbnail(parent: Node, item: Dictionary, index: int) -> void:
+	var container := SubViewportContainer.new()
+	container.custom_minimum_size = Vector2(0, 142)
+	container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	container.stretch = true
+	parent.add_child(container)
+	var viewport := SubViewport.new()
+	viewport.name = "VehicleThumbnail_%02d" % index
+	viewport.size = Vector2i(320, 180)
+	viewport.own_world_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	container.add_child(viewport)
+	var world := Node3D.new()
+	viewport.add_child(world)
+	var world_env := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.035, 0.055, 0.085)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.82, 0.86, 0.94)
+	env.ambient_light_energy = 1.4
+	world_env.environment = env
+	world.add_child(world_env)
+	var camera_3d := Camera3D.new()
+	camera_3d.position = Vector3(0, 2.0, 6.2)
+	camera_3d.fov = 52.0
+	camera_3d.look_at(Vector3(0, 0.75, 0), Vector3.UP)
+	camera_3d.current = true
+	world.add_child(camera_3d)
+	var key := DirectionalLight3D.new()
+	key.rotation_degrees = Vector3(-35, -25, 0)
+	key.light_energy = 2.2
+	key.shadow_enabled = false
+	world.add_child(key)
+	var fill := OmniLight3D.new()
+	fill.position = Vector3(-3.0, 3.0, 3.0)
+	fill.light_color = Color(0.68, 0.78, 1.0)
+	fill.light_energy = 2.0
+	fill.omni_range = 14.0
+	world.add_child(fill)
+	var rim := OmniLight3D.new()
+	rim.position = Vector3(3.0, 2.0, -3.0)
+	rim.light_color = Color(1.0, 0.68, 0.38)
+	rim.light_energy = 1.8
+	rim.omni_range = 12.0
+	world.add_child(rim)
+	var model_path := str(item.get("source", ""))
+	var model := MODEL_LOADER.load_module_model(model_path, "thumb_" + str(item.get("id", index)))
+	if model == null:
+		var missing := Label.new()
+		missing.text = "MODEL IMPORT ERROR"
+		missing.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		parent.add_child(missing)
+		return
+	MODEL_LOADER.fit_model_to_length(model, 4.0)
+	model.position.y += 0.025
+	world.add_child(model)
+
 
 func _open_vehicle_showroom(index: int) -> void:
 	garage_index = clampi(index, 0, maxi(0, garage_entries.size() - 1))
