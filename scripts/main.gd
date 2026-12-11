@@ -25,6 +25,7 @@ func _ready() -> void:
 	_spawn_car()
 	_build_hud()
 	audio = AUDIO.new()
+	audio.name = "RoadAudioManager"
 	add_child(audio)
 	menu = MENU.new()
 	add_child(menu)
@@ -328,6 +329,7 @@ func _spawn_car() -> void:
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
+	layer.name = "GameplayHUD"
 	layer.layer = 2
 	add_child(layer)
 	var panel := PanelContainer.new()
@@ -366,6 +368,7 @@ func _build_hud() -> void:
 
 func _touch_button(layer: CanvasLayer, caption: String, offset: Vector2, action: String, right_side: bool, button_size: Vector2) -> void:
 	var button := Button.new()
+	button.name = "TouchControl_" + action
 	button.text = caption
 	button.custom_minimum_size = button_size
 	button.add_theme_font_size_override("font_size", 21)
