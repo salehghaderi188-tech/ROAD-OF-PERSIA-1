@@ -515,8 +515,8 @@ func _apply_preview_paint(node: Node, color: Color) -> void:
 			if mesh_instance.mesh:
 				for surface in range(mesh_instance.mesh.get_surface_count()):
 					var source_material := mesh_instance.get_active_material(surface)
-					if source_material is StandardMaterial3D:
-						var material := (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
+					if source_material is BaseMaterial3D:
+						var material := (source_material as BaseMaterial3D).duplicate() as BaseMaterial3D
 						material.albedo_color = color
 						mesh_instance.set_surface_override_material(surface, material)
 	for child in node.get_children():
