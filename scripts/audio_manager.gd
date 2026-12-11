@@ -7,6 +7,7 @@ var engine_playback: AudioStreamGeneratorPlayback
 var music_playback: AudioStreamGeneratorPlayback
 var engine_phase := 0.0
 var music_phase := 0.0
+var bass_phase := 0.0
 var speed_ratio := 0.0
 var music_cursor := 0
 
@@ -14,6 +15,7 @@ func _ready() -> void:
 	_bus("Music")
 	_bus("SFX")
 	engine_player=AudioStreamPlayer.new()
+	engine_player.name="EngineGenerator"
 	engine_player.bus="SFX"
 	var es := AudioStreamGenerator.new()
 	es.mix_rate=RATE
@@ -23,6 +25,7 @@ func _ready() -> void:
 	engine_player.play()
 	engine_playback=engine_player.get_stream_playback() as AudioStreamGeneratorPlayback
 	music_player=AudioStreamPlayer.new()
+	music_player.name="MenuMusicGenerator"
 	music_player.bus="Music"
 	var ms := AudioStreamGenerator.new()
 	ms.mix_rate=RATE
@@ -70,12 +73,20 @@ func _fill_music() -> void:
 		return
 	var data := PackedVector2Array()
 	data.resize(count)
-	var notes := [110.0,130.81,164.81,146.83,98.0,123.47,155.56,130.81]
+	# Original synthesized menu theme: melodic lead, warm bass and a soft beat.
+	var melody := [220.0,261.63,329.63,293.66,196.0,246.94,293.66,261.63]
+	var bass := [110.0,130.81,82.41,98.0]
+	var beat_length := RATE * 0.48
 	for i in range(count):
-		var beat := int(float(music_cursor)/(RATE*1.25))%notes.size()
-		music_phase=fposmod(music_phase+TAU*notes[beat]/RATE,TAU)
-		var envelope := 0.5+0.5*sin(TAU*float(music_cursor)/(RATE*5.0))
-		var s := sin(music_phase)*0.018*envelope
-		data[i]=Vector2(s,s)
-		music_cursor+=1
+		var beat_index := int(float(music_cursor) / beat_length)
+		var step := beat_index % melody.size()
+		var bass_step := beat_index % bass.size()
+		var beat_phase := fposmod(float(music_cursor) / beat_length, 1.0)
+		music_phase = fposmod(music_phase + TAU * melody[step] / RATE, TAU)
+		bass_phase = fposmod(bass_phase + TAU * bass[bass_step] / RATE, TAU)
+		var note_envelope := 0.28 + 0.72 * sin(PI * beat_phase)
+		var kick := exp(-beat_phase * 19.0) * sin(TAU * beat_phase * 3.0) * 0.035
+		var s := sin(music_phase) * 0.072 * note_envelope + sin(bass_phase) * 0.032 + kick
+		data[i] = Vector2(s, s)
+		music_cursor += 1
 	music_playback.push_buffer(data)
