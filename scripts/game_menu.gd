@@ -22,6 +22,7 @@ var garage_preview_model: Node3D
 var garage_preview_root: Node3D
 var garage_preview_viewport: SubViewport
 var garage_status_label: Label
+var garage_title_label: Label
 var garage_paint_index := 0
 var garage_paint_colors: Array[Color] = [Color(0.72, 0.045, 0.025), Color(0.035, 0.12, 0.28), Color(0.72, 0.72, 0.68), Color(0.08, 0.085, 0.09), Color(0.68, 0.42, 0.06)]
 var garage_paint_names: Array[String] = ["Racing Red", "Midnight Blue", "Pearl Silver", "Graphite", "Desert Gold"]
@@ -313,11 +314,11 @@ func _open_vehicle_showroom(index: int) -> void:
 func _showroom() -> void:
 	var root := _page("3D SHOWROOM / شخصی‌سازی و تیونینگ")
 	var selected_item: Dictionary = garage_entries[garage_index]
-	var showroom_title := Label.new()
-	showroom_title.text = "%s  |  %s" % [str(selected_item.get("name", "VEHICLE")), str(selected_item.get("class", "Vehicle"))]
-	showroom_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	showroom_title.add_theme_font_size_override("font_size", 22)
-	root.add_child(showroom_title)
+	garage_title_label = Label.new()
+	garage_title_label.text = "%s  |  %s" % [str(selected_item.get("name", "VEHICLE")), str(selected_item.get("class", "Vehicle"))]
+	garage_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	garage_title_label.add_theme_font_size_override("font_size", 22)
+	root.add_child(garage_title_label)
 
 	var viewport_container := SubViewportContainer.new()
 	viewport_container.custom_minimum_size = Vector2(0, 300)
@@ -471,6 +472,9 @@ func _step_garage(direction: int) -> void:
 	if garage_entries.is_empty():
 		return
 	garage_index = posmod(garage_index + direction, garage_entries.size())
+	if is_instance_valid(garage_title_label):
+		var selected: Dictionary = garage_entries[garage_index]
+		garage_title_label.text = "%s  |  %s" % [str(selected.get("name", "VEHICLE")), str(selected.get("class", "Vehicle"))]
 	_load_garage_preview()
 
 func _add_tuning_slider(parent: Node, title: String, key: String) -> void:
@@ -571,13 +575,12 @@ func _select_garage_vehicle() -> void:
 	var item: Dictionary = garage_entries[garage_index]
 	var path := str(item.get("source", ""))
 	var loaded := player.set_vehicle_model(path)
-	if loaded:
-		player.set_vehicle_specs(float(item.get("horsepower", 300)), float(item.get("weight_kg", 1500)), float(item.get("max_speed_kmh", 180)), float(item.get("acceleration_0_100", 7.5)))
 	if not loaded:
 		var backup := str(item.get("backup", ""))
 		if backup != "":
 			loaded = player.set_vehicle_model(backup)
 	if loaded:
+		player.set_vehicle_specs(float(item.get("horsepower", 300)), float(item.get("weight_kg", 1500)), float(item.get("max_speed_kmh", 180)), float(item.get("acceleration_0_100", 7.5)))
 		player.apply_paint(garage_paint_colors[garage_paint_index])
 		_apply_garage_tuning()
 		_notice(str(item.get("name", "Vehicle")), "خودرو و تنظیمات انتخاب شدند.")
