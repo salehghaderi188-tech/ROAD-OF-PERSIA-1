@@ -78,11 +78,43 @@ func _run() -> void:
 		instance.free()
 		quit(1)
 		return
+
+	var hud := instance.get_node_or_null("GameplayHUD") as CanvasLayer
+	if hud == null:
+		push_error("Smoke test failed: gameplay HUD is missing.")
+		instance.free()
+		quit(1)
+		return
+	var touch_controls := hud.find_children("TouchControl_*", "Button", true, false)
+	if touch_controls.size() < 6:
+		push_error("Smoke test failed: mobile touch controls are incomplete.")
+		instance.free()
+		quit(1)
+		return
+	var audio_manager := instance.get_node_or_null("RoadAudioManager")
+	if audio_manager == null:
+		push_error("Smoke test failed: audio manager is missing.")
+		instance.free()
+		quit(1)
+		return
+	var music_player := audio_manager.get_node_or_null("MenuMusicGenerator") as AudioStreamPlayer
+	if music_player == null or not music_player.playing:
+		push_error("Smoke test failed: synthesized menu music is not playing.")
+		instance.free()
+		quit(1)
+		return
+
 	menu.call("_garage")
 	await process_frame
 	var garage_entries = menu.get("garage_entries")
 	if not (garage_entries is Array) or garage_entries.size() < 11:
 		push_error("Smoke test failed: vehicle catalogue does not contain all 11 GLB entries.")
+		instance.free()
+		quit(1)
+		return
+	var thumbnails := menu.find_children("VehicleThumbnail_*", "SubViewport", true, false)
+	if thumbnails.size() < 11:
+		push_error("Smoke test failed: vehicle catalogue is missing 3D image previews.")
 		instance.free()
 		quit(1)
 		return
@@ -95,6 +127,6 @@ func _run() -> void:
 		instance.free()
 		quit(1)
 		return
-	print("ROAD OF PERSIA smoke test: default YUZ GLB, 11-car catalogue and 3D showroom loaded.")
+	print("ROAD OF PERSIA smoke test: regional map, default YUZ GLB, 11 vehicle thumbnails, showroom, mobile controls and menu music loaded.")
 	instance.queue_free()
 	quit(0)
