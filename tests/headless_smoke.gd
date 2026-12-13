@@ -53,6 +53,20 @@ func _run() -> void:
 		instance.queue_free()
 		quit(1)
 		return
+	var detail_layer := instance.get_node_or_null("Season01_Tehran_Alborz_Details")
+	if detail_layer == null or detail_layer.get_child_count() < 7:
+		push_error("Smoke test failed: detailed regional environment layer is missing.")
+		instance.queue_free()
+		quit(1)
+		return
+	var traffic_signals := detail_layer.find_children("TrafficSignal_Red", "MeshInstance3D", true, false)
+	var crosswalks := detail_layer.find_children("Crosswalk_Stripe_*", "MeshInstance3D", true, false)
+	var checkpoints := detail_layer.find_children("RaceCheckpointLabel", "Label3D", true, false)
+	if traffic_signals.size() < 4 or crosswalks.size() < 18 or checkpoints.size() < 7:
+		push_error("Smoke test failed: traffic signals, pedestrian crossings or race checkpoints are incomplete.")
+		instance.queue_free()
+		quit(1)
+		return
 
 	var player := instance.get_node_or_null("R01_CHEETAH") as PlayerCarScript
 	if player == null:
