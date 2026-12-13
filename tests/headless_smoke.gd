@@ -67,6 +67,36 @@ func _run() -> void:
 		instance.queue_free()
 		quit(1)
 		return
+	var route_expansion := instance.get_node_or_null("Season01_Routes_B1_And_Hidden_Roads")
+	if route_expansion == null:
+		push_error("Smoke test failed: B1 bridge and connected route expansion is missing.")
+		instance.queue_free()
+		quit(1)
+		return
+	var b1_bridge := route_expansion.get_node_or_null("B1_BILGHAN_JUMP_BRIDGE")
+	if b1_bridge == null or b1_bridge.get_node_or_null("B1_JumpLaunchTrigger") == null or b1_bridge.get_node_or_null("B1_JumpLandingZone") == null:
+		push_error("Smoke test failed: B1 jump bridge deck, launch trigger or landing zone is missing.")
+		instance.queue_free()
+		quit(1)
+		return
+	for route_name in ["SECRET_OLD_KARAJ_ROAD_LOOP", "SECRET_OLD_CHALOUS_BACKROAD", "WEST_TEHRAN_UNDERPASS", "KARAJ_ELEVATED_OVERPASS", "SECRET_SERVICE_TUNNEL", "HIDDEN_QUARRY_CUTTHROUGH"]:
+		if route_expansion.get_node_or_null(route_name) == null:
+			push_error("Smoke test failed: connected route is missing: " + route_name)
+			instance.queue_free()
+			quit(1)
+			return
+	var missions_path := "res://missions/season01_missions.json"
+	if not FileAccess.file_exists(missions_path):
+		push_error("Smoke test failed: Season 1 mission catalogue is missing.")
+		instance.queue_free()
+		quit(1)
+		return
+	var mission_data = JSON.parse_string(FileAccess.get_file_as_string(missions_path))
+	if not (mission_data is Dictionary) or mission_data.get("missions", []).size() < 9:
+		push_error("Smoke test failed: Season 1 mission catalogue is incomplete.")
+		instance.queue_free()
+		quit(1)
+		return
 
 	var player := instance.get_node_or_null("R01_CHEETAH") as PlayerCarScript
 	if player == null:
@@ -81,6 +111,20 @@ func _run() -> void:
 		return
 	if player.visual_root == null or player.visual_root.get_child_count() == 0:
 		push_error("Smoke test failed: vehicle visual hierarchy is empty.")
+		instance.queue_free()
+		quit(1)
+		return
+
+	var event_manager := instance.get_node_or_null("RaceEventManager")
+	var cinematic_director := instance.get_node_or_null("CinematicDirector")
+	if event_manager == null or cinematic_director == null:
+		push_error("Smoke test failed: race event manager or cinematic director is missing.")
+		instance.queue_free()
+		quit(1)
+		return
+	var event_catalogue = event_manager.call("get_mode_catalogue")
+	if not (event_catalogue is Array) or event_catalogue.size() < 9:
+		push_error("Smoke test failed: race mode catalogue is incomplete.")
 		instance.queue_free()
 		quit(1)
 		return
