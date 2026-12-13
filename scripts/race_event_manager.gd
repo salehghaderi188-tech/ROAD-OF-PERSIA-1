@@ -25,13 +25,13 @@ const SECRET_POINTS: Array[Vector3] = [
 	Vector3(-12.0, 0.0, -3080.0)
 ]
 const MODES := {
-	"sprint": {"title":"TEHRAN TO ALBORZ — SPRINT", "subtitle":"از تهران تا گردنه؛ سریع‌ترین زمان را ثبت کن.", "limit":190.0, "goal":9},
-	"checkpoint": {"title":"CHECKPOINT RUSH", "subtitle":"از تمام دروازه‌های مسیر عبور کن؛ هیچ نقطه‌ای را جا نگذار.", "limit":210.0, "goal":9},
-	"time_trial": {"title":"TIME ATTACK", "subtitle":"با زمان محدود، مسیر کامل فصل اول را تمام کن.", "limit":150.0, "goal":9},
+	"sprint": {"title":"TEHRAN TO ALBORZ — SPRINT", "subtitle":"از تهران تا گردنه؛ سریع‌ترین زمان را ثبت کن.", "limit":190.0, "goal":10},
+	"checkpoint": {"title":"CHECKPOINT RUSH", "subtitle":"از تمام دروازه‌های مسیر عبور کن؛ هیچ نقطه‌ای را جا نگذار.", "limit":210.0, "goal":10},
+	"time_trial": {"title":"TIME ATTACK", "subtitle":"با زمان محدود، مسیر کامل فصل اول را تمام کن.", "limit":150.0, "goal":10},
 	"drift": {"title":"TEHRAN DRIFT ARENA", "subtitle":"ترمز دستی را نگه دار، سرعت را حفظ کن و امتیاز دریفت جمع کن.", "limit":80.0, "goal":2400},
-	"stunt": {"title":"B1 SKYBREAK", "subtitle":"با سرعت مناسب از رمپ پل B1 بپر و سالم روی دهانه بعدی فرود بیا.", "limit":65.0, "goal":1},
-	"pursuit": {"title":"GHOST PURSUIT", "subtitle":"از راننده سایه فرار کن و خودت را به البرز برسان.", "limit":180.0, "goal":9},
-	"duo": {"title":"ARIANA'S DUO RUN", "subtitle":"همراه هم‌تیمی هوش مصنوعی، از رقبا جلو بزن.", "limit":200.0, "goal":9},
+	"stunt": {"title":"B1 SKYBREAK", "subtitle":"با سرعت مناسب از رمپ پل B1 بپر و سالم روی دهانه بعدی فرود بیا.", "limit":95.0, "goal":1},
+	"pursuit": {"title":"GHOST PURSUIT", "subtitle":"از راننده سایه فرار کن و خودت را به البرز برسان.", "limit":180.0, "goal":10},
+	"duo": {"title":"ARIANA'S DUO RUN", "subtitle":"همراه هم‌تیمی هوش مصنوعی، از رقبا جلو بزن.", "limit":200.0, "goal":10},
 	"group": {"title":"ALBORZ CREW GRAND PRIX", "subtitle":"در رقابت گروهی با سه راننده رقیب به خط پایان برس.", "limit":210.0, "goal":9},
 	"secret": {"title":"THE HIDDEN ROAD", "subtitle":"جاده قدیمی کرج، تونل خدماتی و مسیر معدن را کشف کن.", "limit":190.0, "goal":8}
 }
@@ -129,8 +129,8 @@ func _begin_event() -> void:
 		_spawn_rival("RIVAL 02", Color(0.12, 0.35, 0.62), 37.0, ROUTE_POINTS, null, Vector3(0.0, 0.2, 17.0))
 		_spawn_rival("RIVAL 03", Color(0.68, 0.48, 0.08), 38.0, ROUTE_POINTS, null, Vector3(5.0, 0.2, 24.0))
 	elif current_mode == "pursuit":
-		_spawn_rival("SHADOW • PURSUER", Color(0.035, 0.045, 0.06), 42.0, [], player, Vector3(-3.0, 0.2, 24.0))
-		_spawn_rival("SHADOW 02", Color(0.10, 0.12, 0.15), 38.0, [], player, Vector3(3.0, 0.2, 36.0))
+		_spawn_rival("SHADOW • PURSUER", Color(0.035, 0.045, 0.06), 38.0, [], player, Vector3(-3.0, 0.2, 90.0))
+		_spawn_rival("SHADOW 02", Color(0.10, 0.12, 0.15), 35.0, [], player, Vector3(3.0, 0.2, 120.0))
 	status_label.visible = true
 	score_label.visible = true
 	_update_labels()
