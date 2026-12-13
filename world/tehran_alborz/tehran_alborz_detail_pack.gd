@@ -155,9 +155,10 @@ func _build_traffic_signals(center: Vector3, angle: float, width: float, z: floa
 		var p := _local_point(center, angle, side * (width * 0.5 + 1.5), z)
 		_cylinder("TrafficSignalPole", p + Vector3(0.0, 3.0, 0.0), 6.0, 0.085, METAL)
 		_box("TrafficSignalHousing", p + Vector3(0.0, 5.25, 0.0), Vector3(0.48, 1.35, 0.38), Color(0.08, 0.09, 0.10), angle)
-		_sphere("TrafficSignal_Red", p + Vector3(0.0, 5.68, 0.205), 0.14, Color(0.95, 0.08, 0.045))
-		_sphere("TrafficSignal_Amber", p + Vector3(0.0, 5.25, 0.205), 0.14, Color(0.98, 0.56, 0.04))
-		_sphere("TrafficSignal_Green", p + Vector3(0.0, 4.82, 0.205), 0.14, Color(0.08, 0.78, 0.22))
+		var side_suffix := "L" if side < 0.0 else "R"
+		_sphere("TrafficSignal_Red_" + side_suffix, p + Vector3(0.0, 5.68, 0.205), 0.14, Color(0.95, 0.08, 0.045))
+		_sphere("TrafficSignal_Amber_" + side_suffix, p + Vector3(0.0, 5.25, 0.205), 0.14, Color(0.98, 0.56, 0.04))
+		_sphere("TrafficSignal_Green_" + side_suffix, p + Vector3(0.0, 4.82, 0.205), 0.14, Color(0.08, 0.78, 0.22))
 		_box("PedestrianSignal", p + Vector3(-side * 0.5, 2.7, 0.0), Vector3(0.32, 0.48, 0.24), Color(0.08, 0.10, 0.12), angle)
 		_sphere("PedestrianSignal_Lens", p + Vector3(-side * 0.5, 2.7, 0.14), 0.09, Color(0.2, 0.8, 0.28))
 
