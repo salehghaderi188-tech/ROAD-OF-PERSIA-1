@@ -10,6 +10,7 @@ var camera: Camera3D
 var sun: DirectionalLight3D
 var environment: Environment
 var audio_manager: Node
+var race_events: Node
 var day_cycle := true
 var gyro := false
 var control_mode := "Touch"
@@ -46,6 +47,7 @@ func setup(g: Node,car: PLAYER_CAR,camera_rig: Node3D,active_camera: Camera3D,li
 	sun=light
 	environment=env
 	audio_manager=audio
+	race_events = game.get_node_or_null("RaceEventManager") if game else null
 	if player:
 		player.set("gyro_enabled",gyro)
 		player.set("gyro_sensitivity",float(config.get_value("controls","sensitivity",55.0))/100.0)
@@ -93,9 +95,10 @@ func _build_main_menu() -> void:
 	sub.text="THE PULSE OF THE ASPHALT  •  SEASON 1"
 	sub.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(sub)
-	_button(stack,"START RACE",_start)
+	_button(stack,"FREE DRIVE / رانندگی آزاد",_start)
+	_button(stack,"RACE EVENTS / حالت‌های مسابقه",_events)
 	_button(stack,"GARAGE / VEHICLE SELECT",_garage)
-	_button(stack,"STORY MODE / MAIN MAP",_story)
+	_button(stack,"STORY MISSIONS / مأموریت‌ها",_story)
 	_button(stack,"SETTINGS",_settings)
 	_button(stack,"GAME GUIDE",_guide)
 	_button(stack,"EXIT TEST",func(): get_tree().quit())
@@ -588,13 +591,47 @@ func _select_garage_vehicle() -> void:
 	else:
 		_notice("خطای مدل", "این مدل بارگذاری نشد. پیام‌های Import و خطایابی Godot را بررسی کنید.")
 
+func _events() -> void:
+	var root := _page("RACE MODES / حالت‌های مسابقه")
+	var intro := Label.new()
+	intro.text = "۹ حالت قابل انتخاب در نسخه آزمایشی فصل اول. مسابقه‌های دو نفره و گروهی فعلاً با هم‌تیمی و رقبای هوش مصنوعی اجرا می‌شوند؛ بازی آنلاین چندنفره هنوز پیاده‌سازی نشده است."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	root.add_child(intro)
+	_button(root, "SPRINT • مسابقه سرعت", Callable(self, "_launch_event").bind("sprint"))
+	_button(root, "CHECKPOINT • عبور از چک‌پوینت", Callable(self, "_launch_event").bind("checkpoint"))
+	_button(root, "TIME ATTACK • رکورد زمانی", Callable(self, "_launch_event").bind("time_trial"))
+	_button(root, "DRIFT • مسابقه دریفت", Callable(self, "_launch_event").bind("drift"))
+	_button(root, "B1 SKYBREAK • پرش پل B1", Callable(self, "_launch_event").bind("stunt"))
+	_button(root, "PURSUIT • تعقیب و گریز", Callable(self, "_launch_event").bind("pursuit"))
+	_button(root, "DUO • دونفره با هم‌تیمی AI", Callable(self, "_launch_event").bind("duo"))
+	_button(root, "GROUP GRAND PRIX • گروهی", Callable(self, "_launch_event").bind("group"))
+	_button(root, "SECRET ROADS • مسیرهای مخفی", Callable(self, "_launch_event").bind("secret"))
+	_button(root, "BACK TO MAIN MENU", _build_main_menu)
+
+func _launch_event(mode_id: String) -> void:
+	if is_instance_valid(race_events):
+		race_events.call("start_event", mode_id)
+		visible = false
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	else:
+		_notice("EVENT SYSTEM UNAVAILABLE", "Race event manager did not load. Please check the project import log.")
+
 func _story() -> void:
-	var root := _page("SEASON 1 — THE BIRTH OF A DRIVER")
+	var root := _page("SEASON 1 — STORY MISSIONS")
 	var text_block := Label.new()
-	text_block.text="فصل اول: تهران و البرز\n\nبازگشت راننده به تهران، ورود به رقابت‌های خیابانی، آشنایی با آریانا در گاراژ و کشف مسیرهای مخفی شبکه سایه. راننده مرموزی به نام شبح ردپاهایی به‌سوی جاده‌های البرز می‌گذارد.\n\nنقشه این نسخه، محیط آزمایشی تهران–البرز است؛ نقشه جغرافیایی کامل و مأموریت‌های داستانی در مراحل تولید بعدی تکمیل می‌شوند.\n\nمأموریت‌ها: بازگشت، اولین برخورد، گاراژ آریانا، رقابت مرکزی، رانندگی شبانه، مسیر شمالی، آزمون دریفت و تعقیب سایه."
-	text_block.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	text_block.text = "فصل اول: تهران، کرج و البرز. راننده پس از ورود به گاراژ آریانا، وارد رقابت‌های زیرزمینی می‌شود و رد راننده مرموز «شبح» را تا پل B1 و جاده‌های قدیمی البرز دنبال می‌کند. میان‌پرده‌های این نسخه به‌صورت سکانس دوربین درون موتور بازی و قابل رد کردن هستند؛ ویدیوی سینمایی از پیش رندرشده یا مدل کامل شخصیت‌ها هنوز آماده نیست."
+	text_block.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(text_block)
-	_button(root,"BACK TO MAIN MENU",_build_main_menu)
+	_button(root, "01 • FIRST SPARK — اولین مسابقه", Callable(self, "_launch_event").bind("sprint"))
+	_button(root, "02 • ASPHALT SMOKE — آزمون دریفت", Callable(self, "_launch_event").bind("drift"))
+	_button(root, "03 • B1 SKYBREAK — پرش پل بیلقان", Callable(self, "_launch_event").bind("stunt"))
+	_button(root, "04 • GHOST SIGNAL — تعقیب شبح", Callable(self, "_launch_event").bind("pursuit"))
+	_button(root, "05 • OLD CHALOUS — جاده مخفی", Callable(self, "_launch_event").bind("secret"))
+	_button(root, "06 • ARIANA'S DUO — مسابقه دونفره تیمی", Callable(self, "_launch_event").bind("duo"))
+	_button(root, "07 • ALBORZ CREW — مسابقه گروهی", Callable(self, "_launch_event").bind("group"))
+	_button(root, "08 • CHECKPOINT RUN — مسیر البرز", Callable(self, "_launch_event").bind("checkpoint"))
+	_button(root, "09 • FINAL TIME ATTACK — رکورد نهایی", Callable(self, "_launch_event").bind("time_trial"))
+	_button(root, "BACK TO MAIN MENU", _build_main_menu)
 
 func _guide() -> void:
 	var root := _page("GAME GUIDE")
@@ -656,6 +693,8 @@ func _notice(title: String,message: String) -> void:
 
 func _start() -> void:
 	_save()
+	if is_instance_valid(race_events):
+		race_events.call("start_event", "free_drive")
 	visible=false
 	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
