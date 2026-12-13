@@ -41,3 +41,21 @@ A mobile-first, third-person Iranian open-world racing game with original creatu
 
 ## Honest status
 The current repository branch is a test foundation. This toolkit adds workflows and audit helpers; it does not create missing high-quality 3D models, licensed audio, a full geographic map, or autonomous AI agents by itself.
+
+## v0.10 world and event expansion update
+
+### Connected in the current development branch
+- [x] Add B1/Bilghan-inspired elevated bridge with a central stunt gap, launch and landing triggers, pylon piers, stay cables, approach ramps, lane markings and river gorge.
+- [x] Add old Karaj loop, old Chalous backroad, service tunnel, west Tehran underpass, Karaj flyover and abandoned quarry route segments.
+- [x] Connect race-event selection to the main menu: Sprint, Checkpoint, Time Attack, Drift, Stunt Jump, Pursuit, Duo-with-AI, Group-with-AI and Secret Road.
+- [x] Add checkpoint progression, drift score, timer, local event completion tracking and lightweight AI rivals/teammate.
+- [x] Add skippable in-engine camera title sequences for event starts.
+- [x] Extend headless smoke test for bridge triggers, route nodes, event catalogue and mission catalogue.
+
+### Still not a finished release
+- [ ] Validate B1 approach/landing collision and every road junction while driving on Android.
+- [ ] Replace blockout props and primitive rival cars with final optimized 3D assets and PBR materials.
+- [ ] Add full traffic/police AI, advanced rival tactics, damage, rewards and campaign branching.
+- [ ] Add real human multiplayer (local split-screen or online networking).
+- [ ] Produce full character models, facial/body animation, voice acting and rendered cinematic videos.
+- [ ] Verify mobile frame rate, memory, draw calls, heat and export on the target phone.
