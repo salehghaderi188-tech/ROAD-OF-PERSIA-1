@@ -149,6 +149,35 @@
       "route_layout_is_not_surveyed_gps_geometry",
       "traffic_ai_and_real_road_sign_database_not_yet_implemented",
       "visual_quality_requires_android_device_review"
-    ]
+    ],
+    "detail_pack": {
+      "status": "connected_in_v0_10_runtime",
+      "script": "world/tehran_alborz/tehran_alborz_detail_pack.gd",
+      "additions": [
+        "bilingual_persian_english_regional_direction_signs",
+        "speed_limit_and_route_signs",
+        "urban_zebra_crossings_and_stop_lines",
+        "traffic_and_pedestrian_signals",
+        "bus_stop_shelter_and_platform",
+        "side_street_intersection_and_corner_curbs",
+        "shopfront_signage",
+        "hillside_retaining_walls_and_drainage",
+        "scenic_viewpoint_pullouts",
+        "suburban_raised_median_and_reflectors",
+        "road_service_plaza",
+        "highway_overhead_gantry_and_exit_markings",
+        "karaj_toll_plaza_and_fuel_service_station",
+        "alborz_village_houses_and_dry_riverbed",
+        "mountain_tunnel_roof_walls_and_ceiling_lights",
+        "hairpin_chevrons",
+        "race_checkpoint_gates"
+      ],
+      "limitations": [
+        "procedural_detail_layer_is_not_surveyed_gps_geometry",
+        "traffic_lights_are_static_visual_props_not_signal_ai",
+        "service_area_and_village_props_are_blockout_assets",
+        "mobile_performance_and_visuals_require_physical_device_validation"
+      ]
+    }
   }
 }
