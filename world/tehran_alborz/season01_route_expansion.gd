@@ -90,11 +90,29 @@ func _build_b1_jump_bridge() -> void:
 	var deck_y := 16.0
 	var deck_width := 36.0
 	# Approach ramps connect the existing Karaj corridor to the elevated deck.
-	_box(bridge, "B1_ApproachRamp_East", _point(center, yaw, 0.0, 215.0, 8.0), Vector3(deck_width, 0.55, 110.0), ASPHALT, Vector3(0.145, yaw, 0.0), true)
-	_box(bridge, "B1_ApproachRamp_West", _point(center, yaw, 0.0, -215.0, 8.0), Vector3(deck_width, 0.55, 110.0), ASPHALT, Vector3(-0.145, yaw, 0.0), true)
+	_box(bridge, "B1_ApproachRamp_Tehran", _point(center, yaw, 0.0, -215.0, 8.0), Vector3(deck_width, 0.55, 110.0), ASPHALT, Vector3(-0.145, yaw, 0.0), true)
+	_box(bridge, "B1_ApproachRamp_Alborz", _point(center, yaw, 0.0, 215.0, 8.0), Vector3(deck_width, 0.55, 110.0), ASPHALT, Vector3(0.145, yaw, 0.0), true)
+	_road_segment(bridge, Vector3(25.0, 0.0, -2240.0), _point(center, yaw, 0.0, -270.0), 26.0, "B1_Tehran_Connector")
+	_road_segment(bridge, _point(center, yaw, 0.0, 270.0), Vector3(8.0, 0.0, -2660.0), 16.0, "B1_Alborz_Connector")
 	# Two deck halves leave a deliberate 24 m stunt gap in the middle.
 	_box(bridge, "B1_Deck_East", _point(center, yaw, 0.0, 86.0, deck_y), Vector3(deck_width, 0.72, 148.0), CONCRETE, Vector3(0.0, yaw, 0.0), true)
 	_box(bridge, "B1_Deck_West", _point(center, yaw, 0.0, -86.0, deck_y), Vector3(deck_width, 0.72, 148.0), CONCRETE, Vector3(0.0, yaw, 0.0), true)
+	for half_z in [-86.0, 86.0]:
+		_box(bridge, "B1_Asphalt_Surface", _point(center, yaw, 0.0, half_z, deck_y + 0.39), Vector3(deck_width - 1.2, 0.08, 146.0), ASPHALT, Vector3(0.0, yaw, 0.0))
+		for lane_x in [-11.0, -5.5, 0.0, 5.5, 11.0]:
+			for mark in range(8):
+				var mark_z := half_z - 63.0 + float(mark) * 18.0
+				_box(bridge, "B1_Deck_LaneMark", _point(center, yaw, lane_x, mark_z, deck_y + 0.46), Vector3(0.13, 0.035, 8.0), LANE, Vector3(0.0, yaw, 0.0))
+		for lamp_index in range(5):
+			var lamp_z := half_z - 58.0 + float(lamp_index) * 29.0
+			for side in [-1.0, 1.0]:
+				var lamp := OmniLight3D.new()
+				lamp.name = "B1_Deck_Lamp"
+				lamp.light_color = Color(1.0, 0.78, 0.48)
+				lamp.light_energy = 0.7
+				lamp.omni_range = 13.0
+				lamp.position = _point(center, yaw, side * 15.8, lamp_z, deck_y + 2.4)
+				bridge.add_child(lamp)
 	for side in [-1.0, 1.0]:
 		_box(bridge, "B1_Guardrail_East", _point(center, yaw, side * 17.2, 86.0, deck_y + 1.0), Vector3(0.28, 1.8, 146.0), METAL, Vector3(0.0, yaw, 0.0), true)
 		_box(bridge, "B1_Guardrail_West", _point(center, yaw, side * 17.2, -86.0, deck_y + 1.0), Vector3(0.28, 1.8, 146.0), METAL, Vector3(0.0, yaw, 0.0), true)
@@ -118,10 +136,10 @@ func _build_b1_jump_bridge() -> void:
 			var p := _point(center, yaw, side * (43.0 + float(i % 3) * 5.0), z, -12.0 - float(i % 4) * 3.0)
 			_box(bridge, "B1_RiverCliffRock", p, Vector3(18.0, 22.0, 42.0), Color(0.32, 0.30, 0.27), Vector3(0.0, yaw, float(i % 2) * 0.08))
 	# Visible stunt launch strip and a trigger that gives the car a controlled jump impulse.
-	_box(bridge, "B1_StuntTakeoffLip", _point(center, yaw, 0.0, 18.0, deck_y + 0.55), Vector3(13.0, 0.7, 7.0), YELLOW, Vector3(-0.10, yaw, 0.0), true)
+	_box(bridge, "B1_StuntTakeoffLip", _point(center, yaw, 0.0, -18.0, deck_y + 0.55), Vector3(13.0, 0.7, 7.0), YELLOW, Vector3(-0.10, yaw, 0.0), true)
 	var launch := Area3D.new()
 	launch.name = "B1_JumpLaunchTrigger"
-	launch.position = _point(center, yaw, 0.0, 25.0, deck_y + 1.5)
+	launch.position = _point(center, yaw, 0.0, -25.0, deck_y + 1.5)
 	var trigger_shape := CollisionShape3D.new()
 	var trigger_box := BoxShape3D.new()
 	trigger_box.size = Vector3(25.0, 8.0, 22.0)
@@ -131,7 +149,7 @@ func _build_b1_jump_bridge() -> void:
 	bridge.add_child(launch)
 	var landing := Area3D.new()
 	landing.name = "B1_JumpLandingZone"
-	landing.position = _point(center, yaw, 0.0, -42.0, deck_y + 1.0)
+	landing.position = _point(center, yaw, 0.0, 42.0, deck_y + 1.0)
 	var landing_shape := CollisionShape3D.new()
 	var landing_box := BoxShape3D.new()
 	landing_box.size = Vector3(28.0, 9.0, 50.0)
@@ -150,7 +168,7 @@ func _build_b1_jump_bridge() -> void:
 	var warning := Label3D.new()
 	warning.text = "STUNT GAP  •  نیترو و سرعت کافی"
 	warning.font_size = 26
-	warning.position = _point(center, yaw, 0.0, 42.0, deck_y + 5.0)
+	warning.position = _point(center, yaw, 0.0, -42.0, deck_y + 5.0)
 	warning.rotation.y = yaw
 	bridge.add_child(warning)
 
