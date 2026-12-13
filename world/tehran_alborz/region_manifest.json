@@ -179,5 +179,51 @@
         "mobile_performance_and_visuals_require_physical_device_validation"
       ]
     }
+  },
+  "route_expansion": {
+    "status": "connected_to_v0_10_runtime",
+    "script": "world/tehran_alborz/season01_route_expansion.gd",
+    "b1_bridge": {
+      "name": "B1 Bilghan Bridge inspired game landmark",
+      "game_design": "two elevated deck halves with a 24m central stunt gap, launch trigger, landing zone, extradosed-style pylons and stay cables, river gorge and approach ramps",
+      "real_world_reference": "B1/Bilghan bridge in Karaj crosses the Karaj River near Bilghan and the Chalous Road entrance; reported design is an extradosed bridge with a main span around 170-176m and tall pylons. The game version is stylized and not at surveyed scale.",
+      "source_urls": [
+        "https://www.tasnimnews.ir/fa/news/1403/10/26/3238726/",
+        "https://wikialborz.com/view/پل_B1"
+      ]
+    },
+    "connected_alternative_routes": [
+      "old_karaj_road_loop",
+      "old_chalous_backroad",
+      "hidden_service_tunnel",
+      "west_tehran_underpass",
+      "karaj_elevated_overpass",
+      "abandoned_quarry_cutthrough"
+    ],
+    "gameplay": {
+      "event_manager": "scripts/race_event_manager.gd",
+      "rival_ai": "scripts/rival_driver.gd",
+      "cinematic_director": "scripts/cinematic_director.gd",
+      "mission_catalogue": "missions/season01_missions.json",
+      "modes": [
+        "sprint",
+        "checkpoint",
+        "time_trial",
+        "drift",
+        "stunt",
+        "pursuit",
+        "duo",
+        "group",
+        "secret"
+      ],
+      "limitations": [
+        "duo_and_group_are_single_player_events_with_AI_teammates_or_rivals_not_human_multiplayer",
+        "cinematics_are_skippable_in_engine_camera_sequences_not_pre_rendered_video",
+        "character_models_voice_acting_and_advanced_story_animation_are_not_implemented",
+        "rival_ai_is_lightweight_waypoint_or_pursuit_prototype",
+        "bridge_is_a_stylized_game_scale_jump_landmark_not_a_civil_engineering_simulation",
+        "mobile_performance_and_physical_collision_need_android_device_validation"
+      ]
+    }
   }
 }
