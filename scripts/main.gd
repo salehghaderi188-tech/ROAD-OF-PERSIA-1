@@ -26,8 +26,20 @@ func _ready() -> void:
 	detail_pack.name = "Season01_Tehran_Alborz_Details"
 	add_child(detail_pack)
 	detail_pack.call("build_detail_pack")
+	var route_expansion: Node3D = preload("res://world/tehran_alborz/season01_route_expansion.gd").new()
+	route_expansion.name = "Season01_Routes_B1_And_Hidden_Roads"
+	add_child(route_expansion)
+	route_expansion.call("build_expansion")
 	_spawn_car()
 	_build_hud()
+	var cinematic: CanvasLayer = preload("res://scripts/cinematic_director.gd").new()
+	cinematic.name = "CinematicDirector"
+	add_child(cinematic)
+	cinematic.call("configure", rig, cam)
+	var race_events: Node = preload("res://scripts/race_event_manager.gd").new()
+	race_events.name = "RaceEventManager"
+	add_child(race_events)
+	race_events.call("configure", player, get_node("GameplayHUD"), cinematic)
 	audio = AUDIO.new()
 	audio.name = "RoadAudioManager"
 	add_child(audio)
