@@ -221,7 +221,7 @@ func _build_secret_service_tunnel() -> void:
 		Vector3(27.0, 0.0, -2250.0),
 		Vector3(35.0, -1.0, -2350.0),
 		Vector3(34.0, -1.0, -2525.0),
-		Vector3(20.0, 0.0, -2630.0)
+		Vector3(8.0, 0.0, -2660.0)
 	]
 	_build_path(tunnel, points, 7.5, "ServiceTunnel")
 	for i in range(points.size() - 1):
