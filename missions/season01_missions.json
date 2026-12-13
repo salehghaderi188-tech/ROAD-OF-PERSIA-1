@@ -1,0 +1,42 @@
+{
+  "season": 1,
+  "title": "The Ghost of Alborz",
+  "status": "playable_event_prototypes_connected_to_v0_10",
+  "missions": [
+    {"id":"first_spark","title":"First Spark","title_fa":"اولین جرقه","mode":"sprint","region":"central_tehran","story":"Ariana introduces the driver to the Tehran street-racing circuit."},
+    {"id":"asphalt_smoke","title":"Asphalt Smoke","title_fa":"دود آسفالت","mode":"drift","region":"central_tehran","story":"Earn drift points through controlled handbrake slides."},
+    {"id":"b1_skybreak","title":"B1 Skybreak","title_fa":"پرش آسمانی پل B1","mode":"stunt","region":"karaj_corridor","story":"Approach the B1-inspired Bilghan bridge jump, clear the central gap and land on the far deck."},
+    {"id":"ghost_signal","title":"Ghost Signal","title_fa":"رد شبح","mode":"pursuit","region":"west_tehran","story":"Escape the Shadow drivers and reach the Alborz route."},
+    {"id":"old_chalous","title":"Old Chalous","title_fa":"جاده قدیمی چالوس","mode":"secret","region":"alborz_foothills","story":"Find the old road, service tunnel and abandoned quarry cut-through."},
+    {"id":"arianas_duo","title":"Ariana's Duo","title_fa":"هم‌تیمی آریانا","mode":"duo","region":"tehran_karaj_corridor","story":"Race with an AI teammate against one rival."},
+    {"id":"alborz_crew","title":"Alborz Crew Grand Prix","title_fa":"جایزه بزرگ گروه البرز","mode":"group","region":"tehran_alborz","story":"Race against three AI drivers across the connected route."},
+    {"id":"checkpoint_run","title":"Checkpoint Run","title_fa":"مسابقه چک‌پوینت","mode":"checkpoint","region":"tehran_alborz","story":"Pass all route gates in sequence."},
+    {"id":"final_time_attack","title":"Final Time Attack","title_fa":"رکورد نهایی","mode":"time_trial","region":"tehran_alborz","story":"Complete the full Season 1 route against the clock."}
+  ],
+  "playable_modes": [
+    "free_drive",
+    "sprint",
+    "checkpoint",
+    "time_trial",
+    "drift",
+    "stunt_jump",
+    "pursuit",
+    "duo_with_ai_teammate",
+    "group_race_with_ai_rivals",
+    "secret_route_discovery"
+  ],
+  "not_implemented_yet": [
+    "online_multiplayer",
+    "two_human_local_split_screen",
+    "full_character_animation_and_voice_acting",
+    "pre_rendered_cinematic_video_sequences",
+    "advanced_opponent_racing_strategy",
+    "persistent_campaign_branching_and_rewards",
+    "full_traffic_ai_and_police_system"
+  ],
+  "cinematics": {
+    "type": "skippable_in_engine_camera_intro",
+    "pre_rendered_video": false,
+    "full_character_models": false
+  }
+}
