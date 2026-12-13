@@ -22,6 +22,10 @@ func _ready() -> void:
 	regional_world.name = "Season01_Tehran_Alborz"
 	add_child(regional_world)
 	regional_world.call("build_world")
+	var detail_pack: Node3D = preload("res://world/tehran_alborz/tehran_alborz_detail_pack.gd").new()
+	detail_pack.name = "Season01_Tehran_Alborz_Details"
+	add_child(detail_pack)
+	detail_pack.call("build_detail_pack")
 	_spawn_car()
 	_build_hud()
 	audio = AUDIO.new()
