@@ -152,7 +152,7 @@ func _build_b1_jump_bridge() -> void:
 	landing.position = _point(center, yaw, 0.0, 42.0, deck_y + 1.0)
 	var landing_shape := CollisionShape3D.new()
 	var landing_box := BoxShape3D.new()
-	landing_box.size = Vector3(28.0, 9.0, 50.0)
+	landing_box.size = Vector3(28.0, 3.5, 50.0)
 	landing_shape.shape = landing_box
 	landing.add_child(landing_shape)
 	landing.body_entered.connect(_on_b1_landing)
