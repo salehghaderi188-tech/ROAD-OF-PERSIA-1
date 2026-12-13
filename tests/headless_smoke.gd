@@ -59,10 +59,10 @@ func _run() -> void:
 		instance.queue_free()
 		quit(1)
 		return
-	var traffic_signals := detail_layer.find_children("TrafficSignal_Red", "MeshInstance3D", true, false)
+	var traffic_signals := detail_layer.find_children("TrafficSignal_Red_*", "MeshInstance3D", true, false)
 	var crosswalks := detail_layer.find_children("Crosswalk_Stripe_*", "MeshInstance3D", true, false)
 	var checkpoints := detail_layer.find_children("RaceCheckpointLabel", "Label3D", true, false)
-	if traffic_signals.size() < 4 or crosswalks.size() < 18 or checkpoints.size() < 7:
+	if traffic_signals.size() < 6 or crosswalks.size() < 18 or checkpoints.size() < 7:
 		push_error("Smoke test failed: detail counts signals=%d crossings=%d checkpoints=%d." % [traffic_signals.size(), crosswalks.size(), checkpoints.size()])
 		instance.queue_free()
 		quit(1)
