@@ -7,6 +7,7 @@ const CONCRETE := Color(0.52, 0.51, 0.47)
 const METAL := Color(0.24, 0.28, 0.30)
 const LANE := Color(0.92, 0.88, 0.77)
 const WATER := Color(0.06, 0.25, 0.31)
+const YELLOW := Color(0.95, 0.68, 0.18)
 
 func build_expansion() -> void:
 	_build_b1_jump_bridge()
@@ -117,7 +118,7 @@ func _build_b1_jump_bridge() -> void:
 			var p := _point(center, yaw, side * (43.0 + float(i % 3) * 5.0), z, -12.0 - float(i % 4) * 3.0)
 			_box(bridge, "B1_RiverCliffRock", p, Vector3(18.0, 22.0, 42.0), Color(0.32, 0.30, 0.27), Vector3(0.0, yaw, float(i % 2) * 0.08))
 	# Visible stunt launch strip and a trigger that gives the car a controlled jump impulse.
-	_box(bridge, "B1_StuntTakeoffLip", _point(center, yaw, 0.0, 18.0, deck_y + 0.55), Vector3(13.0, 0.7, 7.0), YELLOW if false else Color(0.94, 0.57, 0.12), Vector3(-0.10, yaw, 0.0), true)
+	_box(bridge, "B1_StuntTakeoffLip", _point(center, yaw, 0.0, 18.0, deck_y + 0.55), Vector3(13.0, 0.7, 7.0), YELLOW, Vector3(-0.10, yaw, 0.0), true)
 	var launch := Area3D.new()
 	launch.name = "B1_JumpLaunchTrigger"
 	launch.position = _point(center, yaw, 0.0, 25.0, deck_y + 1.5)
