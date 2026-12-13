@@ -20,3 +20,10 @@ This is the production map plan for the first season. The first playable milesto
 
 ## Performance
 Use 250–500 m world chunks as an initial profiling hypothesis, not a fixed final value. Tune chunk size from device measurements. Add distance LOD, occlusion, collision simplification and texture budgets before adding decorative density.
+
+
+## v0.10 connected runtime detail layer
+
+The main scene loads `tehran_alborz_world.gd` and then `tehran_alborz_detail_pack.gd`. The detail layer adds Persian/English district and route boards, speed-limit boards, zebra crossings and stop lines, traffic/pedestrian signals, a bus shelter, urban side-street intersection, shopfront labels, hillside retaining walls and drains, scenic pull-outs, suburban median reflectors, service plaza, highway gantry and merge markings, Karaj toll/service props, Alborz village houses, dry riverbed, tunnel interior lights and walls, hairpin chevrons, and race checkpoint gates.
+
+These are connected procedural game props for the v0.10 blockout. They are not a surveyed reconstruction, traffic signal AI, or final photorealistic assets. The OSM fetch utility is a separate source-data workflow; its GeoJSON is not silently treated as a GPS-accurate replacement for the designed route.
