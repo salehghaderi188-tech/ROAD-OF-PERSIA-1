@@ -14,7 +14,7 @@ jobs:
       - name: Checkout map branch
         uses: actions/checkout@v4
         with:
-          ref: release/0.9-runtime-repair-car-controls
+          ref: ${{ github.ref }}
       - name: Download and convert OpenStreetMap ways
         run: python3 tools/build_tehran_osm.py
       - name: Commit map data
@@ -26,5 +26,5 @@ jobs:
             echo "OSM extract is unchanged."
           else
             git commit -m "Add clipped Tehran OpenStreetMap road and building data"
-            git push origin HEAD:release/0.9-runtime-repair-car-controls
+            git push origin HEAD:${GITHUB_REF_NAME}
           fi
