@@ -101,10 +101,10 @@ func _build_b1_jump_bridge() -> void:
 		_box(bridge, "B1_Asphalt_Surface", _point(center, yaw, 0.0, half_z, deck_y + 0.39), Vector3(deck_width - 1.2, 0.08, 146.0), ASPHALT, Vector3(0.0, yaw, 0.0))
 		for lane_x in [-11.0, -5.5, 0.0, 5.5, 11.0]:
 			for mark in range(8):
-				var mark_z := half_z - 63.0 + float(mark) * 18.0
+				var mark_z: float = half_z - 63.0 + float(mark) * 18.0
 				_box(bridge, "B1_Deck_LaneMark", _point(center, yaw, lane_x, mark_z, deck_y + 0.46), Vector3(0.13, 0.035, 8.0), LANE, Vector3(0.0, yaw, 0.0))
 		for lamp_index in range(5):
-			var lamp_z := half_z - 58.0 + float(lamp_index) * 29.0
+			var lamp_z: float = half_z - 58.0 + float(lamp_index) * 29.0
 			for side in [-1.0, 1.0]:
 				var lamp := OmniLight3D.new()
 				lamp.name = "B1_Deck_Lamp"
@@ -225,16 +225,16 @@ func _build_secret_service_tunnel() -> void:
 	]
 	_build_path(tunnel, points, 7.5, "ServiceTunnel")
 	for i in range(points.size() - 1):
-		var a := points[i]
-		var b := points[i + 1]
-		var mid := (a + b) * 0.5
-		var length := a.distance_to(b)
+		var a: Vector3 = points[i]
+		var b: Vector3 = points[i + 1]
+		var mid: Vector3 = (a + b) * 0.5
+		var length: float = a.distance_to(b)
 		var yaw := atan2(-(b.x - a.x), -(b.z - a.z))
 		_box(tunnel, "TunnelRoof", mid + Vector3(0.0, 4.2, 0.0), Vector3(9.0, 0.5, length), Color(0.25, 0.26, 0.27), Vector3(0.0, yaw, 0.0), true)
 		for side in [-1.0, 1.0]:
 			_box(tunnel, "TunnelWall", mid + Vector3(side * 4.4, 2.0, 0.0), Vector3(0.55, 4.2, length), CONCRETE, Vector3(0.0, yaw, 0.0), true)
 		for lamp_index in range(3):
-			var lamp_pos := a.lerp(b, float(lamp_index + 1) / 4.0) + Vector3(0.0, 3.75, 0.0)
+			var lamp_pos: Vector3 = a.lerp(b, float(lamp_index + 1) / 4.0) + Vector3(0.0, 3.75, 0.0)
 			_box(tunnel, "TunnelLamp", lamp_pos, Vector3(0.7, 0.12, 0.4), Color(1.0, 0.82, 0.54))
 	_add_route_label(tunnel, "تونل خدمات مخفی  |  HIDDEN SERVICE TUNNEL", Vector3(33.0, 5.5, -2360.0))
 
