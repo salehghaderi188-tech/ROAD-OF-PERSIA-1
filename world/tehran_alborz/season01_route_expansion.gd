@@ -64,8 +64,8 @@ func _beam(parent: Node, node_name: String, from: Vector3, to: Vector3, thicknes
 	beam.mesh = mesh
 	beam.material_override = _mat(color, 0.48, 0.62)
 	beam.position = (from + to) * 0.5
-	beam.look_at(to, Vector3.UP)
 	parent.add_child(beam)
+	beam.look_at(to, Vector3.UP)
 
 func _road_segment(parent: Node, from: Vector3, to: Vector3, width: float, road_name: String, raised: float = 0.0) -> void:
 	var delta := to - from
@@ -187,7 +187,7 @@ func _build_old_karaj_loop() -> void:
 	var route := Node3D.new()
 	route.name = "SECRET_OLD_KARAJ_ROAD_LOOP"
 	add_child(route)
-	var points := [
+	var points: Array[Vector3] = [
 		Vector3(27.0, 0.0, -2225.0),
 		Vector3(43.0, 0.0, -2295.0),
 		Vector3(48.0, 0.0, -2425.0),
@@ -202,7 +202,7 @@ func _build_chalous_backroad() -> void:
 	var route := Node3D.new()
 	route.name = "SECRET_OLD_CHALOUS_BACKROAD"
 	add_child(route)
-	var points := [
+	var points: Array[Vector3] = [
 		Vector3(8.0, 0.0, -2660.0),
 		Vector3(-12.0, 0.5, -2730.0),
 		Vector3(-34.0, 1.0, -2840.0),
@@ -217,7 +217,7 @@ func _build_secret_service_tunnel() -> void:
 	var tunnel := Node3D.new()
 	tunnel.name = "SECRET_SERVICE_TUNNEL"
 	add_child(tunnel)
-	var points := [
+	var points: Array[Vector3] = [
 		Vector3(27.0, 0.0, -2250.0),
 		Vector3(35.0, -1.0, -2350.0),
 		Vector3(34.0, -1.0, -2525.0),
@@ -244,7 +244,7 @@ func _build_underpass() -> void:
 	add_child(underpass)
 	var z := -1840.0
 	var road_y := -4.8
-	var points := [
+	var points: Array[Vector3] = [
 		Vector3(-62.0, 0.0, z),
 		Vector3(-28.0, road_y, z),
 		Vector3(28.0, road_y, z),
@@ -276,7 +276,7 @@ func _build_quarry_cutthrough() -> void:
 	var route := Node3D.new()
 	route.name = "HIDDEN_QUARRY_CUTTHROUGH"
 	add_child(route)
-	var points := [
+	var points: Array[Vector3] = [
 		Vector3(-34.0, 1.0, -2840.0),
 		Vector3(-55.0, 1.0, -2910.0),
 		Vector3(-58.0, 0.0, -3025.0),
