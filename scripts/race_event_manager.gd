@@ -205,7 +205,7 @@ func _finish_event(success: bool, reason: String) -> void:
 	score_label.visible = true
 
 func _spawn_rival(name_value: String, color_value: Color, speed_value: float, route: Array[Vector3], chase: Node3D, offset: Vector3) -> void:
-	var rival := RIVAL_SCRIPT.new()
+	var rival: ROPRivalDriver = RIVAL_SCRIPT.new()
 	rival.configure(name_value, color_value, speed_value, route, chase)
 	rival.position = player.global_position + offset
 	get_parent().add_child(rival)
