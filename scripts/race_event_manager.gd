@@ -129,8 +129,8 @@ func _begin_event() -> void:
 		_spawn_rival("RIVAL 02", Color(0.12, 0.35, 0.62), 37.0, ROUTE_POINTS, null, Vector3(0.0, 0.2, 17.0))
 		_spawn_rival("RIVAL 03", Color(0.68, 0.48, 0.08), 38.0, ROUTE_POINTS, null, Vector3(5.0, 0.2, 24.0))
 	elif current_mode == "pursuit":
-		_spawn_rival("SHADOW • PURSUER", Color(0.035, 0.045, 0.06), 38.0, [], player, Vector3(-3.0, 0.2, 90.0))
-		_spawn_rival("SHADOW 02", Color(0.10, 0.12, 0.15), 35.0, [], player, Vector3(3.0, 0.2, 120.0))
+		_spawn_rival("SHADOW • PURSUER", Color(0.035, 0.045, 0.06), 38.0, Array[Vector3](), player, Vector3(-3.0, 0.2, 90.0))
+		_spawn_rival("SHADOW 02", Color(0.10, 0.12, 0.15), 35.0, Array[Vector3](), player, Vector3(3.0, 0.2, 120.0))
 	status_label.visible = true
 	score_label.visible = true
 	_update_labels()
