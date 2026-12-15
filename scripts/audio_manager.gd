@@ -35,6 +35,14 @@ func _ready() -> void:
 	music_player.play()
 	music_playback=music_player.get_stream_playback() as AudioStreamGeneratorPlayback
 
+func _exit_tree() -> void:
+	if engine_player != null:
+		engine_player.stop()
+	if music_player != null:
+		music_player.stop()
+	engine_playback = null
+	music_playback = null
+
 func set_engine_speed(value: float) -> void:
 	speed_ratio=clampf(value,0.0,1.35)
 

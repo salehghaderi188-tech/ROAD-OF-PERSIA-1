@@ -131,5 +131,9 @@ func _run() -> void:
 		quit(1)
 		return
 	print("ROAD OF PERSIA smoke test: regional map, default YUZ GLB, 11 vehicle thumbnails, showroom, mobile controls and menu music loaded.")
-	instance.queue_free()
+	for player_node in audio_manager.get_children():
+		if player_node is AudioStreamPlayer:
+			player_node.stop()
+	await create_timer(0.2).timeout
+	instance.free()
 	quit(0)
