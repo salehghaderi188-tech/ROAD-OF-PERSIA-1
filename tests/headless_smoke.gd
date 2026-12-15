@@ -7,6 +7,12 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	var race_event_script = load("res://scripts/race_event_manager.gd")
+	if race_event_script == null:
+		push_error("Smoke test failed: race event manager script could not be loaded; inspect the parser error above.")
+		quit(1)
+		return
+
 	var scene_path := "res://scenes/main.tscn"
 	if not ResourceLoader.exists(scene_path):
 		push_error("Smoke test failed: main scene not found: " + scene_path)
