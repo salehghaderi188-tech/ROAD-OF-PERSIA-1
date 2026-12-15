@@ -44,7 +44,7 @@ func _run() -> void:
 		instance.queue_free()
 		quit(1)
 		return
-	var region_signs := regional_world.find_children("RegionSignText", "Label3D", true, false)
+	var region_signs := regional_world.find_children("RegionSignText*", "Label3D", true, false)
 	if region_signs.size() < 7:
 		push_error("Smoke test failed: regional road signs are missing.")
 		instance.queue_free()
