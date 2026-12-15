@@ -185,6 +185,13 @@ func _run() -> void:
 		instance.free()
 		quit(1)
 		return
+	for thumbnail in thumbnails:
+		var thumbnail_meshes := thumbnail.find_children("*", "MeshInstance3D", true, false)
+		if thumbnail_meshes.is_empty():
+			push_error("Smoke test failed: a vehicle thumbnail viewport contains no loaded 3D mesh: " + thumbnail.name)
+			instance.free()
+			quit(1)
+			return
 	menu.call("_open_vehicle_showroom", 0)
 	await process_frame
 	await process_frame
@@ -194,6 +201,12 @@ func _run() -> void:
 		instance.free()
 		quit(1)
 		return
-	print("ROAD OF PERSIA smoke test: regional map, default YUZ GLB, 19 vehicle thumbnails, showroom, mobile controls and menu music loaded.")
+	var showroom_meshes := preview_model.find_children("*", "MeshInstance3D", true, false)
+	if showroom_meshes.is_empty():
+		push_error("Smoke test failed: showroom root exists but contains no visible 3D vehicle meshes.")
+		instance.free()
+		quit(1)
+		return
+	print("ROAD OF PERSIA smoke test: regional map, default YUZ GLB, 19 rendered vehicle meshes, showroom, mobile controls and menu music loaded.")
 	instance.queue_free()
 	quit(0)
