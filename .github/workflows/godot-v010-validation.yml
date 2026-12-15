@@ -25,6 +25,10 @@ jobs:
       image: barichello/godot-ci:4.7.2
     steps:
       - uses: actions/checkout@v4
+      - name: Install system font support
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends fontconfig fonts-dejavu-core
       - name: Import project and parse scripts
         run: godot --headless --editor --path . --quit
       - name: Launch main-scene smoke test

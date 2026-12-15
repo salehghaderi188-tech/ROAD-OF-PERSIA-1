@@ -274,7 +274,7 @@ func _add_vehicle_thumbnail(parent: Node, item: Dictionary, index: int) -> void:
 	var camera_3d := Camera3D.new()
 	camera_3d.position = Vector3(0, 2.0, 6.2)
 	camera_3d.fov = 52.0
-	camera_3d.look_at(Vector3(0, 0.75, 0), Vector3.UP)
+	camera_3d.look_at_from_position(camera_3d.position, Vector3(0, 0.75, 0), Vector3.UP)
 	camera_3d.current = true
 	world.add_child(camera_3d)
 	var key := DirectionalLight3D.new()
@@ -348,7 +348,7 @@ func _showroom() -> void:
 	preview_camera.position = Vector3(0, 2.25, 6.8)
 	preview_camera.current = true
 	preview_camera.fov = 48.0
-	preview_camera.look_at(Vector3(0, 0.85, 0), Vector3.UP)
+	preview_camera.look_at_from_position(preview_camera.position, Vector3(0, 0.85, 0), Vector3.UP)
 	preview_world.add_child(preview_camera)
 
 	var key_light := DirectionalLight3D.new()

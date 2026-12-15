@@ -118,7 +118,7 @@ func _build_sign(center: Vector3, width: float, angle: float, title_text: String
 	var board_color := Color(0.04, 0.28, 0.19) if index < 4 else Color(0.05, 0.22, 0.34)
 	_add_box("RoadSignBoard", sign_position + Vector3(0.0, 4.5, 0.0), Vector3(4.8, 1.65, 0.16), board_color, angle, false)
 	var label := Label3D.new()
-	label.name = "RegionSignText"
+	label.name = "RegionSignText_%02d" % (index + 1)
 	label.text = title_text
 	label.font_size = 48
 	label.pixel_size = 0.012
@@ -128,6 +128,7 @@ func _build_sign(center: Vector3, width: float, angle: float, title_text: String
 	label.outline_size = 8
 	add_child(label)
 	var distance := Label3D.new()
+	distance.name = "RegionSignDistance_%02d" % (index + 1)
 	distance.text = "SEASON 01  /  ROUTE %02d" % (index + 1)
 	distance.font_size = 24
 	distance.pixel_size = 0.012
