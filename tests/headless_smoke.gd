@@ -54,6 +54,15 @@ func _run() -> void:
 		quit(1)
 		return
 
+	# The Alborz pass must be made from four connected switchback road segments.
+	for segment_index in range(4):
+		var segment_name := "Road_alborz_pass_switchback_%d" % segment_index
+		if regional_world.get_node_or_null(segment_name) == null:
+			push_error("Smoke test failed: Alborz switchback segment missing: " + segment_name)
+			instance.queue_free()
+			quit(1)
+			return
+
 	var player := instance.get_node_or_null("R01_CHEETAH") as PlayerCar
 	if player == null:
 		push_error("Smoke test failed: player car node was not created.")
