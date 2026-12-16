@@ -42,11 +42,13 @@ func _build_zone(zone: Dictionary, index: int) -> void:
 			Vector3(-18.0, 0.0, float(zone.start_z) - 315.0),
 			Vector3(float(zone.end_x), 0.0, float(zone.start_z) - ZONE_LENGTH)
 		]
+		# Each switchback segment builds its own road markings and guardrails.
+		# Do not add a second straight set of details along the zone's chord.
 		for segment_index in range(pass_points.size() - 1):
 			_build_road_between(pass_points[segment_index], pass_points[segment_index + 1], width, str(zone.id) + "_switchback_" + str(segment_index))
 	else:
 		_build_road(center, length, width, angle, str(zone.id))
-	_build_road_details(center, length, width, angle, index)
+		_build_road_details(center, length, width, angle, index)
 	_build_sign(center, width, angle, str(zone.title), index)
 	_build_environment_props(center, length, width, angle, str(zone.kind), index)
 	_build_zone_landmarks(center, length, angle, str(zone.kind), index)
