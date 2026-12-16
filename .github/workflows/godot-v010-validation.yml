@@ -6,6 +6,7 @@ on:
       - upgrade/v0.10-audit-vehicle-garage
       - upgrade/v0.10-tehran-alborz-world
       - repair/v0.10-functional-garage-mobile-world
+      - repair/v010-alborz-switchback-road
       - development/ai-toolkit-v1
   pull_request:
     branches:
