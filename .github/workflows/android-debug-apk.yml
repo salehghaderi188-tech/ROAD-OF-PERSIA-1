@@ -1,0 +1,70 @@
+name: ROAD OF PERSIA v0.10 Android debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - build/v010-android-debug-apk
+    paths:
+      - ".github/workflows/android-debug-apk.yml"
+      - "export_presets.cfg"
+      - "project.godot"
+      - "scenes/**"
+      - "scripts/**"
+      - "world/**"
+      - "assets/**"
+      - "*.glb"
+      - "*.js"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  export-android-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    container:
+      image: barichello/godot-ci:4.7.2
+    steps:
+      - name: Checkout v0.10 Android build branch
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Verify Android export toolchain
+        run: |
+          godot --version
+          test -x /usr/local/bin/godot
+          test -d /root/.local/share/godot/export_templates/4.7.2.stable
+          test -f /root/debug.keystore
+          test -d /usr/lib/android-sdk/platforms/android-33
+          test -d /usr/lib/android-sdk/build-tools/33.0.2
+          java -version
+
+      - name: Import project resources
+        run: |
+          godot --headless --editor --path . --quit
+
+      - name: Run project smoke test
+        run: |
+          godot --headless --path . --script res://tests/headless_smoke.gd
+
+      - name: Export Android ARM64 debug APK
+        run: |
+          mkdir -p build/android
+          godot --headless --verbose --path . --export-debug "Android" "$PWD/build/android/road-of-persia-v010-debug.apk"
+          test -s build/android/road-of-persia-v010-debug.apk
+          ls -lh build/android/road-of-persia-v010-debug.apk
+          sha256sum build/android/road-of-persia-v010-debug.apk
+
+      - name: Upload installable debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: road-of-persia-v010-android-debug
+          path: build/android/road-of-persia-v010-debug.apk
+          if-no-files-found: error
+          retention-days: 14
