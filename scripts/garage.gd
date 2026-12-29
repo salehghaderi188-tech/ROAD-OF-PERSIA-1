@@ -22,7 +22,7 @@ func make_ui():
  var sub=SubViewportContainer.new(); sub.size_flags_horizontal=Control.SIZE_EXPAND_FILL; sub.size_flags_vertical=Control.SIZE_EXPAND_FILL; row.add_child(sub)
  var vp=SubViewport.new(); vp.size=Vector2i(900,650); vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS; sub.add_child(vp)
  var world=Node3D.new(); vp.add_child(world)
- var cam=Camera3D.new(); cam.position=Vector3(3,2.4,5); cam.look_at(Vector3.ZERO); world.add_child(cam)
+ var cam=Camera3D.new(); cam.position=Vector3(3,2.4,5); world.add_child(cam); cam.look_at(Vector3.ZERO)
  var light=DirectionalLight3D.new(); light.rotation_degrees=Vector3(-45,-25,0); world.add_child(light)
  var floor=MeshInstance3D.new(); floor.mesh=PlaneMesh.new(); floor.position.y=-0.6; world.add_child(floor)
  model=Node3D.new(); world.add_child(model)
@@ -30,10 +30,11 @@ func show_car():
  for n in model.get_children(): n.queue_free()
  var car=CarCatalog.car(idx)
  info.text=t(car.fa,car.en)+"\n"+t("کلاس: ","CLASS: ")+t(car.class_fa,car.class_en)+"\n"+t("قدرت هدف: ","TARGET POWER: ")+str(car.power)+" HP\n"+t("وزن هدف: ","TARGET MASS: ")+str(car.mass)+" kg"
- var packed=load(car.path)
- if packed is PackedScene:
-  var instance=packed.instantiate(); model.add_child(instance); instance.scale=Vector3.ONE*2.0
- else:
-  var fallback=MeshInstance3D.new(); fallback.mesh=BoxMesh.new(); model.add_child(fallback)
+ if ResourceLoader.exists(car.path):
+  var packed=load(car.path)
+  if packed is PackedScene:
+   var instance=packed.instantiate(); model.add_child(instance); instance.scale=Vector3.ONE*2.0
+   return
+ info.text += "\n"+t("مدل سه‌بعدی این خودرو هنوز به کاتالوگ متصل نشده است.","3D model is not mapped for this vehicle yet.")
 func previous(): idx=posmod(idx-1,CarCatalog.CARS.size()); show_car()
 func following(): idx=posmod(idx+1,CarCatalog.CARS.size()); show_car()
