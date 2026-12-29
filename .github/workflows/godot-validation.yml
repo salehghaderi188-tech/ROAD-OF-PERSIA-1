@@ -1,4 +1,4 @@
-name: Godot 4.3 baseline validation
+name: Godot baseline validation
 on:
   push:
     branches: ["test/godot-4.9-dev1"]
@@ -20,11 +20,25 @@ jobs:
           godot --version
       - name: Extract and validate embedded vehicle models
         run: python3 tools/extract_vehicle_models.py
-      - name: Import and parse
-        run: godot --headless --editor --path . --quit
-      - name: Run menu
-        run: godot --headless --path . res://scenes/menu.tscn --quit-after 2
-      - name: Run garage
-        run: godot --headless --path . res://scenes/garage.tscn --quit-after 2
-      - name: Run driving
-        run: godot --headless --path . res://scenes/main.tscn --quit-after 3
+      - name: Import and parse project (fail on engine errors)
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --editor --path . --quit 2>&1 | tee /tmp/godot-import.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' /tmp/godot-import.log; then
+            echo "Godot import/parse reported errors."
+            exit 1
+          fi
+      - name: Run menu, garage and driving scenes (fail on engine errors)
+        shell: bash
+        run: |
+          set -o pipefail
+          for scene in res://scenes/menu.tscn res://scenes/garage.tscn res://scenes/main.tscn; do
+            log="/tmp/$(basename "$scene").log"
+            echo "Checking $scene"
+            godot --headless --path . "$scene" --quit-after 3 2>&1 | tee "$log"
+            if grep -E 'SCRIPT ERROR:|ERROR:' "$log"; then
+              echo "Godot reported errors while running $scene"
+              exit 1
+            fi
+          done
