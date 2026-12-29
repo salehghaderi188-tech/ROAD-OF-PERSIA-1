@@ -348,8 +348,8 @@ func hud_setup():
 	menu.anchor_right = 1.0
 	menu.offset_left = -112
 	menu.offset_right = -20
-	menu.offset_top = 18
-	menu.offset_bottom = 62
+	menu.offset_top = 70
+	menu.offset_bottom = 114
 	menu.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/menu.tscn"))
 	layer.add_child(menu)
 	update_weather_button(environment_button)

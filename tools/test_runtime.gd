@@ -11,6 +11,17 @@ func check(condition: bool, message: String):
 
 func run_tests():
 	var game_manager = root.get_node("GameManager")
+	var menu_scene: PackedScene = load("res://scenes/menu.tscn")
+	var menu = menu_scene.instantiate()
+	root.add_child(menu)
+	await process_frame
+	await process_frame
+	var menu_scroll: ScrollContainer = menu.find_child("MenuScroll", true, false)
+	check(menu_scroll != null, "menu should be scrollable on short screens")
+	if menu_scroll:
+		check(menu_scroll.get_v_scroll_bar().max_value > 0.0, "menu content should scroll when it exceeds viewport height")
+	menu.queue_free()
+	await process_frame
 	game_manager.selected_mode = "pursuit"
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	var main = packed.instantiate()

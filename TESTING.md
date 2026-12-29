@@ -7,6 +7,7 @@ This build is for validation only. It is not a final release candidate.
 2. Run `res://scenes/menu.tscn`.
 3. Switch language and start each of the eight race/story modes.
 4. Use `W/A/S/D`, `S`, `X`, `Shift`, and `Space`.
+5. Confirm all menu entries remain reachable by scrolling on short displays.
 
 ## Automated project checks
 Run `python3 tools/test_project.py` to verify required scenes, modes, inputs,

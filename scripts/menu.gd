@@ -10,8 +10,9 @@ func label(box,text,size,color):
 func build():
  for n in get_children(): n.queue_free()
  var bg=ColorRect.new(); bg.color=Color(0.01,0.02,0.035); bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(bg)
- var center=CenterContainer.new(); center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(center)
- var v=VBoxContainer.new(); v.custom_minimum_size=Vector2(540,0); v.add_theme_constant_override("separation",10); center.add_child(v)
+ var scroll=ScrollContainer.new(); scroll.name="MenuScroll"; scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); scroll.offset_left=20; scroll.offset_top=12; scroll.offset_right=-20; scroll.offset_bottom=-12; scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED; add_child(scroll)
+ var center=CenterContainer.new(); center.size_flags_horizontal=Control.SIZE_EXPAND_FILL; center.size_flags_vertical=Control.SIZE_EXPAND_FILL; scroll.add_child(center)
+ var v=VBoxContainer.new(); v.custom_minimum_size=Vector2(540,0); v.size_flags_horizontal=Control.SIZE_SHRINK_CENTER; v.add_theme_constant_override("separation",10); center.add_child(v)
  var langbtn=Button.new(); langbtn.text="EN" if lang=="fa" else "فا"; langbtn.pressed.connect(toggle_lang); v.add_child(langbtn)
  label(v,"R-YUZ.GAME  |  PRESENTS",17,Color(0.95,0.55,0.28))
  label(v,"ROAD OF PERSIA",44,Color.WHITE)
