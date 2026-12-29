@@ -22,7 +22,7 @@ func make_ui():
  var sub=SubViewportContainer.new(); sub.size_flags_horizontal=Control.SIZE_EXPAND_FILL; sub.size_flags_vertical=Control.SIZE_EXPAND_FILL; row.add_child(sub)
  var vp=SubViewport.new(); vp.size=Vector2i(900,650); vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS; sub.add_child(vp)
  var world=Node3D.new(); vp.add_child(world)
- var cam=Camera3D.new(); cam.position=Vector3(3,2.4,5); cam.look_at(Vector3.ZERO); world.add_child(cam)
+ var cam=Camera3D.new(); cam.position=Vector3(3,2.4,5); world.add_child(cam); cam.look_at(Vector3.ZERO)
  var light=DirectionalLight3D.new(); light.rotation_degrees=Vector3(-45,-25,0); world.add_child(light)
  var floor=MeshInstance3D.new(); floor.mesh=PlaneMesh.new(); floor.position.y=-0.6; world.add_child(floor)
  model=Node3D.new(); world.add_child(model)
