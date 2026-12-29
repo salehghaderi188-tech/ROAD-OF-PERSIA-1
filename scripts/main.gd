@@ -14,26 +14,12 @@ func input_setup():
  for pair in [["accelerate",KEY_W],["brake",KEY_S],["left",KEY_A],["right",KEY_D]]:
   var e=InputEventKey.new(); e.physical_keycode=pair[1]; InputMap.action_add_event(pair[0],e)
 func box(n,p,s,col,solid=true):
- var body=StaticBody3D.new()
- body.name=n+"Body"
- body.position=p
- add_child(body)
- var mesh=BoxMesh.new()
- mesh.size=s
- var visual=MeshInstance3D.new()
- visual.name=n
- visual.mesh=mesh
- var mat=StandardMaterial3D.new()
- mat.albedo_color=col
- mat.roughness=0.9
- visual.material_override=mat
- body.add_child(visual)
+ var body=StaticBody3D.new(); body.name=n+"Body"; body.position=p; add_child(body)
+ var mesh=BoxMesh.new(); mesh.size=s
+ var visual=MeshInstance3D.new(); visual.name=n; visual.mesh=mesh
+ var mat=StandardMaterial3D.new(); mat.albedo_color=col; mat.roughness=0.9; visual.material_override=mat; body.add_child(visual)
  if solid:
-  var collision=CollisionShape3D.new()
-  var shape=BoxShape3D.new()
-  shape.size=s
-  collision.shape=shape
-  body.add_child(collision)
+  var collision=CollisionShape3D.new(); var shape=BoxShape3D.new(); shape.size=s; collision.shape=shape; body.add_child(collision)
  return visual
 func world_setup():
  var env=WorldEnvironment.new(); var e=Environment.new(); e.background_mode=Environment.BG_SKY; e.sky=Sky.new(); e.sky.sky_material=ProceduralSkyMaterial.new(); e.ambient_light_source=Environment.AMBIENT_SOURCE_SKY; env.environment=e; add_child(env)
@@ -42,13 +28,11 @@ func world_setup():
  box("Asphalt",Vector3(0,-0.35,-220),Vector3(14,0.25,600),Color(0.07,0.075,0.08))
  for z in range(-500,80,12): box("LaneMark",Vector3(0,-0.19,z),Vector3(0.16,0.04,5),Color(0.94,0.9,0.78),false)
  for side in [-1,1]:
-  for z in range(-500,50,20):
-   box("Barrier",Vector3(side*8,0.35,z),Vector3(0.18,0.7,18),Color(0.52,0.55,0.57))
+  for z in range(-500,50,20): box("Barrier",Vector3(side*8,0.35,z),Vector3(0.18,0.7,18),Color(0.52,0.55,0.57))
   for i in range(14):
    var z=-i*38.0-20
    if side<0: box("RockSlope",Vector3(side*27,12,z),Vector3(26,26,42),Color(0.34,0.32,0.29))
-   else:
-    box("Building",Vector3(side*24,8,z),Vector3(12,16,16),Color(0.42,0.43,0.44))
+   else: box("Building",Vector3(side*24,8,z),Vector3(12,16,16),Color(0.42,0.43,0.44))
  add_road_sign(Vector3(-10,0,-70),t("تهران ←   کرج →","TEHRAN ←   KARAJ →"),t("پیچ خطرناک","DANGEROUS CURVE"))
  add_road_sign(Vector3(10,0,-230),t("خروجی بعدی","NEXT EXIT"),t("محدودیت سرعت ۸۰","SPEED LIMIT 80"))
 func add_road_sign(p,top,bottom):
@@ -58,11 +42,11 @@ func add_road_sign(p,top,bottom):
 func car_setup():
  car=CharacterBody3D.new(); car.position=Vector3(0,1,0); add_child(car)
  var shape=CollisionShape3D.new(); var boxshape=BoxShape3D.new(); boxshape.size=Vector3(2,1,4); shape.shape=boxshape; car.add_child(shape)
- var packed=load(CarCatalog.car(0).path)
- if packed is PackedScene:
-  var model=packed.instantiate(); model.scale=Vector3.ONE*2.0; car.add_child(model)
- else:
-  var body=MeshInstance3D.new(); body.mesh=BoxMesh.new(); car.add_child(body)
+ var car_data=CarCatalog.car(0)
+ if ResourceLoader.exists(car_data.path):
+  var packed=load(car_data.path)
+  if packed is PackedScene:
+   var vehicle=packed.instantiate(); vehicle.scale=Vector3.ONE*2.0; car.add_child(vehicle)
  var cam=Camera3D.new(); cam.position=Vector3(0,5,10); cam.rotation_degrees=Vector3(-18,0,0); car.add_child(cam); cam.current=true
 func hud_setup():
  var layer=CanvasLayer.new(); add_child(layer)
