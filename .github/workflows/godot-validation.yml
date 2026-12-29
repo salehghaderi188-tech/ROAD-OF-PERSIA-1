@@ -1,7 +1,7 @@
-name: Godot 4.3 clean restart validation
+name: Godot 4.3 baseline validation
 on:
   push:
-    branches: ["rebuild/0.11-clean-restart"]
+    branches: ["test/godot-4.9-dev1"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: true
-      - name: Install Godot 4.3
+      - name: Install Godot 4.3 baseline
         run: |
           wget -q https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O /tmp/godot.zip
           unzip -q /tmp/godot.zip -d /tmp/godot
