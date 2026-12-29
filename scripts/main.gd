@@ -74,7 +74,8 @@ func hud_setup():
  var menu=Button.new(); menu.text="MENU"; menu.anchor_left=1.0; menu.anchor_right=1.0; menu.offset_left=-112; menu.offset_right=-20; menu.offset_top=18; menu.offset_bottom=62; menu.pressed.connect(func():get_tree().change_scene_to_file("res://scenes/menu.tscn")); layer.add_child(menu)
 func _physics_process(delta):
  if car==null:return
- var throttle=Input.get_action_strength("accelerate")-Input.get_action_strength("brake")-Input.get_action_strength("reverse")
+ var throttle=Input.get_action_strength("accelerate")-Input.get_action_strength("reverse")
+ var braking=Input.get_action_strength("brake")
  var steer=Input.get_action_strength("right")-Input.get_action_strength("left")
  var boost=1.0+0.45*Input.get_action_strength("nitro")
  var grip=0.65 if Input.is_action_pressed("drift") else 1.0
@@ -83,6 +84,9 @@ func _physics_process(delta):
  var target=forward*throttle*24.0*boost
  car.velocity.x=move_toward(car.velocity.x,target.x,20.0*delta)
  car.velocity.z=move_toward(car.velocity.z,target.z,20.0*delta)
+ if braking>0.0:
+  car.velocity.x=move_toward(car.velocity.x,0.0,32.0*braking*delta)
+  car.velocity.z=move_toward(car.velocity.z,0.0,32.0*braking*delta)
  if grip<1.0:
   car.velocity.x=move_toward(car.velocity.x,forward.x*car.velocity.length(),5.0*delta)
   car.velocity.z=move_toward(car.velocity.z,forward.z*car.velocity.length(),5.0*delta)
