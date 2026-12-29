@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_FILES = [
     ROOT / "project.godot",
+    ROOT / "scenes/opening.tscn",
     ROOT / "scenes/menu.tscn",
     ROOT / "scenes/garage.tscn",
     ROOT / "scenes/main.tscn",
@@ -19,6 +20,7 @@ REQUIRED_FILES = [
     ROOT / "scripts/main.gd",
     ROOT / "scripts/game_manager.gd",
     ROOT / "scripts/car_catalog.gd",
+    ROOT / "scripts/opening.gd",
     ROOT / "scripts/osm_map_builder.gd",
     ROOT / "scripts/steering_wheel.gd",
     ROOT / "tools/test_runtime.gd",
@@ -43,8 +45,8 @@ def main() -> int:
         fail(errors, "project name is missing")
     if '"4.9"' not in project:
         fail(errors, "project is not configured for Godot 4.9")
-    if 'config/version="0.13"' not in project:
-        fail(errors, "project test version is not 0.13")
+    if 'config/version="0.14"' not in project:
+        fail(errors, "project test version is not 0.14")
     if "GameManager=\"*res://scripts/game_manager.gd\"" not in project:
         fail(errors, "GameManager autoload is missing")
 
@@ -54,6 +56,11 @@ def main() -> int:
             fail(errors, f"menu does not expose mode: {mode}")
 
     main_script = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")
+    opening_script = (ROOT / "scripts/opening.gd").read_text(encoding="utf-8")
+    if "R-YUZ.GAME" not in opening_script:
+        fail(errors, "opening scene does not display R-YUZ.GAME")
+    if "CheetahLeopardProfile" not in opening_script:
+        fail(errors, "opening scene does not include the cheetah/leopard profile")
     for action in REQUIRED_INPUTS:
         if action not in main_script:
             fail(errors, f"racing script does not define input: {action}")
@@ -63,7 +70,7 @@ def main() -> int:
         "update_day_cycle", "cycle_weather", "audio_setup", "update_audio",
         "play_race_cinematic", "cinematic_lines",
         "OSMMapBuilder",
-        "read_steering_value",
+        "read_steering_value", "build_story_environment",
     ]:
         if feature not in main_script:
             fail(errors, f"racing script does not implement: {feature}")

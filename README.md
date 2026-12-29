@@ -1,4 +1,4 @@
-# ROAD OF PERSIA — Test Build 0.13
+# ROAD OF PERSIA — Test Build 0.14
 
 > **نسخه قابل بررسی و تست است؛ این build انتشار نهایی یا نسخه فروش عمومی نیست.**
 
@@ -8,6 +8,8 @@ This is a Godot 4.9 dev1 test build with a rebuilt racing foundation. It preserv
 Download this branch ZIP, extract it, run `python3 tools/extract_vehicle_models.py`, then import the folder containing `project.godot` in Godot 4.9 dev1 or newer. To add the optional mapped Tehran context, also run `python3 tools/build_tehran_osm.py` on a network that can access an Overpass API. This build is intended for desktop and mobile feature testing, not store release.
 
 ## Included
+- Studio opening with R-YUZ.GAME identity and a stylized cheetah/leopard profile
+- Story cinematic with forest, mountains, tent, campfire and twilight atmosphere
 - Bilingual Persian/English menu
 - Time trial, Alborz sprint, drift battle, traffic run, crew showdown, police pursuit, checkpoint score and story prologue
 - Procedural 3D Alborz/Tehran-style test-road blockout
@@ -26,6 +28,14 @@ Download this branch ZIP, extract it, run `python3 tools/extract_vehicle_models.
 - 3D garage preview with 11 GLB entries and saved progression
 - Tehran/Alborz map source and OSM extraction helper
 - CI smoke validation on Godot 4.9 dev1
+
+## Technology and supporting tools
+- **Game engine:** Godot 4.9 dev1, GL Compatibility renderer
+- **Map tooling:** Python + OpenStreetMap/Overpass + GeoJSON
+- **Source models:** Existing GLB/PNG assets and generated vehicle import validation
+- **Validation:** Python structural checks and Godot headless runtime smoke tests
+- **CI/CD:** GitHub Actions on the repository
+- **Git:** GitHub Releases and branches for test-build distribution planning
 
 ## Testing checklist
 - Confirm menu navigation in Persian and English.

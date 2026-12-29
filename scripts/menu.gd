@@ -30,7 +30,7 @@ func build():
  add_button(v,t("راهنمای نقشه","MAP GUIDE"),map_info)
  add_button(v,t("حالت داستانی","STORY MODE"),story)
  add_button(v,t("خروج","EXIT"),func():get_tree().quit())
- label(v,t("نسخه آزمایشی 0.13 — ویژه بررسی","TEST BUILD 0.13 — PLAYTEST"),12,Color.GRAY)
+ label(v,t("نسخه آزمایشی 0.14 — ویژه بررسی","TEST BUILD 0.14 — PLAYTEST"),12,Color.GRAY)
 func add_button(v,txt,cb):
  var b=Button.new(); b.text=txt; b.custom_minimum_size.y=48; b.pressed.connect(cb); v.add_child(b)
 func toggle_lang():

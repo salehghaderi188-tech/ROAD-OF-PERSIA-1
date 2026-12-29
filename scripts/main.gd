@@ -48,6 +48,7 @@ var cinematic_active := false
 var cinematic_skip_requested := false
 var cinematic_camera: Camera3D
 var cinematic_actors: Array[Node3D] = []
+var story_campfire: OmniLight3D
 var driver_roster := [
 	{"name_fa": "رها | سایه", "name_en": "RAHA | SHADOW", "style": "precise", "speed": 17.0, "color": Color(0.12, 0.72, 0.86)},
 	{"name_fa": "کاوه | آهن", "name_en": "KAVEH | IRON", "style": "blocker", "speed": 16.0, "color": Color(0.9, 0.24, 0.14)},
@@ -142,6 +143,8 @@ func world_setup():
 	build_shortcuts()
 	create_precipitation()
 	create_road_lamps()
+	if GameManager.selected_mode == "story":
+		build_story_environment()
 	add_sign(Vector3(-10, 0, -70), t("تهران ←   کرج →", "TEHRAN ←   KARAJ →"), t("پیچ خطرناک", "DANGEROUS CURVE"))
 	add_sign(Vector3(10, 0, -230), t("خروجی بعدی", "NEXT EXIT"), t("محدودیت سرعت ۸۰", "SPEED LIMIT 80"))
 	for i in checkpoint_z.size():
@@ -195,6 +198,82 @@ func build_shortcuts():
 	river.material_override = water_material
 	add_sign(Vector3(-4, 0, -108), t("ورودی معدن", "MINE ACCESS"), t("راه فرعی", "HIDDEN ROUTE"))
 	add_sign(Vector3(4, 0, -278), t("پل دره", "CANYON BRIDGE"), t("میان‌بر", "SHORTCUT"))
+
+func build_story_environment():
+	for i in range(18):
+		var side := -1 if i % 2 == 0 else 1
+		var z := -45.0 - i * 24.0
+		var x := side * (15.0 + (i % 5) * 3.5)
+		var pine := MeshInstance3D.new()
+		pine.name = "ForestPine" + str(i)
+		var pine_mesh := CylinderMesh.new()
+		pine_mesh.top_radius = 0.2
+		pine_mesh.bottom_radius = 2.4
+		pine_mesh.height = 7.5
+		pine.mesh = pine_mesh
+		pine.position = Vector3(x, 2.8, z)
+		var pine_material := StandardMaterial3D.new()
+		pine_material.albedo_color = Color(0.075, 0.14, 0.11)
+		pine_material.roughness = 0.96
+		pine.material_override = pine_material
+		add_child(pine)
+	for i in range(5):
+		var mountain := MeshInstance3D.new()
+		mountain.name = "DistantMountain" + str(i)
+		var mountain_mesh := PrismMesh.new()
+		mountain_mesh.size = Vector3(58.0, 32.0, 24.0)
+		mountain.mesh = mountain_mesh
+		mountain.position = Vector3(-76.0 + i * 38.0, 13.0, -220.0 - i * 18.0)
+		mountain.rotation_degrees.z = 180
+		var mountain_material := StandardMaterial3D.new()
+		mountain_material.albedo_color = Color(0.18, 0.19, 0.21)
+		mountain_material.roughness = 1.0
+		mountain.material_override = mountain_material
+		add_child(mountain)
+	var tent := MeshInstance3D.new()
+	tent.name = "MountainTent"
+	var tent_mesh := PrismMesh.new()
+	tent_mesh.size = Vector3(8.0, 4.5, 11.0)
+	tent.mesh = tent_mesh
+	tent.position = Vector3(-11.0, 1.8, -38.0)
+	tent.rotation_degrees.y = 12
+	var tent_material := StandardMaterial3D.new()
+	tent_material.albedo_color = Color(0.48, 0.28, 0.16)
+	tent_material.roughness = 0.92
+	tent.material_override = tent_material
+	add_child(tent)
+	var campfire := MeshInstance3D.new()
+	campfire.name = "Campfire"
+	var fire_mesh := CylinderMesh.new()
+	fire_mesh.top_radius = 0.9
+	fire_mesh.bottom_radius = 1.2
+	fire_mesh.height = 0.22
+	campfire.mesh = fire_mesh
+	campfire.position = Vector3(-5.0, -0.05, -42.0)
+	var fire_material := StandardMaterial3D.new()
+	fire_material.albedo_color = Color(1.0, 0.22, 0.04)
+	fire_material.emission_enabled = true
+	fire_material.emission = Color(1.0, 0.24, 0.02)
+	fire_material.emission_energy_multiplier = 3.0
+	campfire.material_override = fire_material
+	add_child(campfire)
+	story_campfire = OmniLight3D.new()
+	story_campfire.name = "CampfireLight"
+	story_campfire.position = Vector3(-5.0, 2.0, -42.0)
+	story_campfire.light_color = Color(1.0, 0.38, 0.12)
+	story_campfire.light_energy = 3.2
+	story_campfire.omni_range = 18.0
+	add_child(story_campfire)
+	var flag := MeshInstance3D.new()
+	flag.name = "StoryFlag"
+	var flag_mesh := BoxMesh.new()
+	flag_mesh.size = Vector3(3.8, 2.0, 0.12)
+	flag.mesh = flag_mesh
+	flag.position = Vector3(-14.0, 4.2, -38.0)
+	var flag_material := StandardMaterial3D.new()
+	flag_material.albedo_color = Color(0.73, 0.16, 0.1)
+	flag.material_override = flag_material
+	add_child(flag)
 
 func create_precipitation():
 	precipitation = CPUParticles3D.new()
@@ -484,6 +563,8 @@ func create_generator_player(player_name: String) -> AudioStreamPlayer:
 
 func _process(delta: float):
 	update_day_cycle(delta)
+	if story_campfire:
+		story_campfire.light_energy = 3.2 + sin(audio_clock * 18.0) * 0.42 + sin(audio_clock * 31.0) * 0.18
 	if precipitation.emitting and car != null:
 		precipitation.global_position = car.global_position + Vector3(0, 17, 0)
 	update_audio()
@@ -670,8 +751,9 @@ func cinematic_lines() -> Array:
 		]
 	if GameManager.selected_mode == "story":
 		return [
-			[t("آریانا | مهندس", "ARIANA | ENGINEER"), t("تهران تا البرز؛ این جاده فقط شروع ماجراست.", "Tehran to Alborz. This road is only the beginning.")],
-			[t("شبح | پیام ناشناس", "THE GHOST | UNKNOWN"), t("راهی هست که روی نقشه نیست. پیدایش کن.", "There is a road missing from every map. Find it.")]
+			[t("آریانا | مهندس", "ARIANA | ENGINEER"), t("گرگ‌ومیش در جنگل می‌پیچد؛ آتش کمپ مرز جاده است، نه پایان راه.", "Twilight folds through the forest. The campfire marks the road, not the finish.")],
+			[t("نیکا | دیده‌بان", "NIKA | SCOUT"), t("جلگه پشت سرت، قله جلو تو. پلنگ باید مسیر را با نگاه و خودرو بخواند.", "The plain is behind you, the summit ahead. Read the road with instinct and machine.")],
+			[t("شبح | پیام ناشناس", "THE GHOST | UNKNOWN"), t("قدرت یک ماشین را می‌سازد؛ ظرافت کاربر، جاده را به یاد می‌سپارد.", "Power builds a machine. Precision makes the road unforgettable.")]
 		]
 	return [
 		[t("نیکا | دیده‌بان", "NIKA | SCOUT"), t("مسیر را بررسی کردم؛ تونل معدن یک میان‌بر پنهان دارد.", "I checked the route. The mine tunnel hides a shortcut.")],

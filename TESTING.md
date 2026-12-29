@@ -1,4 +1,4 @@
-# Test Build 0.13
+# Test Build 0.14
 
 This build is for validation only. It is not a final release candidate.
 
@@ -8,6 +8,8 @@ This build is for validation only. It is not a final release candidate.
 3. Switch language and start each of the eight race/story modes.
 4. Use `W/A/S/D`, `S`, `X`, `Shift`, and `Space`.
 5. Confirm all menu entries remain reachable by scrolling on short displays.
+6. Skip or watch the R-YUZ.GAME opening and confirm the cheetah/leopard profile.
+7. Start story mode and confirm forest, tent, campfire, twilight and character dialogue.
 
 ## Automated project checks
 Run `python3 tools/test_project.py` to verify required scenes, modes, inputs,

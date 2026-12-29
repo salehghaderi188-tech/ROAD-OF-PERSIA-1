@@ -11,9 +11,16 @@ func check(condition: bool, message: String):
 
 func run_tests():
 	var game_manager = root.get_node("GameManager")
-	var menu_scene: PackedScene = load("res://scenes/menu.tscn")
-	var menu = menu_scene.instantiate()
-	root.add_child(menu)
+	var opening_scene: PackedScene = load("res://scenes/opening.tscn")
+	var opening = opening_scene.instantiate()
+	root.add_child(opening)
+	await process_frame
+	await process_frame
+	check(opening.find_child("CheetahLeopardProfile", true, false) != null, "opening should show a cheetah/leopard profile")
+	check(opening.logo.text == "R-YUZ.GAME", "opening should display the R-YUZ.GAME identity")
+	opening.skip_opening()
+	await create_timer(0.8).timeout
+	var menu: Node = current_scene
 	await process_frame
 	await process_frame
 	var menu_scroll: ScrollContainer = menu.find_child("MenuScroll", true, false)
