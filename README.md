@@ -5,7 +5,7 @@
 This is a Godot 4.9 dev1 test build with a rebuilt racing foundation. It preserves the 11 vehicle GLB models, PNG texture exports, and JS-embedded glTF source models.
 
 ## Run
-Download this branch ZIP, extract it, and import the folder containing `project.godot` in Godot 4.9 dev1 or newer. This build is intended for desktop and mobile feature testing, not store release.
+Download this branch ZIP, extract it, run `python3 tools/extract_vehicle_models.py`, then import the folder containing `project.godot` in Godot 4.9 dev1 or newer. To add the optional mapped Tehran context, also run `python3 tools/build_tehran_osm.py` on a network that can access an Overpass API. This build is intended for desktop and mobile feature testing, not store release.
 
 ## Included
 - Bilingual Persian/English menu
@@ -19,6 +19,7 @@ Download this branch ZIP, extract it, and import the folder containing `project.
 - Original synthesized prototype engine, ambience and radio audio
 - Short cinematic intros with Nika, Ariana, Arash and the Ghost
 - OpenStreetMap extract tool covering Tehran, Karaj, Alborz roads, buildings and water/landuse context
+- Optional georeferenced OSM road/building/water meshes when the local extract exists
 - 3D garage preview with 11 GLB entries and saved progression
 - Tehran/Alborz map source and OSM extraction helper
 - CI smoke validation on Godot 4.9 dev1
@@ -36,4 +37,4 @@ Download this branch ZIP, extract it, and import the folder containing `project.
 - Report crashes, parse errors, missing assets and performance drops as issues.
 
 ## Accuracy and status
-The current playable route is still a procedural blockout; the OSM helper exports OpenStreetMap data but that data is not yet driving the level geometry. Generate it with `python3 tools/build_tehran_osm.py`; the source and export carry OpenStreetMap contributor attribution and ODbL licensing. The road signs are illustrative, not a complete verified Iranian road-sign set. Vehicle dynamics and AI are prototypes, not production suspension/tire simulation or competitive racing logic. Weather visuals, engine tone, ambience, radio and character cinematics are generated prototypes, not final authored effects, music, animation or voice acting. Cockpit camera, gyro, full story missions and Android APK export are not implemented. Test rendering and performance on target Android devices before treating this as a playable release.
+The playable route still has a procedural blockout. If `data/tehran_alborz.geojson` is present, the game adds georeferenced local OpenStreetMap roads, buildings and water context around west Tehran; the race route itself remains the blockout. Generate the extract with `python3 tools/build_tehran_osm.py`; the source and export carry OpenStreetMap contributor attribution and ODbL licensing. The road signs are illustrative, not a complete verified Iranian road-sign set. Vehicle dynamics and AI are prototypes, not production suspension/tire simulation or competitive racing logic. Weather visuals, engine tone, ambience, radio and character cinematics are generated prototypes, not final authored effects, music, animation or voice acting. Cockpit camera, gyro, full story missions and Android APK export are not implemented. Test rendering and performance on target Android devices before treating this as a playable release.

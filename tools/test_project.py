@@ -19,6 +19,7 @@ REQUIRED_FILES = [
     ROOT / "scripts/main.gd",
     ROOT / "scripts/game_manager.gd",
     ROOT / "scripts/car_catalog.gd",
+    ROOT / "scripts/osm_map_builder.gd",
     ROOT / "tools/test_runtime.gd",
     ROOT / "tools/build_tehran_osm.py",
 ]
@@ -60,6 +61,7 @@ def main() -> int:
         "update_pursuer", "update_shortcuts", "driver_roster", "build_shortcuts",
         "update_day_cycle", "cycle_weather", "audio_setup", "update_audio",
         "play_race_cinematic", "cinematic_lines",
+        "OSMMapBuilder",
     ]:
         if feature not in main_script:
             fail(errors, f"racing script does not implement: {feature}")
@@ -91,6 +93,8 @@ def main() -> int:
             fail(errors, "CI does not run structural project checks")
         if "tools/test_runtime.gd" not in workflow_text:
             fail(errors, "CI does not run gameplay runtime checks")
+    if "OSMMapBuilder.load_file" not in main_script:
+        fail(errors, "main scene does not load optional georeferenced OSM context")
 
     if errors:
         print("PROJECT TEST FAILED")

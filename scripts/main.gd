@@ -21,6 +21,7 @@ var checkpoint_z := [-70.0, -160.0, -250.0, -340.0, -430.0]
 var lang := "fa"
 var finish_overlay: Control
 var used_shortcuts: Array[String] = []
+var osm_data_counts := {"roads": 0, "buildings": 0, "waterways": 0}
 var world_environment: WorldEnvironment
 var world_env: Environment
 var sky_material: ProceduralSkyMaterial
@@ -149,6 +150,7 @@ func world_setup():
 		marker.rotation_degrees.x = 90
 		marker.name = "Checkpoint" + str(i)
 		add_child(marker)
+	osm_data_counts = OSMMapBuilder.load_file(self, "res://data/tehran_alborz.geojson", 35.72, 51.3, 600.0)
 
 func add_road_segment(start: Vector3, finish: Vector3, width: float, color: Color):
 	var delta := finish - start
@@ -289,6 +291,12 @@ func hud_setup():
 	status.position = Vector2(24, 82)
 	status.add_theme_font_size_override("font_size", 16)
 	layer.add_child(status)
+	if int(osm_data_counts.roads) > 0:
+		var map_info := Label.new()
+		map_info.position = Vector2(24, 108)
+		map_info.text = "OSM • %d roads • %d buildings" % [osm_data_counts.roads, osm_data_counts.buildings]
+		map_info.add_theme_font_size_override("font_size", 14)
+		layer.add_child(map_info)
 	var environment_button := Button.new()
 	environment_button.text = t("هوا: آفتابی", "WEATHER: CLEAR")
 	environment_button.anchor_left = 1.0

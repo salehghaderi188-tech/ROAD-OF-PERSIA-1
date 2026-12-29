@@ -19,6 +19,20 @@ func run_tests():
 
 	check(main.ai_cars.size() == 2, "pursuit mode should spawn two highway units")
 	check(main.cinematic_lines().size() == 2, "pursuit intro should include two dialogue lines")
+	var map_fixture := Node3D.new()
+	root.add_child(map_fixture)
+	var map_features := [
+		{"properties": {"highway": "primary"}, "geometry": {"type": "LineString", "coordinates": [[51.0, 35.0], [51.001, 35.0]]}},
+		{"properties": {"waterway": "river"}, "geometry": {"type": "LineString", "coordinates": [[51.0, 35.0], [51.001, 35.0]]}},
+		{"properties": {"building": "yes", "building:levels": "3"}, "geometry": {"type": "Polygon", "coordinates": [[[51.0, 35.0], [51.0001, 35.0], [51.0001, 35.0001], [51.0, 35.0001], [51.0, 35.0]]]}},
+		{"properties": {"natural": "water"}, "geometry": {"type": "Polygon", "coordinates": [[[51.0, 35.0], [51.0001, 35.0], [51.0001, 35.0001], [51.0, 35.0001], [51.0, 35.0]]]}}
+	]
+	var map_counts: Dictionary = OSMMapBuilder.build(map_fixture, map_features, 35.0, 51.0, 1000.0)
+	check(map_counts.roads == 1, "OSM road segments should be converted")
+	check(map_counts.buildings == 1, "OSM buildings should be converted")
+	check(map_counts.waterways == 2, "OSM water lines and polygons should be converted")
+	check(map_fixture.get_node_or_null("OSM_primary") != null, "OSM roads should be batched into a map mesh")
+	map_fixture.queue_free()
 	for _weather in range(4):
 		main.cycle_weather()
 	check(main.weather_index == 0, "weather cycle should wrap after four states")
