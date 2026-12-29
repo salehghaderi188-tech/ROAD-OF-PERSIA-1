@@ -1,8 +1,8 @@
 extends RefCounted
 class_name CarCatalog
 const CARS = [
- {"fa":"یوز اسپرت","en":"YUZ SPORT","class_fa":"اسپرت","class_en":"SPORT","path":"res://assets/vehicles/yuz_sport.glb","power":420,"mass":1280},
- {"fa":"یوز تیونینگ","en":"YUZ TUNING","class_fa":"اسپرت تیونینگ","class_en":"TUNED SPORT","path":"res://assets/vehicles/yuz_tuning.glb","power":510,"mass":1250},
+ {"fa":"یوز اسپرت","en":"YUZ SPORT","class_fa":"اسپرت","class_en":"SPORT","path":"res://assets/vehicles_3d/yuz.glb","power":420,"mass":1280},
+ {"fa":"یوز تیونینگ","en":"YUZ TUNING","class_fa":"اسپرت تیونینگ","class_en":"TUNED SPORT","path":"res://assets/vehicles_3d/yuzT.glb","power":510,"mass":1250},
  {"fa":"شاهین","en":"FALCON","class_fa":"اسپرت","class_en":"SPORT","path":"res://assets/vehicles/falcon.glb","power":390,"mass":1320},
  {"fa":"عقاب طلایی","en":"GOLDEN EAGLE","class_fa":"کوپه","class_en":"COUPE","path":"res://assets/vehicles/golden_eagle.glb","power":360,"mass":1400},
  {"fa":"گراز","en":"BOAR","class_fa":"آفرود","class_en":"OFF-ROAD","path":"res://assets/vehicles/boar.glb","power":300,"mass":1850},
