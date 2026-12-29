@@ -1,0 +1,63 @@
+extends Node
+
+var selected_mode := "time_trial"
+var selected_car := 0
+var language := "fa"
+var credits := 2500
+var best_times := {}
+var car_unlocks := [true, false, false, false, false, false, false, false, false, false, false]
+
+func _ready():
+	load_profile()
+
+func mode_name(fa: bool) -> String:
+	match selected_mode:
+		"sprint":
+			return "اسپرینت البرز" if fa else "ALBORZ SPRINT"
+		"drift":
+			return "دریفت گردنه" if fa else "MOUNTAIN DRIFT"
+		"traffic":
+			return "رانندگی آزاد ترافیک" if fa else "FREE TRAFFIC RUN"
+		_:
+			return "دو زمانی" if fa else "TIME TRIAL"
+
+func start_mode(mode: String):
+	selected_mode = mode
+	get_tree().change_scene_to_file("res://scenes/main.tscn")
+
+func unlock_cost(car_index: int) -> int:
+	return 1000 + car_index * 500
+
+func buy_or_select(car_index: int) -> bool:
+	if car_index < 0 or car_index >= car_unlocks.size():
+		return false
+	if not car_unlocks[car_index]:
+		var cost := unlock_cost(car_index)
+		if credits < cost:
+			return false
+		credits -= cost
+		car_unlocks[car_index] = true
+	selected_car = car_index
+	save_profile()
+	return true
+
+func save_profile():
+	var cfg := ConfigFile.new()
+	cfg.set_value("profile", "credits", credits)
+	cfg.set_value("profile", "selected_car", selected_car)
+	cfg.set_value("profile", "best_times", best_times)
+	cfg.set_value("profile", "unlocks", car_unlocks)
+	cfg.set_value("ui", "lang", language)
+	cfg.save("user://rop.cfg")
+
+func load_profile():
+	var cfg := ConfigFile.new()
+	if cfg.load("user://rop.cfg") != OK:
+		return
+	credits = int(cfg.get_value("profile", "credits", credits))
+	selected_car = int(cfg.get_value("profile", "selected_car", 0))
+	language = str(cfg.get_value("ui", "lang", "fa"))
+	best_times = cfg.get_value("profile", "best_times", {})
+	var saved_unlocks: Array = cfg.get_value("profile", "unlocks", car_unlocks)
+	if saved_unlocks.size() == car_unlocks.size():
+		car_unlocks = saved_unlocks

@@ -17,7 +17,10 @@ func build():
  label(v,"ROAD OF PERSIA",44,Color.WHITE)
  label(v,t("جاده‌های پارس — نبض آسفالت","ROADS OF PERSIA — THE PULSE OF ASPHALT"),21,Color(0.88,0.9,0.94))
  label(v,"DIFFERENT ROADS. ONE DESTINATION.",13,Color(0.58,0.68,0.78))
- add_button(v,t("شروع رانندگی","START DRIVING"),drive)
+ add_button(v,t("دو زمانی — ثبت رکورد","TIME TRIAL — SET A RECORD"),func():GameManager.start_mode("time_trial"))
+ add_button(v,t("اسپرینت البرز","ALBORZ SPRINT"),func():GameManager.start_mode("sprint"))
+ add_button(v,t("نبرد دریفت","DRIFT BATTLE"),func():GameManager.start_mode("drift"))
+ add_button(v,t("رانندگی آزاد با ترافیک","FREE TRAFFIC RUN"),func():GameManager.start_mode("traffic"))
  add_button(v,t("گاراژ سه‌بعدی و تیونینگ","3D GARAGE & TUNING"),garage)
  add_button(v,t("تنظیمات","SETTINGS"),settings)
  add_button(v,t("راهنمای نقشه","MAP GUIDE"),map_info)
@@ -28,11 +31,12 @@ func add_button(v,txt,cb):
  var b=Button.new(); b.text=txt; b.custom_minimum_size.y=48; b.pressed.connect(cb); v.add_child(b)
 func toggle_lang():
  lang="en" if lang=="fa" else "fa"; var c=ConfigFile.new(); c.set_value("ui","lang",lang); c.save("user://rop.cfg"); build()
+ GameManager.language=lang
 func drive(): get_tree().change_scene_to_file("res://scenes/main.tscn")
 func garage(): get_tree().change_scene_to_file("res://scenes/garage.tscn")
 func settings():
- var d=AcceptDialog.new(); d.title=t("تنظیمات","SETTINGS"); d.dialog_text=t("کنترل آزمایشی: W/A/S/D و دکمه‌های لمسی. تنظیمات پیشرفته در مرحله بعد.","Prototype controls: W/A/S/D and touch buttons. Advanced settings follow in a later milestone."); add_child(d); d.popup_centered()
+ var d=AcceptDialog.new(); d.title=t("تنظیمات","SETTINGS"); d.dialog_text=t("کلیدها: W گاز، S ترمز، A/D فرمان، X عقب، Shift نیترو و Space دریفت.","Controls: W accelerate, S brake, A/D steer, X reverse, Shift nitro and Space drift."); add_child(d); d.popup_centered()
 func map_info():
  var d=AcceptDialog.new(); d.title=t("نقشه فصل اول","SEASON ONE MAP"); d.dialog_text=t("تهران، کرج و محور البرز. نقشه فعلی بلوک‌آوت سه‌بعدی است؛ هندسه دقیق جغرافیایی باید از داده OSM وارد شود.","Tehran, Karaj and Alborz. Current 3D route is a blockout; accurate geography requires importing OSM data."); add_child(d); d.popup_centered()
 func story():
- var d=AcceptDialog.new(); d.title=t("حالت داستانی","STORY MODE"); d.dialog_text=t("مأموریت‌های داستانی هنوز ساخته نشده‌اند.","Story missions are not implemented yet."); add_child(d); d.popup_centered()
+ var d=AcceptDialog.new(); d.title=t("حالت داستانی","STORY MODE"); d.dialog_text=t("فصل ۱: تهران تا البرز. سه زمان‌سنج، رقابت با رقبای هوشمند و نبرد دریفت.","Season 1: Tehran to Alborz. Three events, intelligent rivals and drift battles."); add_child(d); d.popup_centered()

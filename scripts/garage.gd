@@ -16,8 +16,16 @@ func make_ui():
  info=Label.new(); info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; panel.add_child(info)
  var prev=Button.new(); prev.text=t("خودروی قبلی","PREVIOUS"); prev.pressed.connect(previous); panel.add_child(prev)
  var next=Button.new(); next.text=t("خودروی بعدی","NEXT"); next.pressed.connect(following); panel.add_child(next)
- var tune=Label.new(); tune.text=t("تیونینگ نمایشی — اتصال به فیزیک در مرحله بعد","TUNING PREVIEW — PHYSICS LINK NEXT"); panel.add_child(tune)
- var slider=HSlider.new(); slider.min_value=0.8; slider.max_value=1.25; slider.value=1.0; panel.add_child(slider)
+ var tune=Label.new(); tune.text=t("تیونینگ نمایشی","TUNING PREVIEW"); panel.add_child(tune)
+ var engine=HSlider.new(); engine.min_value=0.8; engine.max_value=1.25; engine.value=1.0; engine.value_changed.connect(func(value): model.scale=Vector3.ONE*2.0*value); panel.add_child(engine)
+ var credits=Label.new(); credits.text=t("اعتبار: ","CREDITS: ")+"%d" % GameManager.credits; panel.add_child(credits)
+ var unlock=Button.new(); unlock.text=t("خرید / انتخاب خودرو","BUY / SELECT VEHICLE"); unlock.pressed.connect(func():
+  if GameManager.buy_or_select(idx):
+   credits.text=t("اعتبار: ","CREDITS: ")+"%d" % GameManager.credits
+   show_car()
+  else:
+   info.text += "\n"+t("اعتبار کافی نیست.","NOT ENOUGH CREDITS.")
+ ); panel.add_child(unlock)
  var back=Button.new(); back.text=t("بازگشت","BACK"); back.pressed.connect(func():get_tree().change_scene_to_file("res://scenes/menu.tscn")); panel.add_child(back)
  var sub=SubViewportContainer.new(); sub.size_flags_horizontal=Control.SIZE_EXPAND_FILL; sub.size_flags_vertical=Control.SIZE_EXPAND_FILL; row.add_child(sub)
  var vp=SubViewport.new(); vp.size=Vector2i(900,650); vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS; sub.add_child(vp)
@@ -31,7 +39,7 @@ func show_car():
  var car=CarCatalog.car(idx)
  info.text=t(car.fa,car.en)+"\n"+t("کلاس: ","CLASS: ")+t(car.class_fa,car.class_en)+"\n"+t("قدرت هدف: ","TARGET POWER: ")+str(car.power)+" HP\n"+t("وزن هدف: ","TARGET MASS: ")+str(car.mass)+" kg"
  if ResourceLoader.exists(car.path):
-  var packed=load(car.path)
+  var packed:Resource=load(car.path)
   if packed is PackedScene:
    var instance=packed.instantiate(); model.add_child(instance); instance.scale=Vector3.ONE*2.0
    return
