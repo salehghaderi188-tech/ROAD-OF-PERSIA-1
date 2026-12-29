@@ -46,6 +46,11 @@ def main() -> int:
         print(f"No vehicle source files found in {SOURCE_DIR}", file=sys.stderr)
         return 2
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    expected = {f"{source.stem}.glb" for source in sources}
+    for stale in OUTPUT_DIR.glob("*.glb"):
+        if stale.name not in expected:
+            stale.unlink()
+            print(f"REMOVED stale {stale.relative_to(ROOT)}")
     failures = []
     for source in sources:
         try:
