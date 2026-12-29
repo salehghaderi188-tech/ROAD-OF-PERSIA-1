@@ -8,6 +8,10 @@ This build is for validation only. It is not a final release candidate.
 3. Switch language and start each race mode.
 4. Use `W/A/S/D`, `S`, `X`, `Shift`, and `Space`.
 
+## Automated project checks
+Run `python3 tools/test_project.py` to verify required scenes, modes, inputs,
+vehicle assets and Godot CI configuration without opening the engine.
+
 ## Controls
 - `W`: accelerate
 - `S`: brake

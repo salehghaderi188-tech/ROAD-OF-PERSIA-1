@@ -1,0 +1,94 @@
+#!/usr/bin/python3
+"""Offline structural checks for the ROAD OF PERSIA test build."""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+REQUIRED_FILES = [
+    ROOT / "project.godot",
+    ROOT / "scenes/menu.tscn",
+    ROOT / "scenes/garage.tscn",
+    ROOT / "scenes/main.tscn",
+    ROOT / "scripts/menu.gd",
+    ROOT / "scripts/garage.gd",
+    ROOT / "scripts/main.gd",
+    ROOT / "scripts/game_manager.gd",
+    ROOT / "scripts/car_catalog.gd",
+]
+REQUIRED_MODES = ["time_trial", "sprint", "drift", "traffic"]
+REQUIRED_INPUTS = ["accelerate", "brake", "reverse", "left", "right", "nitro", "drift"]
+
+
+def fail(errors: list[str], message: str) -> None:
+    errors.append(message)
+
+
+def main() -> int:
+    errors: list[str] = []
+    for path in REQUIRED_FILES:
+        if not path.is_file():
+            fail(errors, f"missing required file: {path.relative_to(ROOT)}")
+
+    project = (ROOT / "project.godot").read_text(encoding="utf-8")
+    if "ROAD OF PERSIA" not in project:
+        fail(errors, "project name is missing")
+    if '"4.9"' not in project:
+        fail(errors, "project is not configured for Godot 4.9")
+    if "GameManager=\"*res://scripts/game_manager.gd\"" not in project:
+        fail(errors, "GameManager autoload is missing")
+
+    menu = (ROOT / "scripts/menu.gd").read_text(encoding="utf-8")
+    for mode in REQUIRED_MODES:
+        if mode not in menu:
+            fail(errors, f"menu does not expose mode: {mode}")
+
+    main_script = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")
+    for action in REQUIRED_INPUTS:
+        if action not in main_script:
+            fail(errors, f"racing script does not define input: {action}")
+    for feature in ["checkpoint", "countdown", "finish_race", "update_ai", "drift_score"]:
+        if feature not in main_script:
+            fail(errors, f"racing script does not implement: {feature}")
+
+    catalog = (ROOT / "scripts/car_catalog.gd").read_text(encoding="utf-8")
+    car_entries = len(re.findall(r'\{"fa":', catalog))
+    if car_entries != 11:
+        fail(errors, f"car catalog should contain 11 entries, found {car_entries}")
+
+    source_dir = ROOT / "assets" / "vehicle_sources"
+    if not source_dir.is_dir():
+        fail(errors, "vehicle source directory is missing")
+    else:
+        sources = list(source_dir.glob("*.js"))
+        if len(sources) != 11:
+            fail(errors, f"expected 11 vehicle source assets, found {len(sources)}")
+
+    workflow = ROOT / ".github" / "workflows" / "godot-validation.yml"
+    if workflow.is_file():
+        workflow_text = workflow.read_text(encoding="utf-8")
+        if "4.9-dev1_linux.x86_64" not in workflow_text:
+            fail(errors, "CI does not install Godot 4.9 dev1")
+        if "tools/test_project.py" not in workflow_text:
+            fail(errors, "CI does not run structural project checks")
+
+    if errors:
+        print("PROJECT TEST FAILED")
+        for error in errors:
+            print(f"- {error}")
+        return 1
+
+    print("PROJECT TEST PASSED")
+    print(f"- 11 vehicle catalog entries")
+    print(f"- 4 race modes")
+    print(f"- 7 required input actions")
+    print(f"- menu, garage and racing scenes present")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

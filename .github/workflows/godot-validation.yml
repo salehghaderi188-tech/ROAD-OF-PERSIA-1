@@ -20,6 +20,8 @@ jobs:
           godot --version
       - name: Extract and validate embedded vehicle models
         run: python3 tools/extract_vehicle_models.py
+      - name: Run offline project checks
+        run: python3 tools/test_project.py
       - name: Import and parse project (fail on engine errors)
         shell: bash
         run: |
