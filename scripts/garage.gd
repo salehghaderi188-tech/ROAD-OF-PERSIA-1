@@ -30,10 +30,11 @@ func show_car():
  for n in model.get_children(): n.queue_free()
  var car=CarCatalog.car(idx)
  info.text=t(car.fa,car.en)+"\n"+t("کلاس: ","CLASS: ")+t(car.class_fa,car.class_en)+"\n"+t("قدرت هدف: ","TARGET POWER: ")+str(car.power)+" HP\n"+t("وزن هدف: ","TARGET MASS: ")+str(car.mass)+" kg"
- var packed=load(car.path)
- if packed is PackedScene:
-  var instance=packed.instantiate(); model.add_child(instance); instance.scale=Vector3.ONE*2.0
- else:
-  var fallback=MeshInstance3D.new(); fallback.mesh=BoxMesh.new(); model.add_child(fallback)
+ if ResourceLoader.exists(car.path):
+  var packed=load(car.path)
+  if packed is PackedScene:
+   var instance=packed.instantiate(); model.add_child(instance); instance.scale=Vector3.ONE*2.0
+   return
+ info.text += "\n"+t("مدل سه‌بعدی این خودرو هنوز به کاتالوگ متصل نشده است.","3D model is not mapped for this vehicle yet.")
 func previous(): idx=posmod(idx-1,CarCatalog.CARS.size()); show_car()
 func following(): idx=posmod(idx+1,CarCatalog.CARS.size()); show_car()
