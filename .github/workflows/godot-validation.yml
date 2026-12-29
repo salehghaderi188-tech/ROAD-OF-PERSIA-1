@@ -29,14 +29,18 @@ jobs:
             echo "Godot import/parse reported errors."
             exit 1
           fi
-      - name: Run menu, garage and driving scenes (fail on engine errors)
+      - name: Install virtual display for graphical scene smoke tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri
+      - name: Run menu, garage and driving scenes with software rendering
         shell: bash
         run: |
           set -o pipefail
           for scene in res://scenes/menu.tscn res://scenes/garage.tscn res://scenes/main.tscn; do
             log="/tmp/$(basename "$scene").log"
             echo "Checking $scene"
-            godot --headless --path . "$scene" --quit-after 3 2>&1 | tee "$log"
+            LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --rendering-method gl_compatibility --path . "$scene" --quit-after 3 2>&1 | tee "$log"
             if grep -E 'SCRIPT ERROR:|ERROR:' "$log"; then
               echo "Godot reported errors while running $scene"
               exit 1
