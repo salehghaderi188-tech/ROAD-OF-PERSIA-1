@@ -20,9 +20,14 @@ func run_tests():
 	check(menu_scroll != null, "menu should be scrollable on short screens")
 	if menu_scroll:
 		check(menu_scroll.get_v_scroll_bar().max_value > 0.0, "menu content should scroll when it exceeds viewport height")
+	menu.settings()
+	check(menu.find_child("SettingsOverlay", true, false) != null, "settings should expose hardware and control options")
 	menu.queue_free()
 	await process_frame
 	game_manager.selected_mode = "pursuit"
+	game_manager.control_mode = "wheel"
+	game_manager.camera_mode = "chase"
+	game_manager.graphics_quality = "low"
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	var main = packed.instantiate()
 	root.add_child(main)
@@ -30,6 +35,29 @@ func run_tests():
 
 	check(main.ai_cars.size() == 2, "pursuit mode should spawn two highway units")
 	check(main.cinematic_lines().size() == 2, "pursuit intro should include two dialogue lines")
+	check(main.precipitation.amount == 140 and Engine.max_fps == 30, "low preset should reduce effects and cap frame rate")
+	game_manager.graphics_quality = "high"
+	main.apply_device_settings()
+	check(main.sun_light.shadow_enabled and Engine.max_fps == 60, "high preset should enable shadows and 60 FPS")
+	game_manager.graphics_quality = "standard"
+	main.apply_device_settings()
+	check(main.steering_wheel != null, "wheel control mode should add a steering wheel control")
+	main.steering_value = 0.65
+	check(is_equal_approx(main.read_steering_value(), 0.65), "wheel input should drive steering")
+	main.steering_value = 0.0
+	Input.action_press("left")
+	check(main.read_steering_value() < 0.0, "keyboard/touch steering should remain available in wheel mode")
+	Input.action_release("left")
+	game_manager.control_mode = "tilt"
+	if Input.get_gravity().length() <= 6.0:
+		Input.action_press("left")
+		check(main.read_steering_value() < 0.0, "tilt mode should retain touch fallback without a device sensor")
+		Input.action_release("left")
+	main.cycle_camera()
+	check(game_manager.camera_mode == "hood", "camera selector should switch to hood view")
+	main.cycle_camera()
+	main.cycle_camera()
+	check(game_manager.camera_mode == "chase", "camera selector should cycle back to chase view")
 	var map_fixture := Node3D.new()
 	root.add_child(map_fixture)
 	var map_features := [
@@ -59,7 +87,7 @@ func run_tests():
 	main.update_shortcuts()
 	check(main.used_shortcuts.has("bridge"), "bridge route should be discoverable")
 
-	await create_timer(6.0).timeout
+	await create_timer(7.0).timeout
 	check(not main.cinematic_active, "intro should return control to the follow camera")
 	check(main.race_started, "race should begin after cinematic and countdown")
 	for checkpoint in main.checkpoint_z:

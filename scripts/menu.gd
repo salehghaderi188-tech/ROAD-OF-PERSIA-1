@@ -39,7 +39,40 @@ func toggle_lang():
 func drive(): get_tree().change_scene_to_file("res://scenes/main.tscn")
 func garage(): get_tree().change_scene_to_file("res://scenes/garage.tscn")
 func settings():
- var d=AcceptDialog.new(); d.title=t("تنظیمات","SETTINGS"); d.dialog_text=t("کلیدها: W گاز، S ترمز، A/D فرمان، X عقب، Shift نیترو و Space دریفت.","Controls: W accelerate, S brake, A/D steer, X reverse, Shift nitro and Space drift."); add_child(d); d.popup_centered()
+ var overlay=Control.new(); overlay.name="SettingsOverlay"; overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(overlay)
+ var shade=ColorRect.new(); shade.color=Color(0,0,0,0.82); shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); overlay.add_child(shade)
+ var center=CenterContainer.new(); center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); overlay.add_child(center)
+ var panel=PanelContainer.new(); panel.custom_minimum_size=Vector2(520,0); center.add_child(panel)
+ var scroll=ScrollContainer.new(); scroll.custom_minimum_size=Vector2(520,500); scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED; panel.add_child(scroll)
+ var content=VBoxContainer.new(); content.add_theme_constant_override("separation",10); scroll.add_child(content)
+ var title=Label.new(); title.text=t("تنظیمات موبایل و بازی","MOBILE & GAME SETTINGS"); title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; title.add_theme_font_size_override("font_size",24); content.add_child(title)
+ add_setting_label(content,t("روش فرمان","STEERING CONTROL"))
+ var controls=OptionButton.new(); controls.add_item(t("دکمه‌های لمسی","TOUCH BUTTONS")); controls.add_item(t("فرمان لمسی","ON-SCREEN WHEEL")); controls.add_item(t("ژیروسکوپ / شیب دستگاه","GYRO / DEVICE TILT")); controls.select(maxi(["touch","wheel","tilt"].find(GameManager.control_mode),0)); content.add_child(controls)
+ controls.item_selected.connect(func(index): GameManager.control_mode=["touch","wheel","tilt"][index]; GameManager.save_profile())
+ add_setting_label(content,t("حساسیت ژیروسکوپ","GYRO SENSITIVITY"))
+ var sensitivity=HSlider.new(); sensitivity.min_value=0.5; sensitivity.max_value=2.0; sensitivity.step=0.05; sensitivity.value=GameManager.gyro_sensitivity; content.add_child(sensitivity)
+ sensitivity.value_changed.connect(func(value): GameManager.gyro_sensitivity=value)
+ sensitivity.drag_ended.connect(func(_changed): GameManager.save_profile())
+ var calibrate=Button.new(); calibrate.text=t("تنظیم مرکز ژیروسکوپ","CALIBRATE TILT CENTER"); content.add_child(calibrate)
+ calibrate.pressed.connect(func():
+  var gravity=Input.get_gravity()
+  if gravity.length()>6.0:
+   GameManager.gyro_center_x=gravity.x
+   GameManager.save_profile()
+   calibrate.text=t("مرکز ثبت شد؛ گوشی را ثابت نگه دار","CENTER SAVED — HOLD STEADY")
+  else:
+   calibrate.text=t("حسگر در این دستگاه در دسترس نیست","SENSOR UNAVAILABLE ON THIS DEVICE")
+ )
+ add_setting_label(content,t("حالت دوربین","CAMERA MODE"))
+ var cameras=OptionButton.new(); cameras.add_item(t("تعقیب از پشت","CHASE")); cameras.add_item(t("کاپوت","HOOD")); cameras.add_item(t("کابین آزمایشی","COCKPIT PROTOTYPE")); cameras.select(maxi(["chase","hood","cockpit"].find(GameManager.camera_mode),0)); content.add_child(cameras)
+ cameras.item_selected.connect(func(index): GameManager.camera_mode=["chase","hood","cockpit"][index]; GameManager.save_profile())
+ add_setting_label(content,t("کیفیت گرافیک / باتری","GRAPHICS / BATTERY PRESET"))
+ var quality=OptionButton.new(); quality.add_item(t("کم — دستگاه‌های اقتصادی","LOW — ENTRY DEVICES")); quality.add_item(t("استاندارد","STANDARD")); quality.add_item(t("بالا — دستگاه‌های قوی","HIGH — PREMIUM")); quality.select(maxi(["low","standard","high"].find(GameManager.graphics_quality),1)); content.add_child(quality)
+ quality.item_selected.connect(func(index): GameManager.graphics_quality=["low","standard","high"][index]; GameManager.save_profile())
+ var diagnostics=Label.new(); diagnostics.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; diagnostics.text=t("سیستم: ","DEVICE: ")+OS.get_name()+"\n"+t("حسگر شیب: ","TILT SENSOR: ")+("OK" if Input.get_gravity().length()>6.0 else t("در دسترس نیست؛ دکمه لمسی جایگزین است","UNAVAILABLE; TOUCH FALLBACK ACTIVE")); content.add_child(diagnostics)
+ var close=Button.new(); close.text=t("بستن","CLOSE"); close.pressed.connect(func(): overlay.queue_free()); content.add_child(close)
+func add_setting_label(parent,text):
+ var row=Label.new(); row.text=text; row.add_theme_font_size_override("font_size",16); parent.add_child(row)
 func map_info():
  var d=AcceptDialog.new(); d.title=t("نقشه فصل اول","SEASON ONE MAP"); d.dialog_text=t("تهران، کرج و محور البرز. نقشه فعلی بلوک‌آوت سه‌بعدی است؛ هندسه دقیق جغرافیایی باید از داده OSM وارد شود.","Tehran, Karaj and Alborz. Current 3D route is a blockout; accurate geography requires importing OSM data."); add_child(d); d.popup_centered()
 func story():

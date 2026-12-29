@@ -22,7 +22,9 @@ weather, radio, shortcuts, pursuit intro and race completion at runtime.
 - `A/D`: steer
 - `Shift`: nitro
 - `Space`: drift
-- Touch buttons provide the same actions on mobile.
+- Touch buttons and the on-screen wheel provide the same actions on mobile; gyro/tilt is optional.
+- Settings include camera choice, tilt calibration and low/standard/high performance presets.
+- Devices without a gravity sensor retain touch steering; test quality presets on low-, mid- and high-end phones.
 - Top-right `WEATHER` cycles clear, rain, fog and snow; `RADIO` toggles the original synthesized radio motif.
 - Day and night transition automatically during a race.
 

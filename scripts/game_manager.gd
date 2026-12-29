@@ -3,6 +3,11 @@ extends Node
 var selected_mode := "time_trial"
 var selected_car := 0
 var language := "fa"
+var control_mode := "touch"
+var camera_mode := "chase"
+var graphics_quality := "standard"
+var gyro_sensitivity := 1.0
+var gyro_center_x := 0.0
 var credits := 2500
 var best_times := {}
 var car_unlocks := [true, false, false, false, false, false, false, false, false, false, false]
@@ -55,6 +60,11 @@ func save_profile():
 	cfg.set_value("profile", "selected_car", selected_car)
 	cfg.set_value("profile", "best_times", best_times)
 	cfg.set_value("profile", "unlocks", car_unlocks)
+	cfg.set_value("profile", "control_mode", control_mode)
+	cfg.set_value("profile", "camera_mode", camera_mode)
+	cfg.set_value("profile", "graphics_quality", graphics_quality)
+	cfg.set_value("profile", "gyro_sensitivity", gyro_sensitivity)
+	cfg.set_value("profile", "gyro_center_x", gyro_center_x)
 	cfg.set_value("ui", "lang", language)
 	cfg.save("user://rop.cfg")
 
@@ -64,6 +74,11 @@ func load_profile():
 		return
 	credits = int(cfg.get_value("profile", "credits", credits))
 	selected_car = int(cfg.get_value("profile", "selected_car", 0))
+	control_mode = str(cfg.get_value("profile", "control_mode", control_mode))
+	camera_mode = str(cfg.get_value("profile", "camera_mode", camera_mode))
+	graphics_quality = str(cfg.get_value("profile", "graphics_quality", graphics_quality))
+	gyro_sensitivity = float(cfg.get_value("profile", "gyro_sensitivity", gyro_sensitivity))
+	gyro_center_x = float(cfg.get_value("profile", "gyro_center_x", gyro_center_x))
 	language = str(cfg.get_value("ui", "lang", "fa"))
 	best_times = cfg.get_value("profile", "best_times", {})
 	var saved_unlocks: Array = cfg.get_value("profile", "unlocks", car_unlocks)

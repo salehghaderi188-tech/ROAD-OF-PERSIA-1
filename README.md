@@ -13,6 +13,9 @@ Download this branch ZIP, extract it, run `python3 tools/extract_vehicle_models.
 - Procedural 3D Alborz/Tehran-style test-road blockout
 - Checkpoints, countdown, route timing, finish panel and rewards
 - Keyboard and touch driving controls
+- Touch-button, on-screen wheel and optional device-tilt steering, with calibration and touch fallback
+- Chase, hood and prototype cockpit camera choices
+- Low/standard/high performance presets, expandable aspect ratio and landscape orientation
 - Named AI drivers with distinct color/personality profiles, crew teams and pursuit units
 - Mine tunnel and canyon bridge shortcuts connecting back to the main route
 - Automatic day/night cycle, selectable rain/fog/snow and roadside lighting

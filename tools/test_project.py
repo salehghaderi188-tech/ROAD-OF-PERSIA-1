@@ -20,6 +20,7 @@ REQUIRED_FILES = [
     ROOT / "scripts/game_manager.gd",
     ROOT / "scripts/car_catalog.gd",
     ROOT / "scripts/osm_map_builder.gd",
+    ROOT / "scripts/steering_wheel.gd",
     ROOT / "tools/test_runtime.gd",
     ROOT / "tools/build_tehran_osm.py",
 ]
@@ -62,6 +63,7 @@ def main() -> int:
         "update_day_cycle", "cycle_weather", "audio_setup", "update_audio",
         "play_race_cinematic", "cinematic_lines",
         "OSMMapBuilder",
+        "read_steering_value",
     ]:
         if feature not in main_script:
             fail(errors, f"racing script does not implement: {feature}")

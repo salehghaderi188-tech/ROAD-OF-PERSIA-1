@@ -22,6 +22,9 @@ var lang := "fa"
 var finish_overlay: Control
 var used_shortcuts: Array[String] = []
 var osm_data_counts := {"roads": 0, "buildings": 0, "waterways": 0}
+var steering_wheel: SteeringWheelControl
+var steering_value := 0.0
+var camera_button: Button
 var world_environment: WorldEnvironment
 var world_env: Environment
 var sky_material: ProceduralSkyMaterial
@@ -58,6 +61,7 @@ func _ready():
 	lang = GameManager.language
 	input_setup()
 	world_setup()
+	apply_device_settings()
 	car_setup()
 	hud_setup()
 	audio_setup()
@@ -150,7 +154,8 @@ func world_setup():
 		marker.rotation_degrees.x = 90
 		marker.name = "Checkpoint" + str(i)
 		add_child(marker)
-	osm_data_counts = OSMMapBuilder.load_file(self, "res://data/tehran_alborz.geojson", 35.72, 51.3, 600.0)
+	var map_extent := 350.0 if GameManager.graphics_quality == "low" else 600.0
+	osm_data_counts = OSMMapBuilder.load_file(self, "res://data/tehran_alborz.geojson", 35.72, 51.3, map_extent)
 
 func add_road_segment(start: Vector3, finish: Vector3, width: float, color: Color):
 	var delta := finish - start
@@ -218,7 +223,8 @@ func create_precipitation():
 	add_child(precipitation)
 
 func create_road_lamps():
-	for z in range(-400, 1, 80):
+	var spacing := 160 if GameManager.graphics_quality == "low" else 80
+	for z in range(-400, 1, spacing):
 		for side in [-1, 1]:
 			var x: float = float(side) * 7.3
 			box("RoadLampPost", Vector3(x, 3.2, z), Vector3(0.16, 6.4, 0.16), Color(0.18, 0.2, 0.23))
@@ -272,8 +278,46 @@ func car_setup():
 	follow_camera = Camera3D.new()
 	follow_camera.position = Vector3(0, 5.2, 10.5)
 	follow_camera.rotation_degrees = Vector3(-18, 0, 0)
-	follow_camera.current = true
 	car.add_child(follow_camera)
+	apply_camera_mode()
+
+func apply_camera_mode():
+	match GameManager.camera_mode:
+		"hood":
+			follow_camera.position = Vector3(0, 1.65, -1.2)
+			follow_camera.rotation_degrees = Vector3(-1, 0, 0)
+			follow_camera.fov = 78.0
+		"cockpit":
+			follow_camera.position = Vector3(0, 1.45, 0.35)
+			follow_camera.rotation_degrees = Vector3(-2, 0, 0)
+			follow_camera.fov = 74.0
+		_:
+			GameManager.camera_mode = "chase"
+			follow_camera.position = Vector3(0, 5.2, 10.5)
+			follow_camera.rotation_degrees = Vector3(-18, 0, 0)
+			follow_camera.fov = 70.0
+	follow_camera.current = true
+
+func cycle_camera():
+	var modes := ["chase", "hood", "cockpit"]
+	var current_index := modes.find(GameManager.camera_mode)
+	GameManager.camera_mode = modes[(current_index + 1) % modes.size()]
+	apply_camera_mode()
+	GameManager.save_profile()
+	if camera_button:
+		camera_button.text = camera_mode_label()
+
+func camera_mode_label() -> String:
+	var labels_fa := {"chase": "دوربین تعقیب", "hood": "دوربین کاپوت", "cockpit": "دوربین کابین"}
+	var labels_en := {"chase": "CHASE CAM", "hood": "HOOD CAM", "cockpit": "COCKPIT CAM"}
+	return labels_fa[GameManager.camera_mode] if lang == "fa" else labels_en[GameManager.camera_mode]
+
+func apply_device_settings():
+	var quality := GameManager.graphics_quality
+	Engine.max_fps = 30 if quality == "low" else 60
+	sun_light.shadow_enabled = quality == "high"
+	world_env.glow_enabled = quality == "high"
+	precipitation.amount = 140 if quality == "low" else (350 if quality == "high" else 240)
 
 func hud_setup():
 	var layer := CanvasLayer.new()
@@ -319,6 +363,16 @@ func hud_setup():
 	radio_button.pressed.connect(toggle_radio)
 	radio_button.add_to_group("radio_controls")
 	layer.add_child(radio_button)
+	camera_button = Button.new()
+	camera_button.text = camera_mode_label()
+	camera_button.anchor_left = 1.0
+	camera_button.anchor_right = 1.0
+	camera_button.offset_left = -300
+	camera_button.offset_right = -182
+	camera_button.offset_top = 70
+	camera_button.offset_bottom = 114
+	camera_button.pressed.connect(cycle_camera)
+	layer.add_child(camera_button)
 	countdown_label = Label.new()
 	countdown_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	countdown_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -335,6 +389,14 @@ func hud_setup():
 	row.add_theme_constant_override("separation", 8)
 	layer.add_child(row)
 	for item in [["◀", "left"], ["▶", "right"], ["ترمز", "brake"], ["گاز", "accelerate"], ["عقب", "reverse"], ["نیترو", "nitro"], ["دریفت", "drift"]]:
+		if item[1] == "left" and GameManager.control_mode == "wheel":
+			steering_wheel = SteeringWheelControl.new()
+			steering_wheel.custom_minimum_size = Vector2(152, 74)
+			steering_wheel.steering_changed.connect(func(value: float): steering_value = value)
+			row.add_child(steering_wheel)
+			continue
+		if item[1] == "right" and GameManager.control_mode == "wheel":
+			continue
 		var button := Button.new()
 		button.text = item[0]
 		button.custom_minimum_size = Vector2(94, 64)
@@ -710,7 +772,7 @@ func _physics_process(delta):
 				finish_race()
 	var throttle := Input.get_action_strength("accelerate") - Input.get_action_strength("reverse")
 	var braking := Input.get_action_strength("brake")
-	var steer := Input.get_action_strength("right") - Input.get_action_strength("left")
+	var steer := read_steering_value()
 	var boost := 1.0 + 0.45 * Input.get_action_strength("nitro")
 	var drift_strength := Input.get_action_strength("drift")
 	car.rotate_y(-steer * (1.15 + drift_strength * 0.65) * delta)
@@ -726,6 +788,18 @@ func _physics_process(delta):
 	car.position.x = clamp(car.position.x, -18.0, 18.0)
 	speed.text = t("سرعت: ", "SPEED: ") + str(int(Vector2(car.velocity.x, car.velocity.z).length() * 3.6)) + " km/h"
 	update_drift(delta)
+
+func read_steering_value() -> float:
+	var steer := Input.get_action_strength("right") - Input.get_action_strength("left")
+	if GameManager.control_mode == "wheel" and steering_wheel:
+		return steering_value if absf(steering_value) > 0.01 else steer
+	if GameManager.control_mode == "tilt":
+		var gravity := Input.get_gravity()
+		if gravity.length() > 6.0:
+			var tilt_value := clampf((gravity.x - GameManager.gyro_center_x) * GameManager.gyro_sensitivity / 4.5, -1.0, 1.0)
+			if absf(tilt_value) > 0.06:
+				steer = tilt_value
+	return steer
 
 func update_shortcuts():
 	var route_name := ""
