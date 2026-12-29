@@ -18,6 +18,14 @@ func mode_name(fa: bool) -> String:
 			return "دریفت گردنه" if fa else "MOUNTAIN DRIFT"
 		"traffic":
 			return "رانندگی آزاد ترافیک" if fa else "FREE TRAFFIC RUN"
+		"crew":
+			return "چالش گروهی" if fa else "CREW SHOWDOWN"
+		"pursuit":
+			return "فرار از تعقیب" if fa else "POLICE PURSUIT"
+		"checkpoint":
+			return "شکار امتیاز" if fa else "CHECKPOINT SCORE"
+		"story":
+			return "فصل یک: نبض جاده" if fa else "CHAPTER 1: ROAD PULSE"
 		_:
 			return "دو زمانی" if fa else "TIME TRIAL"
 

@@ -5,3 +5,5 @@ export_presets.cfg
 *.tmp
 *.import
 assets/vehicles_3d/
+data/tehran_alborz.geojson
+__pycache__/

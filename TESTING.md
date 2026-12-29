@@ -1,16 +1,18 @@
-# Test Build 1.12
+# Test Build 0.13
 
 This build is for validation only. It is not a final release candidate.
 
 ## Desktop test
 1. Open the project with Godot 4.9 dev1.
 2. Run `res://scenes/menu.tscn`.
-3. Switch language and start each race mode.
+3. Switch language and start each of the eight race/story modes.
 4. Use `W/A/S/D`, `S`, `X`, `Shift`, and `Space`.
 
 ## Automated project checks
 Run `python3 tools/test_project.py` to verify required scenes, modes, inputs,
 vehicle assets and Godot CI configuration without opening the engine.
+Run `godot --headless --path . --script res://tools/test_runtime.gd` to exercise
+weather, radio, shortcuts, pursuit intro and race completion at runtime.
 
 ## Controls
 - `W`: accelerate
@@ -20,6 +22,8 @@ vehicle assets and Godot CI configuration without opening the engine.
 - `Shift`: nitro
 - `Space`: drift
 - Touch buttons provide the same actions on mobile.
+- Top-right `WEATHER` cycles clear, rain, fog and snow; `RADIO` toggles the original synthesized radio motif.
+- Day and night transition automatically during a race.
 
 ## Expected behavior
 - A three-second countdown precedes the race.
@@ -27,6 +31,11 @@ vehicle assets and Godot CI configuration without opening the engine.
 - Race completion shows time or drift score and reward.
 - Profile credits, unlocks and best times persist between runs.
 - Missing vehicle models are reported without crashing the scene.
+- Mine and bridge shortcuts can be entered from the left/right branch lanes.
+- Pursuit heat rises when police units close in and falls when the player opens distance.
+- Crew members and rivals appear with distinct names/colors in crew events.
+- Story/race intros show character dialogue and can be skipped.
+- The canyon shortcut passes above the river, and the mine route reconnects to the main road.
 
 ## Known limitations
 - Vehicle physics are prototype kinematics, not production-grade suspension or tire simulation.
@@ -34,3 +43,8 @@ vehicle assets and Godot CI configuration without opening the engine.
 - The Alborz/Tehran route is a procedural blockout, not surveyed geography.
 - Models and textures are imports for testing and may require licensing and performance review.
 - Android export is not validated as a store-ready APK yet.
+
+## Real map source
+`python3 tools/build_tehran_osm.py` downloads a test-region GeoJSON extract covering Tehran,
+Karaj, Alborz roads, buildings and environment context. The generated extract is intentionally
+not committed because it can be large. OpenStreetMap attribution and ODbL terms apply.

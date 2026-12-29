@@ -21,12 +21,15 @@ func build():
  add_button(v,t("اسپرینت البرز","ALBORZ SPRINT"),func():GameManager.start_mode("sprint"))
  add_button(v,t("نبرد دریفت","DRIFT BATTLE"),func():GameManager.start_mode("drift"))
  add_button(v,t("رانندگی آزاد با ترافیک","FREE TRAFFIC RUN"),func():GameManager.start_mode("traffic"))
+ add_button(v,t("چالش گروهی رانندگان","CREW SHOWDOWN"),func():GameManager.start_mode("crew"))
+ add_button(v,t("تعقیب‌وگریز پلیس","POLICE PURSUIT"),func():GameManager.start_mode("pursuit"))
+ add_button(v,t("شکار امتیاز چک‌پوینت","CHECKPOINT SCORE"),func():GameManager.start_mode("checkpoint"))
  add_button(v,t("گاراژ سه‌بعدی و تیونینگ","3D GARAGE & TUNING"),garage)
  add_button(v,t("تنظیمات","SETTINGS"),settings)
  add_button(v,t("راهنمای نقشه","MAP GUIDE"),map_info)
  add_button(v,t("حالت داستانی","STORY MODE"),story)
  add_button(v,t("خروج","EXIT"),func():get_tree().quit())
- label(v,t("نسخه 0.11 — بازسازی از پایه","VERSION 0.11 — CLEAN REBUILD"),12,Color.GRAY)
+ label(v,t("نسخه آزمایشی 0.13 — ویژه بررسی","TEST BUILD 0.13 — PLAYTEST"),12,Color.GRAY)
 func add_button(v,txt,cb):
  var b=Button.new(); b.text=txt; b.custom_minimum_size.y=48; b.pressed.connect(cb); v.add_child(b)
 func toggle_lang():
@@ -39,4 +42,4 @@ func settings():
 func map_info():
  var d=AcceptDialog.new(); d.title=t("نقشه فصل اول","SEASON ONE MAP"); d.dialog_text=t("تهران، کرج و محور البرز. نقشه فعلی بلوک‌آوت سه‌بعدی است؛ هندسه دقیق جغرافیایی باید از داده OSM وارد شود.","Tehran, Karaj and Alborz. Current 3D route is a blockout; accurate geography requires importing OSM data."); add_child(d); d.popup_centered()
 func story():
- var d=AcceptDialog.new(); d.title=t("حالت داستانی","STORY MODE"); d.dialog_text=t("فصل ۱: تهران تا البرز. سه زمان‌سنج، رقابت با رقبای هوشمند و نبرد دریفت.","Season 1: Tehran to Alborz. Three events, intelligent rivals and drift battles."); add_child(d); d.popup_centered()
+ GameManager.start_mode("story")

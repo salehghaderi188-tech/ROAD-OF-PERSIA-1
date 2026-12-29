@@ -19,8 +19,10 @@ REQUIRED_FILES = [
     ROOT / "scripts/main.gd",
     ROOT / "scripts/game_manager.gd",
     ROOT / "scripts/car_catalog.gd",
+    ROOT / "tools/test_runtime.gd",
+    ROOT / "tools/build_tehran_osm.py",
 ]
-REQUIRED_MODES = ["time_trial", "sprint", "drift", "traffic"]
+REQUIRED_MODES = ["time_trial", "sprint", "drift", "traffic", "crew", "pursuit", "checkpoint", "story"]
 REQUIRED_INPUTS = ["accelerate", "brake", "reverse", "left", "right", "nitro", "drift"]
 
 
@@ -39,6 +41,8 @@ def main() -> int:
         fail(errors, "project name is missing")
     if '"4.9"' not in project:
         fail(errors, "project is not configured for Godot 4.9")
+    if 'config/version="0.13"' not in project:
+        fail(errors, "project test version is not 0.13")
     if "GameManager=\"*res://scripts/game_manager.gd\"" not in project:
         fail(errors, "GameManager autoload is missing")
 
@@ -51,7 +55,12 @@ def main() -> int:
     for action in REQUIRED_INPUTS:
         if action not in main_script:
             fail(errors, f"racing script does not define input: {action}")
-    for feature in ["checkpoint", "countdown", "finish_race", "update_ai", "drift_score"]:
+    for feature in [
+        "checkpoint", "countdown", "finish_race", "update_ai", "drift_score",
+        "update_pursuer", "update_shortcuts", "driver_roster", "build_shortcuts",
+        "update_day_cycle", "cycle_weather", "audio_setup", "update_audio",
+        "play_race_cinematic", "cinematic_lines",
+    ]:
         if feature not in main_script:
             fail(errors, f"racing script does not implement: {feature}")
 
@@ -68,6 +77,11 @@ def main() -> int:
         if len(sources) != 11:
             fail(errors, f"expected 11 vehicle source assets, found {len(sources)}")
 
+    map_builder = (ROOT / "tools/build_tehran_osm.py").read_text(encoding="utf-8")
+    for map_feature in ['way["highway"]', 'way["building"]', 'way["waterway"]', '"ODbL"']:
+        if map_feature not in map_builder:
+            fail(errors, f"OSM map extraction is missing {map_feature}")
+
     workflow = ROOT / ".github" / "workflows" / "godot-validation.yml"
     if workflow.is_file():
         workflow_text = workflow.read_text(encoding="utf-8")
@@ -75,6 +89,8 @@ def main() -> int:
             fail(errors, "CI does not install Godot 4.9 dev1")
         if "tools/test_project.py" not in workflow_text:
             fail(errors, "CI does not run structural project checks")
+        if "tools/test_runtime.gd" not in workflow_text:
+            fail(errors, "CI does not run gameplay runtime checks")
 
     if errors:
         print("PROJECT TEST FAILED")
@@ -84,7 +100,7 @@ def main() -> int:
 
     print("PROJECT TEST PASSED")
     print(f"- 11 vehicle catalog entries")
-    print(f"- 4 race modes")
+    print(f"- 8 race modes/story intro")
     print(f"- 7 required input actions")
     print(f"- menu, garage and racing scenes present")
     return 0

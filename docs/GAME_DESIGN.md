@@ -72,5 +72,7 @@ A build is not considered a playable milestone until it opens on target Android 
 - save/load
 - Android export and install
 
-## Current repository milestone
-The initial commit is a Godot 4 foundation and driving blockout. The R-01 vehicle and landscape in this milestone are procedural placeholders. They are not final realistic art assets and have not yet been verified on a physical Android device.
+## Current repository milestone: test build 0.13
+The test build has seven race challenges plus a story prologue, named AI crews, a police-pursuit prototype, a mine-tunnel shortcut and a canyon bridge route. It also has an automatic day/night cycle, selectable rain/fog/snow, roadside lights, generated engine/ambience/radio sound and skippable character-dialogue camera intros.
+
+The driving route is still a procedural blockout. `tools/build_tehran_osm.py` downloads an attributed OpenStreetMap extract for Tehran, Karaj, Alborz roads, buildings and environmental context, but that GeoJSON is not yet used to create the playable level. Character models, animation, voice acting, production music, realistic vehicle physics, detailed authored environments and Android device profiling remain future work. This is a test build, not a final release.

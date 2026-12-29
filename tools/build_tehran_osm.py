@@ -8,8 +8,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-# First playable slice: central/western Tehran. Keep small for Android.
-SOUTH, WEST, NORTH, EAST = 35.65, 51.25, 35.75, 51.55
+# Test region covers Tehran, Karaj and the first Alborz mountain roads.
+SOUTH, WEST, NORTH, EAST = 35.65, 50.85, 36.05, 51.60
 ENDPOINTS = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
@@ -19,6 +19,10 @@ QUERY = f"""[out:json][timeout:180];
 (
   way["highway"]({SOUTH},{WEST},{NORTH},{EAST});
   way["building"]({SOUTH},{WEST},{NORTH},{EAST});
+  way["waterway"]({SOUTH},{WEST},{NORTH},{EAST});
+  way["natural"="water"]({SOUTH},{WEST},{NORTH},{EAST});
+  way["landuse"]({SOUTH},{WEST},{NORTH},{EAST});
+  way["railway"]({SOUTH},{WEST},{NORTH},{EAST});
 );
 out body geom;
 """
@@ -50,7 +54,7 @@ def main():
     if payload is None:
         raise RuntimeError("All Overpass endpoints failed: " + " | ".join(errors))
 
-    roads, buildings = [], []
+    roads, buildings, context = [], [], []
     for element in payload.get("elements", []):
         if element.get("type") != "way" or not element.get("geometry"):
             continue
@@ -66,20 +70,29 @@ def main():
             buildings.append({"type": "Feature",
                               "properties": {**tags, "osm_id": element.get("id")},
                               "geometry": {"type": "Polygon", "coordinates": [coords]}})
+        else:
+            geometry_type = "Polygon" if coords[0] == coords[-1] and len(coords) >= 4 else "LineString"
+            geometry = ({"type": "Polygon", "coordinates": [coords]}
+                        if geometry_type == "Polygon"
+                        else {"type": "LineString", "coordinates": coords})
+            context.append({"type": "Feature",
+                            "properties": {**tags, "osm_id": element.get("id")},
+                            "geometry": geometry})
 
-    # Preserve all road ways first; cap total to match the mobile importer budget.
-    features = roads[:8000] + buildings[:max(0, 12000 - min(len(roads), 8000))]
+    # Prioritize the road network, then buildings and natural/transport context.
+    features = roads[:8000] + buildings[:3000] + context[:1000]
     if not features:
         raise RuntimeError("Overpass returned no usable road/building ways.")
     collection = {
         "type": "FeatureCollection",
-        "name": "Tehran_West_Central_OSM",
+        "name": "Tehran_Karaj_Alborz_OSM",
         "metadata": {
-            "source": "OpenStreetMap contributors",
+            "source": "© OpenStreetMap contributors",
             "license": "ODbL",
             "bbox_south_west_north_east": [SOUTH, WEST, NORTH, EAST],
             "roads_available": len(roads),
             "buildings_available": len(buildings),
+            "context_available": len(context),
             "features_exported": len(features),
         },
         "features": features,
@@ -89,6 +102,7 @@ def main():
         json.dump(collection, output, ensure_ascii=False, separators=(",", ":"))
     size = os.path.getsize(path)
     print(f"Wrote {path}: {len(roads)} roads, {len(buildings)} buildings, "
+          f"{len(context)} water/landuse/rail features, "
           f"{len(features)} exported features, {size / 1024 / 1024:.1f} MiB")
     if size > 90 * 1024 * 1024:
         raise RuntimeError("Extract exceeds the 90 MiB safety limit; reduce the bbox.")

@@ -1,10 +1,10 @@
-; ROAD OF PERSIA — clean restart 0.11
+; ROAD OF PERSIA — test build 0.13
 config_version=5
 [application]
 config/name="ROAD OF PERSIA"
 run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.9", "GL Compatibility")
-config/version="0.12"
+config/version="0.13"
 config/compact_mode=true
 
 [autoload]
