@@ -49,9 +49,9 @@ func world_setup():
    if side<0: box("RockSlope",Vector3(side*27,12,z),Vector3(26,26,42),Color(0.34,0.32,0.29))
    else:
     box("Building",Vector3(side*24,8,z),Vector3(12,16,16),Color(0.42,0.43,0.44))
- sign(Vector3(-10,0,-70),t("تهران ←   کرج →","TEHRAN ←   KARAJ →"),t("پیچ خطرناک","DANGEROUS CURVE"))
- sign(Vector3(10,0,-230),t("خروجی بعدی","NEXT EXIT"),t("محدودیت سرعت ۸۰","SPEED LIMIT 80"))
-func sign(p,top,bottom):
+ add_road_sign(Vector3(-10,0,-70),t("تهران ←   کرج →","TEHRAN ←   KARAJ →"),t("پیچ خطرناک","DANGEROUS CURVE"))
+ add_road_sign(Vector3(10,0,-230),t("خروجی بعدی","NEXT EXIT"),t("محدودیت سرعت ۸۰","SPEED LIMIT 80"))
+func add_road_sign(p,top,bottom):
  box("SignPost",p+Vector3(0,2,0),Vector3(0.15,4,0.15),Color(0.5,0.5,0.5))
  box("SignBoard",p+Vector3(0,3.5,0),Vector3(5,1.6,0.2),Color(0.02,0.28,0.16))
  var l=Label3D.new(); l.text=top+"\n"+bottom; l.font_size=26; l.pixel_size=0.012; l.position=p+Vector3(-2.3,3.3,0.12); add_child(l)
