@@ -48,3 +48,5 @@ weather, radio, shortcuts, pursuit intro and race completion at runtime.
 `python3 tools/build_tehran_osm.py` downloads a test-region GeoJSON extract covering Tehran,
 Karaj, Alborz roads, buildings and environment context. The generated extract is intentionally
 not committed because it can be large. OpenStreetMap attribution and ODbL terms apply.
+When the file exists, the race scene batches nearby mapped roads and water lines and adds
+approximate 3D building masses; the main race route remains a separate test blockout.
