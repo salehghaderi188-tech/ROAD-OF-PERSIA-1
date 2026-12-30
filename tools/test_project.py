@@ -85,6 +85,7 @@ def main() -> int:
         fail(errors, f"car catalog should contain 11 extracted GLB paths, found {len(catalog_paths)}")
     if len(set(catalog_paths)) != len(catalog_paths):
         fail(errors, "car catalog contains duplicate GLB paths")
+    source_dir = ROOT / "assets" / "vehicle_sources"
     source_stems = {path.stem for path in source_dir.glob("*.js")} if source_dir.is_dir() else set()
     catalog_stems = {Path(path).stem for path in catalog_paths}
     if catalog_stems != source_stems:
