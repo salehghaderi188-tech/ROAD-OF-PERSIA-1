@@ -1,16 +1,21 @@
 extends RefCounted
 class_name CarCatalog
+
+# Every path below matches the filename produced by tools/extract_vehicle_models.py.
+# Performance figures are provisional gameplay values, not measured real-world specs.
 const CARS = [
- {"fa":"یوز اسپرت","en":"YUZ SPORT","class_fa":"اسپرت","class_en":"SPORT","path":"res://assets/vehicles_3d/yuz.glb","power":420,"mass":1280},
- {"fa":"یوز تیونینگ","en":"YUZ TUNING","class_fa":"اسپرت تیونینگ","class_en":"TUNED SPORT","path":"res://assets/vehicles_3d/yuzT.glb","power":510,"mass":1250},
- {"fa":"شاهین","en":"FALCON","class_fa":"اسپرت","class_en":"SPORT","path":"res://assets/vehicles/falcon.glb","power":390,"mass":1320},
- {"fa":"عقاب طلایی","en":"GOLDEN EAGLE","class_fa":"کوپه","class_en":"COUPE","path":"res://assets/vehicles/golden_eagle.glb","power":360,"mass":1400},
- {"fa":"گراز","en":"BOAR","class_fa":"آفرود","class_en":"OFF-ROAD","path":"res://assets/vehicles/boar.glb","power":300,"mass":1850},
- {"fa":"کوه","en":"MOUNTAIN","class_fa":"آفرود","class_en":"OFF-ROAD","path":"res://assets/vehicles/mountain.glb","power":280,"mass":1950},
- {"fa":"لاک‌پشت","en":"TURTLE","class_fa":"شهری","class_en":"CITY","path":"res://assets/vehicles/turtle.glb","power":150,"mass":1150},
- {"fa":"زنبور","en":"WASP","class_en":"CITY","class_fa":"شهری","path":"res://assets/vehicles/bee.glb","power":180,"mass":1050},
- {"fa":"مگس","en":"FLY","class_fa":"شهری","class_en":"CITY","path":"res://assets/vehicles/fly.glb","power":160,"mass":1020},
- {"fa":"پشه","en":"MOSQUITO","class_fa":"شهری","class_en":"CITY","path":"res://assets/vehicles/mosquito.glb","power":140,"mass":980},
- {"fa":"کرکس","en":"VULTURE","class_fa":"کوپه","class_en":"COUPE","path":"res://assets/vehicles/vulture.glb","power":330,"mass":1450}
+	{"fa":"عقرب","en":"AGHRAB","class_fa":"اسپرت","class_en":"SPORT","path":"res://assets/vehicles_3d/aghrab.glb","power":390,"mass":1320},
+	{"fa":"آهو","en":"AHU","class_fa":"شهری","class_en":"CITY","path":"res://assets/vehicles_3d/ahu.glb","power":180,"mass":1080},
+	{"fa":"گرگ","en":"GORG","class_fa":"اسپرت","class_en":"SPORT","path":"res://assets/vehicles_3d/gorg.glb","power":360,"mass":1380},
+	{"fa":"خرس","en":"KHERS","class_fa":"آفرود","class_en":"OFF-ROAD","path":"res://assets/vehicles_3d/khers.glb","power":310,"mass":1850},
+	{"fa":"مورچه","en":"MORCHE","class_fa":"شهری","class_en":"CITY","path":"res://assets/vehicles_3d/morche.glb","power":150,"mass":980},
+	{"fa":"نهنگ","en":"NAHANG","class_fa":"سنگین","class_en":"HEAVY","path":"res://assets/vehicles_3d/nahang.glb","power":280,"mass":2100},
+	{"fa":"پلنگ","en":"PALANG","class_fa":"اسپرت","class_en":"SPORT","path":"res://assets/vehicles_3d/palang.glb","power":430,"mass":1290},
+	{"fa":"پلنگ برفی","en":"SNOWP","class_fa":"آفرود","class_en":"OFF-ROAD","path":"res://assets/vehicles_3d/snowp.glb","power":340,"mass":1720},
+	{"fa":"یوز اسپرت","en":"YUZ SPORT","class_fa":"اسپرت","class_en":"SPORT","path":"res://assets/vehicles_3d/yuz.glb","power":420,"mass":1280},
+	{"fa":"یوز تیونینگ","en":"YUZ TUNING","class_fa":"اسپرت تیونینگ","class_en":"TUNED SPORT","path":"res://assets/vehicles_3d/yuzT.glb","power":510,"mass":1250},
+	{"fa":"زنبور","en":"ZANBOUR","class_fa":"شهری","class_en":"CITY","path":"res://assets/vehicles_3d/zanbour.glb","power":170,"mass":1020}
 ]
-static func car(i:int)->Dictionary: return CARS[posmod(i,CARS.size())]
+
+static func car(i: int) -> Dictionary:
+	return CARS[posmod(i, CARS.size())]
