@@ -79,6 +79,20 @@ def main() -> int:
     car_entries = len(re.findall(r'\{"fa":', catalog))
     if car_entries != 11:
         fail(errors, f"car catalog should contain 11 entries, found {car_entries}")
+    # Verify each garage entry resolves to one extracted GLB source.
+    catalog_paths = re.findall(r'"path":"res://assets/vehicles_3d/([^"]+\.glb)"', catalog)
+    if len(catalog_paths) != 11:
+        fail(errors, f"car catalog should contain 11 extracted GLB paths, found {len(catalog_paths)}")
+    if len(set(catalog_paths)) != len(catalog_paths):
+        fail(errors, "car catalog contains duplicate GLB paths")
+    source_stems = {path.stem for path in source_dir.glob("*.js")} if source_dir.is_dir() else set()
+    catalog_stems = {Path(path).stem for path in catalog_paths}
+    if catalog_stems != source_stems:
+        missing = sorted(source_stems - catalog_stems)
+        unknown = sorted(catalog_stems - source_stems)
+        fail(errors, f"garage catalog/source mismatch (missing={missing}, unknown={unknown})")
+    for old_path in re.findall(r'"path":"(res://assets/vehicles/[^\"]+)"', catalog):
+        fail(errors, f"garage catalog points to non-extracted vehicle path: {old_path}")
 
     source_dir = ROOT / "assets" / "vehicle_sources"
     if not source_dir.is_dir():
