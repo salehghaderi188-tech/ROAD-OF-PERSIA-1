@@ -1,5 +1,7 @@
 extends SceneTree
 
+const OSMMapBuilder = preload("res://scripts/osm_map_builder.gd")
+
 var failures: Array[String] = []
 
 func _initialize():
