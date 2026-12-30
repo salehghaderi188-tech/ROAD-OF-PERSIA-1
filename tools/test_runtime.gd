@@ -1,6 +1,6 @@
 extends SceneTree
 
-const OSMMapBuilder = preload("res://scripts/osm_map_builder.gd")
+const OSM_MAP_BUILDER = preload("res://scripts/osm_map_builder.gd")
 
 var failures: Array[String] = []
 
@@ -75,7 +75,7 @@ func run_tests():
 		{"properties": {"building": "yes", "building:levels": "3"}, "geometry": {"type": "Polygon", "coordinates": [[[51.0, 35.0], [51.0001, 35.0], [51.0001, 35.0001], [51.0, 35.0001], [51.0, 35.0]]]}},
 		{"properties": {"natural": "water"}, "geometry": {"type": "Polygon", "coordinates": [[[51.0, 35.0], [51.0001, 35.0], [51.0001, 35.0001], [51.0, 35.0001], [51.0, 35.0]]]}}
 	]
-	var map_counts: Dictionary = OSMMapBuilder.build(map_fixture, map_features, 35.0, 51.0, 1000.0)
+	var map_counts: Dictionary = OSM_MAP_BUILDER.build(map_fixture, map_features, 35.0, 51.0, 1000.0)
 	check(map_counts.roads == 1, "OSM road segments should be converted")
 	check(map_counts.buildings == 1, "OSM buildings should be converted")
 	check(map_counts.waterways == 2, "OSM water lines and polygons should be converted")
