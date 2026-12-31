@@ -1,4 +1,6 @@
 extends Control
+
+const CAR_CATALOG = preload("res://scripts/car_catalog.gd")
 var idx=0
 var lang="fa"
 var model:Node3D
@@ -36,7 +38,7 @@ func make_ui():
  model=Node3D.new(); world.add_child(model)
 func show_car():
  for n in model.get_children(): n.queue_free()
- var car=CarCatalog.car(idx)
+ var car=CAR_CATALOG.car(idx)
  info.text=t(car.fa,car.en)+"\n"+t("کلاس: ","CLASS: ")+t(car.class_fa,car.class_en)+"\n"+t("قدرت هدف: ","TARGET POWER: ")+str(car.power)+" HP\n"+t("وزن هدف: ","TARGET MASS: ")+str(car.mass)+" kg"
  if ResourceLoader.exists(car.path):
   var packed:Resource=load(car.path)
@@ -44,5 +46,5 @@ func show_car():
    var instance=packed.instantiate(); model.add_child(instance); instance.scale=Vector3.ONE*2.0
    return
  info.text += "\n"+t("مدل سه‌بعدی این خودرو هنوز به کاتالوگ متصل نشده است.","3D model is not mapped for this vehicle yet.")
-func previous(): idx=posmod(idx-1,CarCatalog.CARS.size()); show_car()
-func following(): idx=posmod(idx+1,CarCatalog.CARS.size()); show_car()
+func previous(): idx=posmod(idx-1,CAR_CATALOG.CARS.size()); show_car()
+func following(): idx=posmod(idx+1,CAR_CATALOG.CARS.size()); show_car()
