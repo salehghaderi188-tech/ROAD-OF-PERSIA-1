@@ -1,7 +1,9 @@
 name: Godot 4.9 dev1 validation
 on:
   push:
-    branches: ["main", "rebuild/0.11-clean-restart"]
+    branches: ["main", "rebuild/0.11-clean-restart", "repair/0.14-runtime-osm-test"]
+  pull_request:
+    branches: ["main"]
   workflow_dispatch:
 permissions:
   contents: read
