@@ -75,6 +75,13 @@ def main() -> int:
         if feature not in main_script:
             fail(errors, f"racing script does not implement: {feature}")
 
+    garage = (ROOT / "scripts/garage.gd").read_text(encoding="utf-8")
+    for garage_feature in ["CLASS_FILTERS", "GridContainer", "SubViewportContainer", "CylinderMesh", "display_root.rotate_y", "select_current_car"]:
+        if garage_feature not in garage:
+            fail(errors, f"garage is missing showroom feature: {garage_feature}")
+    if "TUNING PREVIEW" in garage or "HSlider" in garage:
+        fail(errors, "garage must not present a model-scale slider as real tuning")
+
     catalog = (ROOT / "scripts/car_catalog.gd").read_text(encoding="utf-8")
     car_entries = len(re.findall(r'\{"fa":', catalog))
     if car_entries != 11:
