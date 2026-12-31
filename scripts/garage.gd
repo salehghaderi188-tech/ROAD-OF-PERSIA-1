@@ -18,8 +18,8 @@ const CLASS_FILTERS := ["ALL", "SPORT", "TUNED SPORT", "COUPE", "OFF-ROAD", "CIT
 func _ready() -> void:
 	lang = GameManager.language
 	idx = clampi(GameManager.selected_car, 0, CarCatalog.CARS.size() - 1)
-	build_world()
 	make_ui()
+	build_world()
 	show_car()
 
 func _process(delta: float) -> void:
@@ -179,10 +179,6 @@ func select_car_preview(car_index: int) -> void:
 
 func build_world() -> void:
 	var world := Node3D.new()
-	viewport_3d = SubViewport.new()
-	viewport_3d.size = Vector2i(1000, 700)
-	viewport_3d.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	add_child(viewport_3d)
 	viewport_3d.add_child(world)
 	var environment_node := WorldEnvironment.new()
 	var environment := Environment.new()
