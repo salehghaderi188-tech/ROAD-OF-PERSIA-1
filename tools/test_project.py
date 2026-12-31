@@ -75,10 +75,25 @@ def main() -> int:
         if feature not in main_script:
             fail(errors, f"racing script does not implement: {feature}")
 
+    garage = (ROOT / "scripts/garage.gd").read_text(encoding="utf-8")
+    for garage_feature in ["CLASS_FILTERS", "GridContainer", "SubViewportContainer", "CylinderMesh", "display_root.rotate_y", "select_current_car"]:
+        if garage_feature not in garage:
+            fail(errors, f"garage is missing showroom feature: {garage_feature}")
+    if "TUNING PREVIEW" in garage or "HSlider" in garage:
+        fail(errors, "garage must not present a model-scale slider as real tuning")
+
     catalog = (ROOT / "scripts/car_catalog.gd").read_text(encoding="utf-8")
     car_entries = len(re.findall(r'\{"fa":', catalog))
     if car_entries != 11:
         fail(errors, f"car catalog should contain 11 entries, found {car_entries}")
+
+    model_paths = re.findall(r'"path":"(res://[^"]+\.glb)"', catalog)
+    if len(model_paths) != car_entries:
+        fail(errors, f"every catalog entry must have one GLB path, found {len(model_paths)} paths")
+    for model_path in model_paths:
+        local_path = ROOT / model_path.removeprefix("res://")
+        if not local_path.is_file():
+            fail(errors, f"garage model file is missing: {model_path}")
 
     source_dir = ROOT / "assets" / "vehicle_sources"
     if not source_dir.is_dir():
