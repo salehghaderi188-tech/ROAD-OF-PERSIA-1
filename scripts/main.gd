@@ -1,5 +1,9 @@
 extends Node3D
 
+const STEERING_WHEEL_CONTROL = preload("res://scripts/steering_wheel.gd")
+const OSM_MAP_BUILDER = preload("res://scripts/osm_map_builder.gd")
+const CAR_CATALOG = preload("res://scripts/car_catalog.gd")
+
 var car: CharacterBody3D
 var follow_camera: Camera3D
 var hud: Label
@@ -22,7 +26,7 @@ var lang := "fa"
 var finish_overlay: Control
 var used_shortcuts: Array[String] = []
 var osm_data_counts := {"roads": 0, "buildings": 0, "waterways": 0}
-var steering_wheel: SteeringWheelControl
+var steering_wheel: Control
 var steering_value := 0.0
 var camera_button: Button
 var world_environment: WorldEnvironment
@@ -158,7 +162,7 @@ func world_setup():
 		marker.name = "Checkpoint" + str(i)
 		add_child(marker)
 	var map_extent := 350.0 if GameManager.graphics_quality == "low" else 600.0
-	osm_data_counts = OSMMapBuilder.load_file(self, "res://data/tehran_alborz.geojson", 35.72, 51.3, map_extent)
+	osm_data_counts = OSM_MAP_BUILDER.load_file(self, "res://data/tehran_alborz.geojson", 35.72, 51.3, map_extent)
 
 func add_road_segment(start: Vector3, finish: Vector3, width: float, color: Color):
 	var delta := finish - start
@@ -336,7 +340,7 @@ func car_setup():
 	box_shape.size = Vector3(2, 1, 4)
 	shape.shape = box_shape
 	car.add_child(shape)
-	var car_data := CarCatalog.car(GameManager.selected_car)
+	var car_data := CAR_CATALOG.car(GameManager.selected_car)
 	var has_vehicle_model := false
 	if ResourceLoader.exists(car_data.path):
 		var packed: Resource = load(car_data.path)
@@ -469,7 +473,7 @@ func hud_setup():
 	layer.add_child(row)
 	for item in [["◀", "left"], ["▶", "right"], ["ترمز", "brake"], ["گاز", "accelerate"], ["عقب", "reverse"], ["نیترو", "nitro"], ["دریفت", "drift"]]:
 		if item[1] == "left" and GameManager.control_mode == "wheel":
-			steering_wheel = SteeringWheelControl.new()
+			steering_wheel = STEERING_WHEEL_CONTROL.new()
 			steering_wheel.custom_minimum_size = Vector2(152, 74)
 			steering_wheel.steering_changed.connect(func(value: float): steering_value = value)
 			row.add_child(steering_wheel)
