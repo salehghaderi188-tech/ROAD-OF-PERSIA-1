@@ -80,7 +80,7 @@ def main() -> int:
     if car_entries != 11:
         fail(errors, f"car catalog should contain 11 entries, found {car_entries}")
 
-    model_paths = re.findall(r\'"path":"(res://[^"]+\\.glb)"\', catalog)
+    model_paths = re.findall(r'"path":"(res://[^"]+\.glb)"', catalog)
     if len(model_paths) != car_entries:
         fail(errors, f"every catalog entry must have one GLB path, found {len(model_paths)} paths")
     for model_path in model_paths:
