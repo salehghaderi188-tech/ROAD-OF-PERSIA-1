@@ -166,7 +166,7 @@ func refresh_catalog() -> void:
 			continue
 		var item := Button.new()
 		item.custom_minimum_size = Vector2(145, 52)
-		item.text = str(data.fa) + "\\n" + str(data.en)
+		item.text = str(data.fa) + "\n" + str(data.en)
 		item.pressed.connect(select_car_preview.bind(i))
 		car_grid.add_child(item)
 		car_buttons.append(item)
@@ -262,8 +262,8 @@ func show_car() -> void:
 	for child in model_root.get_children():
 		child.queue_free()
 	var data: Dictionary = CarCatalog.car(idx)
-	info.text = str(data.fa) + "  /  " + str(data.en) + "\\n"
-	info.text += t("کلاس: ", "CLASS: ") + str(data.class_fa if lang == "fa" else data.class_en) + "\\n"
+	info.text = str(data.fa) + "  /  " + str(data.en) + "\n"
+	info.text += t("کلاس: ", "CLASS: ") + str(data.class_fa if lang == "fa" else data.class_en) + "\n"
 	info.text += t("توان هدف: ", "TARGET POWER: ") + str(data.power) + " HP   "
 	info.text += t("جرم هدف: ", "TARGET MASS: ") + str(data.mass) + " kg"
 	credits_label.text = t("اعتبار: ", "CREDITS: ") + str(GameManager.credits)
