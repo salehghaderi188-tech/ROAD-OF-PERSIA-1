@@ -80,6 +80,14 @@ def main() -> int:
     if car_entries != 11:
         fail(errors, f"car catalog should contain 11 entries, found {car_entries}")
 
+    model_paths = re.findall(r\'"path":"(res://[^"]+\\.glb)"\', catalog)
+    if len(model_paths) != car_entries:
+        fail(errors, f"every catalog entry must have one GLB path, found {len(model_paths)} paths")
+    for model_path in model_paths:
+        local_path = ROOT / model_path.removeprefix("res://")
+        if not local_path.is_file():
+            fail(errors, f"garage model file is missing: {model_path}")
+
     source_dir = ROOT / "assets" / "vehicle_sources"
     if not source_dir.is_dir():
         fail(errors, "vehicle source directory is missing")
